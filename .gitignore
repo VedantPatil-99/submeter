@@ -42,3 +42,9 @@ next-env.d.ts
 
 # Local assignment scratch files
 .scratch/
+
+# Local AI agent skills & design context
+.agent/
+.agents/
+PRODUCT.md
+DESIGN.md

@@ -1,0 +1,12 @@
+.next/
+.agents/skills/
+.husky/_/
+.scratch/
+build/
+coverage/
+out/
+bun.lock
+next-env.d.ts
+
+# The assignment requires its exact entry template.
+BUILD_LOG.md

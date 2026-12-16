@@ -6,7 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "prepare": "husky"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -26,18 +29,24 @@
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
+    "@types/node": "22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "agentation": "^3.1.2",
     "babel-plugin-react-compiler": "1.0.0",
     "eslint": "^10",
     "eslint-config-next": "16.5.2",
+    "husky": "9.1.7",
+    "lint-staged": "16.2.7",
+    "prettier": "3.10.3",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
     "vitest": "^5.1.2"
   },
   "packageManager": "bun@1.4.0",
+  "lint-staged": {
+    "*.{css,scss,html,js,jsx,cjs,mjs,ts,tsx,cts,mts,json,jsonc,md,mdx,yaml,yml}": "prettier --write"
+  },
   "ignoreScripts": [
     "sharp",
     "unrs-resolver"

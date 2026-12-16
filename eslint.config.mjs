@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Vendored agent skill scripts are maintained outside the app.
+    ".agents/skills/**",
   ]),
 ]);
 
