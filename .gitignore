@@ -46,5 +46,6 @@ next-env.d.ts
 # Local AI agent skills & design context
 .agent/
 .agents/
+.impeccable/
 PRODUCT.md
 DESIGN.md
