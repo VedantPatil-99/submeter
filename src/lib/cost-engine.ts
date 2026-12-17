@@ -30,7 +30,7 @@ export interface WorkloadLine {
 const Money = Decimal.clone({ precision: 90, rounding: Decimal.ROUND_HALF_UP });
 const TOKENS_PER_MILLION = 1_000_000;
 const METERLINE_DISCOUNT_PERCENT = 20;
-const ENGINE_VERSION = "1";
+export const COST_ENGINE_VERSION = "1";
 
 export interface CostCatalog {
   readonly version: string;
@@ -361,7 +361,7 @@ export function calculateWorkload(
     .times(METERLINE_DISCOUNT_PERCENT)
     .div(100);
   return {
-    engineVersion: ENGINE_VERSION,
+    engineVersion: COST_ENGINE_VERSION,
     catalogVersion: catalog.version,
     currentMonthly: current.toFixed(),
     optimizedMonthly: optimized.toFixed(),
