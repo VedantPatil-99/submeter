@@ -329,8 +329,8 @@ export const MODEL_TIERS = {
     ),
     "claude-sonnet-5-5": placement(
       "mid",
-      hydrogen,
-      "Google's comparison reports Sonnet at 71.8% on AutomationBench-AA. Anthropic positions Sonnet for scoped agent work.",
+      automationBench,
+      "AutomationBench-AA reports Sonnet at 71.8%. Anthropic positions Sonnet for scoped agent work.",
     ),
     "gpt-6.1-terra": placement(
       "mid",

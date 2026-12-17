@@ -136,7 +136,7 @@ No checked placement at this tier.
 ### Mid-tier
 
 - `gpt-6.1-terra` — Google's comparison reports 60.2% on AutomationBench-AA and 74.2% on OSWorld-2.1 offline. Transfer from those tools needs validation. — <https://deepmind.google/models/model-cards/gemini-4-hydrogen/> — checked 2026-12-17
-- `claude-sonnet-5-5` — Google's comparison reports Sonnet at 71.8% on AutomationBench-AA. Anthropic positions Sonnet for scoped agent work. — <https://deepmind.google/models/model-cards/gemini-4-hydrogen/> — checked 2026-12-17
+- `claude-sonnet-5-5` — AutomationBench-AA reports Sonnet at 71.8%. Anthropic positions Sonnet for scoped agent work. — <https://artificialanalysis.ai/evaluations/automationbench-aa> — checked 2026-12-17
 - `gemini-4-hydrogen` — Artificial Analysis independently matches Google's 76.1% AutomationBench-AA result at Xhigh, and Hydrogen stays mid-tier because its 1,563 Elo on AA-Briefcase v1.1 trails the three frontier entries on broader agentic knowledge work. — <https://artificialanalysis.ai/models/gemini-4-hydrogen> — checked 2026-12-17
 - `deepseek-flash` — DeepSeek reports 1214 improvements over 1017 on long-horizon agent tests. Keep the published harness and OSWorld offline subset in mind. — <https://api-docs.deepseek.com/updates/#deepseek-v41-flash-1214-update> — checked 2026-12-17
 - `deepseek-ai/DeepSeek-V4-Flash-0731` — The hosted 0731 card reports agent benchmark results and evaluation settings specific to this checkpoint. Confirm results under the intended harness. — <https://deepinfra.com/deepseek-ai/DeepSeek-V4-Flash-0731> — checked 2026-12-17
