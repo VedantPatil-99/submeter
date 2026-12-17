@@ -41,10 +41,11 @@ Submeter is Meterline’s free, no-login LLM cost estimator. Ship the six requir
 
   ```sh
   bun run lint
-  bunx --no-install tsc --noEmit
+  bun run typecheck
   bunx --no-install vitest run
   ```
 
+- The type-check script generates Next.js route types before `tsc --noEmit` so it also works on a fresh checkout.
 - Use only these Conventional Commit prefixes: `feat:`, `fix:`, `docs:`, `test:`, `refactor:`, `chore:`. Preserve meaningful commits on at least five distinct assignment days.
 
 ## Submission gate
