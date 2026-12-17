@@ -39,11 +39,28 @@ const lineSchema = z.strictObject({
   inferred: z.array(z.enum(inferredFields)).max(inferredFields.length),
 });
 
-const providerSchema = z.strictObject({
-  lines: z.array(lineSchema).min(1).max(6),
+const providerInteger = z.int().nullable();
+const providerLine = lineSchema.extend({
+  requests: lineSchema.shape.requests
+    .unwrap()
+    .extend({ count: z.number() })
+    .nullable(),
+  avgInputTokens: providerInteger,
+  avgOutputTokens: providerInteger,
+  repeatedPrefixPercent: providerInteger,
+  batchablePercent: providerInteger,
+  inferred: z.array(lineSchema.shape.inferred.element),
 });
+const providerSchema = z.strictObject({ lines: z.array(providerLine) });
 export const INTAKE_PROVIDER_SCHEMA = z.toJSONSchema(providerSchema, {
   target: "draft-2020-12",
+  override: ({ jsonSchema }) => {
+    // Zod emits safe-integer limits even without explicit range checks.
+    if (jsonSchema.type === "integer") {
+      delete jsonSchema.minimum;
+      delete jsonSchema.maximum;
+    }
+  },
 });
 
 const validatedLine = lineSchema
@@ -84,7 +101,7 @@ const validatedLine = lineSchema
     }
   });
 
-const intakeOutputSchema = providerSchema.extend({
+const intakeOutputSchema = z.strictObject({
   lines: z.array(validatedLine).min(1).max(6),
 });
 

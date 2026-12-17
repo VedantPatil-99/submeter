@@ -50,3 +50,6 @@ next-env.d.ts
 .impeccable/
 PRODUCT.md
 DESIGN.md
+
+# Supabase CLI temp files
+supabase/.temp/
