@@ -50,8 +50,14 @@ export async function generateIntake(
     return { kind: "uncertain" };
   } catch (error) {
     if (signal.aborted) return { kind: "timeout" };
-    if (error instanceof Error && "status" in error && error.status === 429)
-      return { kind: "quota" };
+    const status =
+      error instanceof Error &&
+      "status" in error &&
+      typeof error.status === "number"
+        ? error.status
+        : undefined;
+    if (status === 429) return { kind: "quota" };
+    console.warn(`Gemini intake upstream HTTP status: ${status ?? "unknown"}`);
     return { kind: "uncertain" };
   }
 }

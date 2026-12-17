@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { parseIntakeOutput } from "./intake-schema";
+import { INTAKE_PROVIDER_SCHEMA, parseIntakeOutput } from "./intake-schema";
 
 const stated = {
   skuId: "gpt-6.3-astra",
@@ -12,6 +12,32 @@ const stated = {
   batchablePercent: null,
   inferred: [],
 };
+
+test("omits numeric and array size constraints from the Gemini schema", () => {
+  expect(JSON.stringify(INTAKE_PROVIDER_SCHEMA)).not.toMatch(
+    /"(?:minimum|maximum|exclusiveMinimum|minItems|maxItems)"\s*:/,
+  );
+});
+
+test.each([
+  [
+    "a nonpositive request count",
+    [{ ...stated, requests: { count: 0, period: "month" } }],
+  ],
+  [
+    "a request count above one billion",
+    [{ ...stated, requests: { count: 1_000_000_001, period: "month" } }],
+  ],
+  [
+    "tokens above the catalog-wide cap",
+    [{ ...stated, skuId: null, avgInputTokens: 1_050_001 }],
+  ],
+  ["a percentage above 100", [{ ...stated, batchablePercent: 101 }]],
+  ["a negative percentage", [{ ...stated, repeatedPrefixPercent: -1 }]],
+  ["seven lines", Array.from({ length: 7 }, () => stated)],
+] as const)("still rejects %s in the server validator", (_case, lines) => {
+  expect(() => parseIntakeOutput(JSON.stringify({ lines }))).toThrow();
+});
 
 test("normalizes a stated monthly volume and preserves explicit zero and unknown fields", () => {
   const { requests, ...otherFields } = stated;

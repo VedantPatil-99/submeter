@@ -48,8 +48,6 @@ Catalog IDs, labels, and recognized aliases:
   "type": "object",
   "properties": {
     "lines": {
-      "minItems": 1,
-      "maxItems": 6,
       "type": "array",
       "items": {
         "type": "object",
@@ -90,9 +88,7 @@ Catalog IDs, labels, and recognized aliases:
                 "type": "object",
                 "properties": {
                   "count": {
-                    "type": "number",
-                    "exclusiveMinimum": 0,
-                    "maximum": 1000000000
+                    "type": "number"
                   },
                   "period": {
                     "type": "string",
@@ -108,28 +104,10 @@ Catalog IDs, labels, and recognized aliases:
             ]
           },
           "avgInputTokens": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 1050000
-              },
-              {
-                "type": "null"
-              }
-            ]
+            "type": ["integer", "null"]
           },
           "avgOutputTokens": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 1050000
-              },
-              {
-                "type": "null"
-              }
-            ]
+            "type": ["integer", "null"]
           },
           "task": {
             "anyOf": [
@@ -161,31 +139,12 @@ Catalog IDs, labels, and recognized aliases:
             ]
           },
           "repeatedPrefixPercent": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 100
-              },
-              {
-                "type": "null"
-              }
-            ]
+            "type": ["integer", "null"]
           },
           "batchablePercent": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 100
-              },
-              {
-                "type": "null"
-              }
-            ]
+            "type": ["integer", "null"]
           },
           "inferred": {
-            "maxItems": 8,
             "type": "array",
             "items": {
               "type": "string",
@@ -235,4 +194,6 @@ Catalog IDs, labels, and recognized aliases:
 
 The prompt extracts quantities people actually reported and leaves ambiguous periods, model families, token counts, and trade-offs for review. Giving the model exact SKU choices limits checkpoint confusion. The separate input and constrained output keep hostile text out of application control and prevent arbitrary output fields from entering the draft. Required nullable fields preserve the difference between an explicit zero and an unresolved value.
 
-The initial fixtures cover an explicit daily rate, an inferred task, a partial workload with an ambiguous period and model, and an embedded prompt injection attempt. They use controlled provider responses. Live observed failures and the prompt changes they motivate will be recorded after live testing.
+The initial fixtures cover an explicit daily rate, an inferred task, a partial workload with an ambiguous period and model, and an embedded prompt injection attempt. They use controlled provider responses.
+
+During production smoke testing, Gemini Interactions returned HTTP 400 with “The specified schema produces a constraint that has too many states for serving.” The large numeric ranges and nested array bounds combined with the 18-SKU enum exceeded Gemini’s grammar limits. The provider schema now carries only the structural constraints, types, nullability, and enums. The server-side Zod validator still enforces every bound and cross-field check. [Gemini schema complexity guidance](https://aistudio.google.com/docs/structured-output#simplifying-complex-schemas)
