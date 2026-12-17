@@ -1,7 +1,7 @@
-export type TaskType =
-  "chat" | "classification" | "summarisation" | "code" | "rag" | "agentic";
+import { MODEL_CATALOG, MODEL_GROUP_NAMES } from "../data/models";
+import { TASKS, type QualityRequirement, type TaskType } from "../data/tiers";
 
-export type QualityRequirement = "frontier" | "good_enough" | "cheapest";
+export type { QualityRequirement, TaskType } from "../data/tiers";
 
 export interface CatalogModelOption {
   skuId: string;
@@ -20,124 +20,16 @@ export interface TaskPreset {
 export const MODEL_GROUPS: ReadonlyArray<{
   group: string;
   models: ReadonlyArray<CatalogModelOption>;
-}> = [
-  {
-    group: "OpenAI",
-    models: [
-      {
-        skuId: "gpt-6.3-astra",
-        label: "GPT-6.3 Astra",
-        providerGroup: "OpenAI",
-      },
-      {
-        skuId: "gpt-6.1-terra",
-        label: "GPT-6.1 Terra",
-        providerGroup: "OpenAI",
-      },
-      { skuId: "gpt-6-luna", label: "GPT-6 Luna", providerGroup: "OpenAI" },
-    ],
-  },
-  {
-    group: "Anthropic",
-    models: [
-      {
-        skuId: "claude-fable-5-2",
-        label: "Claude Fable 5.2",
-        providerGroup: "Anthropic",
-      },
-      {
-        skuId: "claude-sonnet-5-5",
-        label: "Claude Sonnet 5.5",
-        providerGroup: "Anthropic",
-      },
-      {
-        skuId: "claude-haiku-5-5",
-        label: "Claude Haiku 5.5",
-        providerGroup: "Anthropic",
-      },
-    ],
-  },
-  {
-    group: "Google",
-    models: [
-      {
-        skuId: "gemini-4-carbon",
-        label: "Gemini 4 Carbon",
-        providerGroup: "Google",
-      },
-      {
-        skuId: "gemini-4-hydrogen",
-        label: "Gemini 4 Hydrogen",
-        providerGroup: "Google",
-      },
-      {
-        skuId: "gemini-3.5-flash-lite",
-        label: "Gemini 3.5 Flash-Lite",
-        providerGroup: "Google",
-      },
-    ],
-  },
-  {
-    group: "Mistral",
-    models: [
-      {
-        skuId: "mistral-large-4-0",
-        label: "Mistral Large 4",
-        providerGroup: "Mistral",
-      },
-      {
-        skuId: "mistral-small-2603",
-        label: "Mistral Small 4",
-        providerGroup: "Mistral",
-      },
-      {
-        skuId: "ministral-3b-2512",
-        label: "Ministral 3 3B",
-        providerGroup: "Mistral",
-      },
-    ],
-  },
-  {
-    group: "DeepSeek",
-    models: [
-      {
-        skuId: "deepseek-v4-pro",
-        label: "DeepSeek V4-Pro-0813 (direct)",
-        providerGroup: "DeepSeek",
-      },
-      {
-        skuId: "deepseek-flash",
-        label: "DeepSeek V4.1-Flash-1214 (direct)",
-        providerGroup: "DeepSeek",
-      },
-      {
-        skuId: "deepseek-ai/DeepSeek-V4-Flash-0731",
-        label: "DeepSeek V4 Flash 0731 (DeepInfra)",
-        providerGroup: "DeepSeek",
-      },
-    ],
-  },
-  {
-    group: "DeepInfra open weights",
-    models: [
-      {
-        skuId: "moonshotai/Kimi-K3.1-Pro",
-        label: "Kimi K3.1 Pro",
-        providerGroup: "DeepInfra open weights",
-      },
-      {
-        skuId: "Qwen/Qwen4-35B-A3B",
-        label: "Qwen4-35B-A3B",
-        providerGroup: "DeepInfra open weights",
-      },
-      {
-        skuId: "Qwen/Qwen3.5-9B",
-        label: "Qwen3.5-9B",
-        providerGroup: "DeepInfra open weights",
-      },
-    ],
-  },
-];
+}> = MODEL_GROUP_NAMES.map((group) => ({
+  group,
+  models: MODEL_CATALOG.filter((model) => model.group === group).map(
+    (model) => ({
+      skuId: model.id,
+      label: model.label,
+      providerGroup: group,
+    }),
+  ),
+}));
 
 export const TASK_PRESETS: ReadonlyArray<TaskPreset> = [
   {
@@ -145,42 +37,42 @@ export const TASK_PRESETS: ReadonlyArray<TaskPreset> = [
     label: "Chat",
     inputTokens: 2000,
     outputTokens: 350,
-    routingEasySharePercent: 20,
+    routingEasySharePercent: TASKS.chat.easySharePercent,
   },
   {
     id: "classification",
     label: "Classification / extraction",
     inputTokens: 800,
     outputTokens: 80,
-    routingEasySharePercent: 50,
+    routingEasySharePercent: TASKS.classification.easySharePercent,
   },
   {
     id: "summarisation",
     label: "Summarisation",
     inputTokens: 4000,
     outputTokens: 400,
-    routingEasySharePercent: 25,
+    routingEasySharePercent: TASKS.summarisation.easySharePercent,
   },
   {
     id: "code",
     label: "Code generation",
     inputTokens: 3000,
     outputTokens: 800,
-    routingEasySharePercent: 0,
+    routingEasySharePercent: TASKS.code.easySharePercent,
   },
   {
     id: "rag",
     label: "RAG / Q&A",
     inputTokens: 4000,
     outputTokens: 400,
-    routingEasySharePercent: 20,
+    routingEasySharePercent: TASKS.rag.easySharePercent,
   },
   {
     id: "agentic",
     label: "Agentic / multi-step",
     inputTokens: 6000,
     outputTokens: 800,
-    routingEasySharePercent: 0,
+    routingEasySharePercent: TASKS.agentic.easySharePercent,
   },
 ];
 
@@ -216,7 +108,7 @@ const DEFAULT_TASK_PRESET: TaskPreset = {
   label: "Chat",
   inputTokens: 2000,
   outputTokens: 350,
-  routingEasySharePercent: 20,
+  routingEasySharePercent: TASKS.chat.easySharePercent,
 };
 
 /**
