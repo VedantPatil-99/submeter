@@ -155,6 +155,7 @@ const mistral = {
   pricingSource: PRICING_SOURCES.mistral,
 } as const;
 
+// DeepSeek consolidates direct API model specs on its Models & Pricing page.
 const deepSeek = {
   group: "DeepSeek",
   billingHost: "DeepSeek",

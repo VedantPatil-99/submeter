@@ -130,14 +130,14 @@ No checked placement at this tier.
 ### Frontier
 
 - `gpt-6.3-astra` — AA reports 76% on AutomationBench-AA at Max effort, near the leading Gemini 4 Neon configuration. SaaS workflow completion is the evidence scope. — <https://artificialanalysis.ai/articles/gpt-6-3-astra-new-number-two-intelligence> — checked 2026-12-17
-- `claude-fable-5-2` — Fable passes 61.9% on ShellBench across five harnesses and Low, Medium, and High effort, near the leading 62.5%. The result applies to the tested Anthropic route via OpenRouter. — <https://arxiv.org/html/2611.32946v1#S5.SS1> — checked 2026-12-17
+- `claude-fable-5-2` — Artificial Analysis reports 76.4% on AutomationBench-AA and 1,776 Elo on AA-Briefcase v1.1 for Fable at Max with default fallback. The results cover SaaS automation and broader agentic knowledge work. — <https://artificialanalysis.ai/models/claude-fable-5-2> — checked 2026-12-17
 - `gemini-4-carbon` — Carbon High scores 77.8% on AutomationBench-AA, near the lead under the same workflow evaluation. — <https://artificialanalysis.ai/evaluations/automationbench-aa> — checked 2026-12-17
 
 ### Mid-tier
 
 - `gpt-6.1-terra` — Google's comparison reports 60.2% on AutomationBench-AA and 74.2% on OSWorld-2.1 offline. Transfer from those tools needs validation. — <https://deepmind.google/models/model-cards/gemini-4-hydrogen/> — checked 2026-12-17
 - `claude-sonnet-5-5` — Google's comparison reports Sonnet at 71.8% on AutomationBench-AA. Anthropic positions Sonnet for scoped agent work. — <https://deepmind.google/models/model-cards/gemini-4-hydrogen/> — checked 2026-12-17
-- `gemini-4-hydrogen` — Google reports 76.1% on AutomationBench-AA and 77.6% on the OSWorld-2.1 offline subset. Verify tool reliability on your workflow. — <https://deepmind.google/models/model-cards/gemini-4-hydrogen/> — checked 2026-12-17
+- `gemini-4-hydrogen` — Artificial Analysis independently matches Google's 76.1% AutomationBench-AA result at Xhigh, and Hydrogen stays mid-tier because its 1,563 Elo on AA-Briefcase v1.1 trails the three frontier entries on broader agentic knowledge work. — <https://artificialanalysis.ai/models/gemini-4-hydrogen> — checked 2026-12-17
 - `deepseek-flash` — DeepSeek reports 1214 improvements over 1017 on long-horizon agent tests. Keep the published harness and OSWorld offline subset in mind. — <https://api-docs.deepseek.com/updates/#deepseek-v41-flash-1214-update> — checked 2026-12-17
 - `deepseek-ai/DeepSeek-V4-Flash-0731` — The hosted 0731 card reports agent benchmark results and evaluation settings specific to this checkpoint. Confirm results under the intended harness. — <https://deepinfra.com/deepseek-ai/DeepSeek-V4-Flash-0731> — checked 2026-12-17
 - `moonshotai/Kimi-K3.1-Pro` — Moonshot reports multi-step agent and coding evals, generally at Max effort. Tool choice and fallback policy can change results. — <https://www.kimi.ai/blog/kimi-k3-1-pro> — checked 2026-12-17
@@ -161,3 +161,7 @@ No checked placement at this tier.
 - **RAG/Q&A.** Document-answering tests cover the generation step. Hold the retriever, source documents, and chunk ordering fixed to evaluate grounding and correctness. [AA-LCR v1.1](https://artificialanalysis.ai/evaluations/artificial-analysis-long-context-reasoning)
 - **Agentic work.** Inspect task completion, malformed tool arguments, recovery, and reruns using the target harness. Measurements apply to the tested checkpoint and fallback policy. The direct DeepSeek 1214 results are specific to that checkpoint. [AutomationBench-AA](https://artificialanalysis.ai/evaluations/automationbench-aa) · [DeepSeek release notes](https://api-docs.deepseek.com/updates/)
 - **Confidence-gated routing.** The easy share assumes pre-inference selection using workload features. Test the easy and hard slices separately. The baseline scenario sends uncertain requests straight to the hard model and budgets no additional classifier call or fallback rerun.
+
+## Results comparison when evidence is sparse
+
+Summarisation has six economy placements. RAG/Q&A has one mid-tier placement, Claude Sonnet 5.5, and no frontier placements. When the evidence floor leaves the comparison empty, keep the current model visible and show “No full replacement met the evidence bar for this task/quality tier. Showing routing, caching, and batch savings instead.” Name only the levers that contribute to the result. If there are no savings, show the first sentence alone.

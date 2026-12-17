@@ -319,13 +319,13 @@ export const MODEL_TIERS = {
     ),
     "claude-fable-5-2": placement(
       "frontier",
-      "https://arxiv.org/html/2611.32946v1#S5.SS1",
-      "Fable passes 61.9% on ShellBench across five harnesses and Low, Medium, and High effort, near the leading 62.5%. The result applies to the tested Anthropic route via OpenRouter.",
+      "https://artificialanalysis.ai/models/claude-fable-5-2",
+      "Artificial Analysis reports 76.4% on AutomationBench-AA and 1,776 Elo on AA-Briefcase v1.1 for Fable at Max with default fallback. The results cover SaaS automation and broader agentic knowledge work.",
     ),
     "gemini-4-hydrogen": placement(
       "mid",
-      hydrogen,
-      "Google reports 76.1% on AutomationBench-AA and 77.6% on the OSWorld-2.1 offline subset. Verify tool reliability on your workflow.",
+      "https://artificialanalysis.ai/models/gemini-4-hydrogen",
+      "Artificial Analysis independently matches Google's 76.1% AutomationBench-AA result at Xhigh, and Hydrogen stays mid-tier because its 1,563 Elo on AA-Briefcase v1.1 trails the three frontier entries on broader agentic knowledge work.",
     ),
     "claude-sonnet-5-5": placement(
       "mid",

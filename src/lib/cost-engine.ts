@@ -175,6 +175,8 @@ function routingPlan(
 
   const easyRequests = requests.times(easySharePercent).div(100);
   const hardRequests = requests.minus(easyRequests);
+  // The easy slice uses the cheapest compatible economy model with documented task fit.
+  // The hard slice uses a model that meets the selected quality floor.
   const easyModels = fitting.filter(
     (model) => model.size === "economy" && placements[model.id],
   );

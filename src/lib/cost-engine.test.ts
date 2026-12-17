@@ -30,6 +30,50 @@ test("prices the current on-demand spend from input and billed output", () => {
 });
 
 test.each([
+  ["summarisation", "frontier"],
+  ["summarisation", "good_enough"],
+  ["rag", "frontier"],
+] as const)(
+  "keeps the incumbent and billing savings when %s has no %s replacement",
+  (task, quality) => {
+    const result = calculateWorkload([
+      {
+        ...workload,
+        task,
+        quality,
+        batchablePercent: 100,
+        repeatedPrefixPercent: 50,
+      },
+    ]).lines[0];
+
+    expect(result?.replacements).toEqual([]);
+    expect(result?.incumbent.skuId).toBe("gpt-6.3-astra");
+    expect(result?.contributions).toMatchObject({ batch: "36", cache: "5.68" });
+  },
+);
+
+test("offers the checked mid-tier replacement for good-enough RAG", () => {
+  const result = calculateWorkload([
+    { ...workload, task: "rag", quality: "good_enough" },
+  ]);
+
+  expect(result.lines[0]?.replacements).toMatchObject([
+    { skuId: "claude-sonnet-5-5", tier: "mid" },
+  ]);
+});
+
+test("includes Fable and Carbon in the frontier agentic comparison", () => {
+  const result = calculateWorkload([{ ...workload, task: "agentic" }]);
+
+  expect(
+    result.lines[0]?.replacements.map(({ skuId, tier }) => ({ skuId, tier })),
+  ).toEqual([
+    { skuId: "gemini-4-carbon", tier: "frontier" },
+    { skuId: "claude-fable-5-2", tier: "frontier" },
+  ]);
+});
+
+test.each([
   ["deepseek-v4-pro", "5.5825"],
   ["deepseek-flash", "1.45"],
   ["deepseek-ai/DeepSeek-V4-Flash-0731", "0.42"],
