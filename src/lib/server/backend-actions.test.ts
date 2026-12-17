@@ -260,6 +260,44 @@ test("uses the canonical link and dispatches only when the database grants a fre
   expect(vi.mocked(deps.claim).mock.calls[0]?.[3]).toMatch(/^[a-f0-9]{64}$/);
 });
 
+test.each(["returns false", "throws"] as const)(
+  "returns the email acceptance when recording it %s",
+  async (failure) => {
+    const deps = leadDeps();
+    vi.mocked(deps.claim).mockResolvedValue({
+      status: "dispatch",
+      attemptId: reportId,
+    });
+    vi.mocked(deps.send).mockResolvedValue({
+      status: "accepted",
+      messageId: "ses-message",
+    });
+    if (failure === "throws") {
+      vi.mocked(deps.finish).mockImplementation(() => {
+        throw new Error("private database detail");
+      });
+    } else {
+      vi.mocked(deps.finish).mockResolvedValue(false);
+    }
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const response = await createLeadHandler(deps)(
+        post("/api/leads", emailRequest),
+      );
+      expect(response.status).toBe(200);
+      await expect(response.json()).resolves.toEqual({
+        status: "email_requested",
+        reportUrl: `${origin}/r/${reportId}`,
+      });
+      expect(warn.mock.calls).toEqual([
+        ["Could not record the provider's email acceptance."],
+      ]);
+    } finally {
+      warn.mockRestore();
+    }
+  },
+);
+
 test.each([
   ["failed", 502],
   ["uncertain", 202],

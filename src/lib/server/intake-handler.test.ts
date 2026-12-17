@@ -247,6 +247,52 @@ test("settles a definitive upstream quota refusal at zero", async () => {
   );
 });
 
+test("preserves Gemini's 429 when zero-charge settlement fails", async () => {
+  const deps = dependencies();
+  vi.mocked(deps.generate).mockResolvedValue({ kind: "quota" });
+  vi.mocked(deps.settle).mockRejectedValue(
+    new Error("private database detail"),
+  );
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  try {
+    const response = await createIntakeHandler(deps)(request());
+    expect(response.status).toBe(429);
+    await expect(response.json()).resolves.toMatchObject({
+      error: { code: "INTAKE_PROVIDER_QUOTA" },
+    });
+    expect(warn.mock.calls).toEqual([
+      ["Could not settle the Gemini intake quota refusal."],
+    ]);
+  } finally {
+    warn.mockRestore();
+  }
+});
+
+test("returns the validated draft when settlement is temporarily unavailable", async () => {
+  const deps = dependencies();
+  vi.mocked(deps.generate).mockResolvedValue({
+    kind: "terminal",
+    text: fixtureOutput,
+    usage: sampleUsage,
+  });
+  vi.mocked(deps.settle).mockRejectedValue(
+    new Error("private database detail"),
+  );
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  try {
+    const response = await createIntakeHandler(deps)(request());
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toMatchObject({
+      lines: [{ skuId: "gpt-6.1-terra", requestsPerMonth: 30_000 }],
+    });
+    expect(warn.mock.calls).toEqual([
+      ["Could not settle Gemini intake usage. Review the reservation."],
+    ]);
+  } finally {
+    warn.mockRestore();
+  }
+});
+
 test("aborts at eight seconds and retains the full reservation", async () => {
   vi.useFakeTimers();
   try {

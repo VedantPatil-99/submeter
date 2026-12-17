@@ -188,7 +188,14 @@ export function createIntakeHandler(deps: IntakeDependencies) {
         if (result.kind === "uncertain")
           throw new ApiFailure(502, "INTAKE_PROVIDER_FAILED", unreadable);
         if (result.kind === "quota") {
-          await deps.settle(key, 0);
+          try {
+            const settlement = await deps.settle(key, 0);
+            if (settlement !== "settled" && settlement !== "duplicate") {
+              console.warn("Could not settle the Gemini intake quota refusal.");
+            }
+          } catch {
+            console.warn("Could not settle the Gemini intake quota refusal.");
+          }
           throw new ApiFailure(429, "INTAKE_PROVIDER_QUOTA", manual);
         }
         if (result.kind !== "terminal")
@@ -199,16 +206,29 @@ export function createIntakeHandler(deps: IntakeDependencies) {
           console.warn("Gemini usage exceeded the reserved intake bound.");
           throw new ApiFailure(503, "INTAKE_BUDGET_UNAVAILABLE", manual);
         }
-        const settlement = await deps.settle(key, usage.charge);
-        if (settlement !== "settled" && settlement !== "duplicate") {
+        let settlement: IntakeSettlement | undefined;
+        try {
+          settlement = await deps.settle(key, usage.charge);
+        } catch {
+          console.warn(
+            "Could not settle Gemini intake usage. Review the reservation.",
+          );
+        }
+        if (settlement === "conflict" || settlement === "violation") {
           throw new ApiFailure(503, "INTAKE_BUDGET_UNAVAILABLE", manual);
         }
-        if (usage.charge !== null && usage.charge > 20_000)
+        if (
+          settlement !== undefined &&
+          usage.charge !== null &&
+          usage.charge > 20_000
+        )
           console.warn("Gemini intake settled above $0.02.");
         try {
           if (result.text === null) throw new Error("No structured output.");
           return json(parseIntakeOutput(result.text));
         } catch {
+          if (settlement === undefined)
+            throw new ApiFailure(503, "INTAKE_UNAVAILABLE", manual);
           throw new ApiFailure(502, "INTAKE_INVALID_OUTPUT", unreadable);
         }
       },

@@ -181,9 +181,16 @@ export function createLeadHandler(deps: LeadDependencies) {
           const outcome = await deps
             .send(provider, lead.email, url)
             .catch(() => ({ status: "uncertain" }) as const);
-          const saved = await deps
-            .finish(claim.attemptId, outcome)
-            .catch(() => false);
+          let saved: boolean;
+          try {
+            saved = await deps.finish(claim.attemptId, outcome);
+          } catch {
+            saved = false;
+          }
+          if (outcome.status === "accepted" && !saved) {
+            console.warn("Could not record the provider's email acceptance.");
+            return deliveryResponse("accepted", url);
+          }
           return deliveryResponse(saved ? outcome.status : "pending", url);
         }
         default:
