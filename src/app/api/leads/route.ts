@@ -6,7 +6,6 @@ import {
   finishEmail,
 } from "../../../lib/server/supabase-store";
 
-export const runtime = "nodejs";
 export const maxDuration = 30;
 
 export const POST = createLeadHandler({
