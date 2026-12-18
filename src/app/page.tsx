@@ -1,7 +1,10 @@
+import { Suspense } from "react";
+import { headers } from "next/headers";
 import { MailCheck, ShieldCheck } from "lucide-react";
 import { CalculatorEntryShell } from "@/components/calculator-entry-shell";
 import { SampleReportTeaser } from "@/components/sample-report-teaser";
 import { SubmeterMark } from "@/components/submeter-mark";
+import { getIntakeDisclosure } from "@/lib/server/intake-config";
 import {
   BRAND_LOCKUP,
   BRAND_NAME,
@@ -9,6 +12,39 @@ import {
   TRANSACTIONAL_SENDER_EMAIL,
   getSupportEmail,
 } from "@/lib/site-config";
+
+async function CalculatorSection() {
+  const requestHeaders = await headers();
+  const country = requestHeaders.get("x-vercel-ip-country");
+  const disclosure = getIntakeDisclosure(process.env, country);
+  return <CalculatorEntryShell initialDisclosure={disclosure} />;
+}
+
+function CalculatorSectionFallback() {
+  return (
+    <section
+      id="calculator"
+      aria-labelledby="calculator-fallback-heading"
+      className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8"
+    >
+      <div className="mb-6">
+        <h2
+          id="calculator-fallback-heading"
+          className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl"
+        >
+          Start with plain English or structured workload inputs
+        </h2>
+        <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground sm:text-base">
+          Loading regional intake configuration and workload editor…
+        </p>
+      </div>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div className="h-80 rounded-xl border border-border bg-card p-6 lg:col-span-5" />
+        <div className="h-96 rounded-xl border border-border bg-card p-6 lg:col-span-7" />
+      </div>
+    </section>
+  );
+}
 
 export default function Home() {
   const supportEmail = getSupportEmail();
@@ -97,8 +133,10 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Interactive Calculator Entry Shell */}
-        <CalculatorEntryShell />
+        {/* Interactive Calculator Workspace */}
+        <Suspense fallback={<CalculatorSectionFallback />}>
+          <CalculatorSection />
+        </Suspense>
 
         {/* Synthetic Sample Report Teaser */}
         <SampleReportTeaser />
