@@ -39,6 +39,13 @@ test("the landing sample shows the support and triage estimate at the catalog da
   }
 });
 
+test("the sample report links visitors to their own estimate", () => {
+  const html = renderToStaticMarkup(<SampleReportTeaser />);
+  expect(html).toMatch(
+    /<a[^>]+href="#calculator"[^>]*>Run your own estimate<\/a>/,
+  );
+});
+
 test("renders AI disclosure verbatim when enabled and hides AI form when country or env is gated", () => {
   const freeDisclosure = getIntakeDisclosure(
     { NODE_ENV: "production", GEMINI_TIER: "free", GEMINI_API_KEY_FREE: "key" },
