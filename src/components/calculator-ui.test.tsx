@@ -209,7 +209,6 @@ test("handles API error fallbacks for intake (429/502/503/504) and email failure
     <ReportActionsPanel
       lines={highPreset.lines}
       estimate={highView.estimate}
-      draftFingerprint="fp-1"
       publishKey="44444444-4444-4444-8444-444444444444"
       publishedReport={null}
       isStale={false}

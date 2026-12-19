@@ -131,8 +131,9 @@ export function CalculatorEntryShell({
   // Deterministic results & share publication state
   const [calculated, setCalculated] = useState<CalculatedState | null>(null);
   const [isStale, setIsStale] = useState(false);
+  const currentPublicationKey = useRef<string | null>(null);
   const [publishedReport, setPublishedReport] = useState<{
-    readonly fingerprint: string;
+    readonly key: string;
     readonly report: PublishedReportRef;
   } | null>(null);
 
@@ -207,16 +208,18 @@ export function CalculatorEntryShell({
     const estimate = calculateWorkload(check.lines);
     const view = estimateToReportViewData(check.lines, estimate);
     const fingerprint = computeDraftFingerprint(check.lines);
-    const keepSameKey = calculated?.fingerprint === fingerprint;
+    const publishKey =
+      calculated?.fingerprint === fingerprint
+        ? calculated.publishKey
+        : createClientId();
+    currentPublicationKey.current = publishKey;
 
     setErrorsById({});
     setCalculated({
       view,
       validatedLines: check.lines,
       fingerprint,
-      publishKey: keepSameKey
-        ? (calculated?.publishKey ?? createClientId())
-        : createClientId(),
+      publishKey,
     });
     setIsStale(false);
     if (options.statusText) {
@@ -304,6 +307,7 @@ export function CalculatorEntryShell({
     setCalculated(null);
     setIsStale(false);
     setPublishedReport(null);
+    currentPublicationKey.current = null;
     setEditorStatus("Cleared workload draft back to a blank line.");
   }
 
@@ -430,7 +434,7 @@ export function CalculatorEntryShell({
   const activePublishedForCalculation =
     calculated &&
     publishedReport &&
-    publishedReport.fingerprint === calculated.fingerprint
+    publishedReport.key === calculated.publishKey
       ? publishedReport.report
       : null;
 
@@ -869,13 +873,13 @@ export function CalculatorEntryShell({
             <ReportActionsPanel
               lines={calculated.validatedLines}
               estimate={calculated.view.estimate}
-              draftFingerprint={calculated.fingerprint}
               publishKey={calculated.publishKey}
               publishedReport={activePublishedForCalculation}
               isStale={isStale}
-              onPublished={(report, fingerprint) =>
-                setPublishedReport({ report, fingerprint })
-              }
+              onPublished={(report, key) => {
+                if (currentPublicationKey.current === key)
+                  setPublishedReport({ report, key });
+              }}
             />
           </div>
         </section>

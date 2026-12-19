@@ -11,6 +11,11 @@ import { CalculatorEntryShell } from "./calculator-entry-shell";
 
 let container: HTMLDivElement;
 let root: Root;
+const TEST_REPORT = {
+  id: "323de2c0-ad13-4b64-a42a-e8073687dc79",
+  url: "https://submeter.dpdns.org/r/323de2c0-ad13-4b64-a42a-e8073687dc79",
+  expiresAt: "2099-02-01T00:00:00Z",
+};
 
 beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
@@ -161,4 +166,95 @@ test("estimates missing tokens and keeps provenance on each field after an edit 
   expect(input().value).toBe("1400");
   expect(fieldLabel(input())).not.toContain("Estimated");
   expect(fieldLabel(output())).toContain("Estimated");
+});
+
+test("a call request only uses a snapshot that the visitor chose to publish", async () => {
+  const fetchApi = vi.fn<typeof fetch>(async (url) =>
+    Response.json(url === "/api/reports" ? TEST_REPORT : { status: "saved" }),
+  );
+  vi.stubGlobal("fetch", fetchApi);
+  await render(<CalculatorEntryShell />);
+  await act(() => button("High-Spend Agentic Copilot").click());
+  await setText(
+    control<HTMLInputElement>('input[name="callEmail"]'),
+    "buyer@example.com",
+  );
+  await submit('form:has(input[name="callEmail"])');
+
+  expect(fetchApi).not.toHaveBeenCalled();
+  expect(container.textContent).toContain("Anyone with the link can see");
+  expect(container.textContent).toContain("task categories");
+
+  await act(async () => button("Save & Share Report").click());
+  await submit('form:has(input[name="callEmail"])');
+
+  expect(fetchApi.mock.calls.map(([url]) => url)).toEqual([
+    "/api/reports",
+    "/api/leads",
+  ]);
+  expect(fetchApi.mock.calls[1]?.[1]?.body).toContain(TEST_REPORT.id);
+});
+
+test("recalculating removes the previously published link from the report panel", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => Response.json(TEST_REPORT)),
+  );
+  await render(<CalculatorEntryShell />);
+  await act(() => button("Support + Triage Mix").click());
+  await act(async () => button("Save & Share Report").click());
+  const publishedLink = () =>
+    container.querySelector(`a[href="${TEST_REPORT.url}"]`);
+  expect(publishedLink()).not.toBeNull();
+
+  await act(() => button("Lean Economy Classifier").click());
+
+  expect(publishedLink()).toBeNull();
+  expect(
+    [...container.querySelectorAll("button")].some(
+      (item) => item.textContent === "Copy report link",
+    ),
+  ).toBe(false);
+});
+
+test("retries email with the same key for the same report and a fresh key for a new report", async () => {
+  const nextReport = {
+    ...TEST_REPORT,
+    id: "b17704a1-3429-4c7a-84e8-27c912a9feb0",
+    url: "https://submeter.dpdns.org/r/b17704a1-3429-4c7a-84e8-27c912a9feb0",
+  };
+  let published = 0;
+  const fetchApi = vi.fn<typeof fetch>(async (url) =>
+    url === "/api/reports"
+      ? Response.json(published++ === 0 ? TEST_REPORT : nextReport)
+      : Response.json({ status: "email_pending" }, { status: 202 }),
+  );
+  vi.stubGlobal("fetch", fetchApi);
+  await render(<CalculatorEntryShell />);
+  await act(() => button("Support + Triage Mix").click());
+  const selector = 'input[name="reportEmail"]';
+  await setText(control<HTMLInputElement>(selector), "recipient@example.com");
+  await submit(`form:has(${selector})`);
+  await submit(`form:has(${selector})`);
+  const pendingNotice = () =>
+    container.querySelector(`form:has(${selector}) [role="status"]`);
+  expect(pendingNotice()?.textContent).toContain("pending confirmation");
+  await act(() => button("Lean Economy Classifier").click());
+  expect(control<HTMLInputElement>(selector).value).toBe(
+    "recipient@example.com",
+  );
+  expect(pendingNotice()).toBeNull();
+  await submit(`form:has(${selector})`);
+
+  const attempts = fetchApi.mock.calls
+    .filter(([url]) => url === "/api/leads")
+    .map(([, options]) => ({
+      key: new Headers(options?.headers).get("Idempotency-Key"),
+      payload: options?.body,
+    }));
+  expect(attempts).toHaveLength(3);
+  expect(attempts[0]?.payload).toContain(TEST_REPORT.id);
+  expect(attempts[1]?.key).toBe(attempts[0]?.key);
+  expect(attempts[2]?.payload).toContain(nextReport.id);
+  expect(attempts[2]?.key).not.toBe(attempts[0]?.key);
 });
