@@ -10,6 +10,7 @@ import {
 } from "@/lib/calculator-state";
 import { CalculatorEntryShell } from "./calculator-entry-shell";
 import { CalculatorLineCard } from "./calculator-line-card";
+import { CopyReportLink } from "./copy-report-link";
 
 let container: HTMLDivElement;
 let root: Root;
@@ -290,4 +291,26 @@ test("quality validation is associated with the named radio group and its choice
   expect(radio.getAttribute("aria-describedby")).toBe(error.id);
   expect(fieldset.getAttribute("aria-invalid")).toBe("true");
   expect(radio.required).toBe(true);
+});
+
+test("a public report copy button leaves a selectable URL after clipboard failure", async () => {
+  vi.useFakeTimers();
+  try {
+    vi.spyOn(navigator.clipboard, "writeText").mockRejectedValue(
+      new DOMException("Copy blocked"),
+    );
+    await render(<CopyReportLink url={TEST_REPORT.url} label="Copy link" />);
+    await act(async () => button("Copy link").click());
+
+    await act(async () => vi.advanceTimersByTimeAsync(3_000));
+    const fallback = control<HTMLInputElement>(
+      'input[aria-label="Report URL"]',
+    );
+    expect(fallback.value).toBe(TEST_REPORT.url);
+    expect(fallback.readOnly).toBe(true);
+    await act(() => fallback.focus());
+    expect(fallback.selectionEnd).toBe(TEST_REPORT.url.length);
+  } finally {
+    vi.useRealTimers();
+  }
 });
