@@ -27,6 +27,7 @@ export const INFERRED_FIELDS = [
 ] as const;
 
 export type InferredField = (typeof INFERRED_FIELDS)[number];
+export type TokenField = "inputTokens" | "outputTokens";
 
 export type ReviewField =
   | "skuId"
@@ -49,7 +50,7 @@ export interface EditableWorkloadLine {
   readonly includeRouting: boolean;
   readonly inferred: readonly InferredField[];
   readonly needsReview: readonly ReviewField[];
-  readonly tokensEstimatedForTask: TaskType | null;
+  readonly estimatedTokens: readonly TokenField[];
 }
 
 export interface LineValidationErrors {
@@ -198,7 +199,7 @@ export function createBlankEditableLine(
     includeRouting: true,
     inferred: [],
     needsReview: [],
-    tokensEstimatedForTask: null,
+    estimatedTokens: [],
   };
 }
 
@@ -235,7 +236,7 @@ export function editableLineFromValidated(
     includeRouting: line.includeRouting,
     inferred: [],
     needsReview: [],
-    tokensEstimatedForTask: null,
+    estimatedTokens: [],
   };
 }
 
@@ -267,7 +268,7 @@ export function editableLinesFromIntake(
       includeRouting: true,
       inferred: line.inferred,
       needsReview,
-      tokensEstimatedForTask: null,
+      estimatedTokens: [],
     };
   });
 }
@@ -546,7 +547,7 @@ interface StoredBrowserDraft {
     includeRouting: boolean;
     inferred: readonly InferredField[];
     needsReview: readonly ReviewField[];
-    tokensEstimatedForTask: TaskType | null;
+    estimatedTokens: readonly TokenField[];
   }[];
 }
 
@@ -582,7 +583,7 @@ export function serializeBrowserDraft(
       includeRouting: line.includeRouting,
       inferred: line.inferred,
       needsReview: line.needsReview,
-      tokensEstimatedForTask: line.tokensEstimatedForTask,
+      estimatedTokens: line.estimatedTokens,
     })),
   };
   return JSON.stringify(payload);
@@ -645,11 +646,16 @@ export function parseBrowserDraft(raw: string): EditableWorkloadLine[] | null {
           )
         : [];
 
-      const tokensEstimatedForTask =
-        typeof entry.tokensEstimatedForTask === "string" &&
-        Object.hasOwn(TASKS, entry.tokensEstimatedForTask)
-          ? (entry.tokensEstimatedForTask as TaskType)
-          : null;
+      // Earlier v1 drafts marked both token fields together.
+      const estimatedTokens: TokenField[] = Array.isArray(entry.estimatedTokens)
+        ? entry.estimatedTokens.filter(
+            (field): field is TokenField =>
+              field === "inputTokens" || field === "outputTokens",
+          )
+        : typeof entry.tokensEstimatedForTask === "string" &&
+            Object.hasOwn(TASKS, entry.tokensEstimatedForTask)
+          ? ["inputTokens", "outputTokens"]
+          : [];
 
       restored.push({
         id: createClientId(),
@@ -670,7 +676,7 @@ export function parseBrowserDraft(raw: string): EditableWorkloadLine[] | null {
         includeRouting: entry.includeRouting,
         inferred,
         needsReview,
-        tokensEstimatedForTask,
+        estimatedTokens,
       });
     }
 

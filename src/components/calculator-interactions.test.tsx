@@ -130,3 +130,35 @@ test("the manual calculator works when accessing local storage throws", async ()
     "Your Submeter savings estimate",
   );
 });
+
+test("estimates missing tokens and keeps provenance on each field after an edit and reload", async () => {
+  await render(<CalculatorEntryShell />);
+  const task = control<HTMLSelectElement>('select[name="task-0"]');
+  await act(() => {
+    task.value = "chat";
+    task.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  const input = () =>
+    control<HTMLInputElement>('input[name="avgInputTokens-0"]');
+  const output = () =>
+    control<HTMLInputElement>('input[name="avgOutputTokens-0"]');
+  const fieldLabel = (field: HTMLInputElement) =>
+    field.labels?.[0]?.parentElement?.textContent;
+  await setText(input(), "1234");
+  await act(() => button("Estimate tokens").click());
+
+  expect(input().value).toBe("1234");
+  expect(output().value).toBe("350");
+  expect(fieldLabel(output())).toContain("Estimated");
+  expect(fieldLabel(input())).not.toContain("Estimated");
+
+  await setText(input(), "");
+  await act(() => button("Estimate tokens").click());
+  await setText(input(), "1400");
+  await render(null);
+  await render(<CalculatorEntryShell />);
+
+  expect(input().value).toBe("1400");
+  expect(fieldLabel(input())).not.toContain("Estimated");
+  expect(fieldLabel(output())).toContain("Estimated");
+});

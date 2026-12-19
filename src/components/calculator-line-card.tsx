@@ -39,9 +39,11 @@ export interface CalculatorLineCardProps {
 function FieldProvenanceBadge({
   needsReview,
   inferred,
+  estimated,
 }: {
   readonly needsReview: boolean;
   readonly inferred: boolean;
+  readonly estimated?: boolean;
 }) {
   if (needsReview) {
     return (
@@ -50,10 +52,10 @@ function FieldProvenanceBadge({
       </span>
     );
   }
-  if (inferred) {
+  if (inferred || estimated) {
     return (
       <span className="inline-flex items-center rounded-full border border-signal/30 bg-signal-surface px-2 py-0.5 text-[11px] font-medium text-signal">
-        Inferred
+        {estimated ? "Estimated" : "Inferred"}
       </span>
     );
   }
@@ -104,6 +106,10 @@ export function CalculatorLineCard({
 
   const selectedSkuSummary = line.skuId ? formatLimitLabel(line.skuId) : null;
   const taskPreset = line.task ? getTaskPreset(line.task) : null;
+  const inputEstimated = line.estimatedTokens.includes("inputTokens");
+  const outputEstimated = line.estimatedTokens.includes("outputTokens");
+  const estimateInput = inputEstimated || line.inputTokens.trim() === "";
+  const estimateOutput = outputEstimated || line.outputTokens.trim() === "";
   const routingEligible =
     line.task !== "" &&
     line.quality !== "" &&
@@ -154,17 +160,28 @@ export function CalculatorLineCard({
   }
 
   function handleEstimateTokens() {
-    if (!taskPreset || !line.task) return;
+    if (!taskPreset) return;
     onChange({
       ...line,
-      inputTokens: String(taskPreset.inputTokens),
-      outputTokens: String(taskPreset.outputTokens),
-      tokensEstimatedForTask: line.task,
+      inputTokens: estimateInput
+        ? String(taskPreset.inputTokens)
+        : line.inputTokens,
+      outputTokens: estimateOutput
+        ? String(taskPreset.outputTokens)
+        : line.outputTokens,
+      estimatedTokens: [
+        ...(estimateInput ? ["inputTokens" as const] : []),
+        ...(estimateOutput ? ["outputTokens" as const] : []),
+      ],
       needsReview: line.needsReview.filter(
-        (item) => item !== "inputTokens" && item !== "outputTokens",
+        (item) =>
+          !(estimateInput && item === "inputTokens") &&
+          !(estimateOutput && item === "outputTokens"),
       ),
       inferred: line.inferred.filter(
-        (item) => item !== "avgInputTokens" && item !== "avgOutputTokens",
+        (item) =>
+          !(estimateInput && item === "avgInputTokens") &&
+          !(estimateOutput && item === "avgOutputTokens"),
       ),
     });
   }
@@ -392,7 +409,7 @@ export function CalculatorLineCard({
             type="button"
             variant="outline"
             size="sm"
-            disabled={!taskPreset}
+            disabled={!taskPreset || (!estimateInput && !estimateOutput)}
             onClick={handleEstimateTokens}
             className="touch-target border-input-border bg-card text-foreground hover:bg-secondary"
           >
@@ -414,6 +431,7 @@ export function CalculatorLineCard({
               <FieldProvenanceBadge
                 needsReview={needsConfirm("inputTokens")}
                 inferred={hasInferred("avgInputTokens")}
+                estimated={inputEstimated}
               />
             </div>
             <input
@@ -428,7 +446,9 @@ export function CalculatorLineCard({
                 patchLine(
                   {
                     inputTokens: event.target.value,
-                    tokensEstimatedForTask: null,
+                    estimatedTokens: line.estimatedTokens.filter(
+                      (field) => field !== "inputTokens",
+                    ),
                   },
                   "inputTokens",
                   "avgInputTokens",
@@ -467,6 +487,7 @@ export function CalculatorLineCard({
               <FieldProvenanceBadge
                 needsReview={needsConfirm("outputTokens")}
                 inferred={hasInferred("avgOutputTokens")}
+                estimated={outputEstimated}
               />
             </div>
             <input
@@ -481,7 +502,9 @@ export function CalculatorLineCard({
                 patchLine(
                   {
                     outputTokens: event.target.value,
-                    tokensEstimatedForTask: null,
+                    estimatedTokens: line.estimatedTokens.filter(
+                      (field) => field !== "outputTokens",
+                    ),
                   },
                   "outputTokens",
                   "avgOutputTokens",
@@ -511,9 +534,11 @@ export function CalculatorLineCard({
         </div>
 
         <p className="text-xs leading-relaxed text-muted-foreground">
-          {line.tokensEstimatedForTask
-            ? `Estimated preset applied for ${getTaskPreset(line.tokensEstimatedForTask).label} — replace with measured averages from provider logs if known.`
-            : "Include reasoning tokens in billed output when reported by your provider."}
+          {inputEstimated || outputEstimated
+            ? "Replace estimated counts with measured averages from provider usage or logs. "
+            : null}
+          Include reasoning tokens in billed output when reported by your
+          provider.
         </p>
       </div>
 
