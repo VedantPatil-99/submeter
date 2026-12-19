@@ -202,28 +202,10 @@ export function buildWaterfallChartData(
   const batch = new Money(stages.batch);
   const cache = new Money(stages.cache);
 
-  const c1Effect = modelChange.minus(starting); // negative means savings
-  const c2Effect = batch.minus(modelChange);
-  const c3Effect = cache.minus(batch);
-
-  const hasReplacement = !new Money(contributions.replacement).isZero();
+  const replacement = new Money(contributions.replacement);
+  const hasReplacement = !replacement.isZero();
   const hasRouting = !new Money(contributions.routing).isZero();
-  const c1Label =
-    hasRouting && hasReplacement
-      ? "Model switch & routing"
-      : hasRouting
-        ? "Partial routing"
-        : hasReplacement
-          ? "Model replacement"
-          : "Model selection";
-  const c1Short =
-    hasRouting && hasReplacement
-      ? "Switch/route"
-      : hasRouting
-        ? "Routing"
-        : hasReplacement
-          ? "Model"
-          : "Model";
+  const afterReplacement = starting.minus(replacement);
 
   const makeStep = (
     key: string,
@@ -233,8 +215,8 @@ export function buildWaterfallChartData(
     detail: string,
     prev: Decimal,
     next: Decimal,
-    delta: Decimal,
   ): WaterfallBarDatum => {
+    const delta = next.minus(prev); // Negative stage changes are savings.
     const startNum = Number(prev.toFixed(6));
     const endNum = Number(next.toFixed(6));
     const low = Math.min(startNum, endNum);
@@ -270,7 +252,7 @@ export function buildWaterfallChartData(
       key: "c0",
       stageCode: "C0",
       label: "Current on-demand baseline",
-      shortLabel: "Current",
+      shortLabel: "Start",
       detail:
         "Baseline monthly volume priced on current SKUs at on-demand list rates.",
       offset: 0,
@@ -283,16 +265,45 @@ export function buildWaterfallChartData(
       formattedTotal: formatUsd(starting.toFixed()),
       kind: "baseline",
     },
-    makeStep(
-      "c1",
-      "C1",
-      c1Label,
-      c1Short,
-      "Chosen model or routed easy/hard split priced at standard on-demand rates.",
-      starting,
-      modelChange,
-      c1Effect,
-    ),
+    ...(hasReplacement
+      ? [
+          makeStep(
+            "replacement",
+            "C1",
+            "Model replacement",
+            "Switch",
+            "Selected full replacements priced at standard on-demand rates.",
+            starting,
+            afterReplacement,
+          ),
+        ]
+      : []),
+    ...(hasRouting
+      ? [
+          makeStep(
+            "routing",
+            "C1",
+            "Partial routing",
+            "Route",
+            "Selected easy and hard allocations priced at standard on-demand rates.",
+            afterReplacement,
+            modelChange,
+          ),
+        ]
+      : []),
+    ...(!hasReplacement && !hasRouting
+      ? [
+          makeStep(
+            "model",
+            "C1",
+            "Model selection",
+            "Model",
+            "No net change from the selected model strategy.",
+            starting,
+            modelChange,
+          ),
+        ]
+      : []),
     makeStep(
       "c2",
       "C2",
@@ -301,7 +312,6 @@ export function buildWaterfallChartData(
       "Only 24h-tolerant slices on SKUs supporting batch pricing.",
       modelChange,
       batch,
-      c2Effect,
     ),
     makeStep(
       "c3",
@@ -311,13 +321,12 @@ export function buildWaterfallChartData(
       "Repeating prompt prefix priced with provider minimums, blocks, and 80% assumed reuse.",
       batch,
       cache,
-      c3Effect,
     ),
     {
       key: "final",
       stageCode: "Final",
       label: "Optimized monthly spend",
-      shortLabel: "Optimized",
+      shortLabel: "Final",
       detail:
         "Remaining monthly list-price spend after non-overlapping levers.",
       offset: 0,
