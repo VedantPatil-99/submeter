@@ -107,7 +107,7 @@ export const EXAMPLE_PRESETS: readonly ExamplePreset[] = [
       {
         skuId: "gpt-6.1-terra",
         requestsPerMonth: 40_000,
-        inputTokens: 2_000,
+        inputTokens: 2_400,
         outputTokens: 350,
         task: "chat",
         quality: "good_enough",
