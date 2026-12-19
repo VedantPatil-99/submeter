@@ -100,6 +100,8 @@ export function CalculatorLineCard({
   const batchRangeId = `${baseId}-batch-range`;
   const batchNumberId = `${baseId}-batch-number`;
   const routingId = `${baseId}-routing`;
+  const qualityLabelId = `${baseId}-quality-label`;
+  const qualityErrorId = errors.quality ? `${baseId}-quality-error` : undefined;
 
   const hasInferred = (field: InferredField) => line.inferred.includes(field);
   const needsConfirm = (field: ReviewField) => line.needsReview.includes(field);
@@ -544,21 +546,29 @@ export function CalculatorLineCard({
 
       {/* Quality requirement radio group */}
       <fieldset
-        ref={(node) => registerRef(line.id, "quality", node)}
-        tabIndex={-1}
+        role="radiogroup"
+        aria-labelledby={qualityLabelId}
+        aria-required="true"
+        aria-invalid={errors.quality ? "true" : undefined}
+        aria-describedby={qualityErrorId}
         className="flex flex-col gap-2.5"
       >
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <legend className="text-sm font-medium text-foreground">
-            Quality requirement <span aria-hidden="true">*</span>
-          </legend>
-          <FieldProvenanceBadge
-            needsReview={needsConfirm("quality")}
-            inferred={hasInferred("quality")}
-          />
-        </div>
+        <legend
+          id={qualityLabelId}
+          className="mb-2.5 w-full text-sm font-medium text-foreground"
+        >
+          <span className="flex flex-wrap items-center justify-between gap-2">
+            <span>
+              Quality requirement <span aria-hidden="true">*</span>
+            </span>
+            <FieldProvenanceBadge
+              needsReview={needsConfirm("quality")}
+              inferred={hasInferred("quality")}
+            />
+          </span>
+        </legend>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-          {QUALITY_OPTIONS.map((option) => {
+          {QUALITY_OPTIONS.map((option, optionIndex) => {
             const optionId = `${baseId}-quality-${option.id}`;
             const checked = line.quality === option.id;
             return (
@@ -574,11 +584,18 @@ export function CalculatorLineCard({
                 }`}
               >
                 <input
+                  ref={
+                    optionIndex === 0
+                      ? (node) => registerRef(line.id, "quality", node)
+                      : undefined
+                  }
                   id={optionId}
                   type="radio"
                   name={`quality-${line.id}`}
                   value={option.id}
                   checked={checked}
+                  required
+                  aria-describedby={qualityErrorId}
                   onChange={() => handleQualityChange(option.id)}
                   className="mt-0.5 size-4 shrink-0 accent-primary"
                 />
@@ -595,7 +612,11 @@ export function CalculatorLineCard({
           })}
         </div>
         {errors.quality ? (
-          <p role="alert" className="text-xs font-medium text-destructive">
+          <p
+            id={qualityErrorId}
+            role="alert"
+            className="text-xs font-medium text-destructive"
+          >
             {errors.quality}
           </p>
         ) : null}

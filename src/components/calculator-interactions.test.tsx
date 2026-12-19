@@ -4,10 +4,12 @@ import { act, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import {
+  createBlankEditableLine,
   EXAMPLE_PRESETS,
   saveClonedWorkloadDraft,
 } from "@/lib/calculator-state";
 import { CalculatorEntryShell } from "./calculator-entry-shell";
+import { CalculatorLineCard } from "./calculator-line-card";
 
 let container: HTMLDivElement;
 let root: Root;
@@ -257,4 +259,35 @@ test("retries email with the same key for the same report and a fresh key for a 
   expect(attempts[1]?.key).toBe(attempts[0]?.key);
   expect(attempts[2]?.payload).toContain(nextReport.id);
   expect(attempts[2]?.key).not.toBe(attempts[0]?.key);
+});
+
+test("quality validation is associated with the named radio group and its choices", async () => {
+  await render(
+    <CalculatorLineCard
+      line={createBlankEditableLine()}
+      index={0}
+      totalLines={1}
+      errors={{ quality: "Confirm a quality requirement." }}
+      onChange={() => {}}
+      onRemove={() => {}}
+      registerRef={() => {}}
+    />,
+  );
+  const fieldset = control("fieldset");
+  const radio = control<HTMLInputElement>('fieldset input[type="radio"]');
+  const error = control('[role="alert"]');
+
+  expect(fieldset.firstElementChild?.tagName).toBe("LEGEND");
+  expect(fieldset.firstElementChild?.textContent).toContain(
+    "Quality requirement",
+  );
+  expect(error.id).not.toBe("");
+  expect(fieldset.getAttribute("role")).toBe("radiogroup");
+  expect(fieldset.getAttribute("aria-labelledby")).toBe(
+    fieldset.firstElementChild?.id,
+  );
+  expect(fieldset.getAttribute("aria-describedby")).toBe(error.id);
+  expect(radio.getAttribute("aria-describedby")).toBe(error.id);
+  expect(fieldset.getAttribute("aria-invalid")).toBe("true");
+  expect(radio.required).toBe(true);
 });
