@@ -15,6 +15,7 @@ import { CalculatorLineCard } from "./calculator-line-card";
 import { PublicReportClient } from "./public-report-client";
 import { ReportActionsPanel } from "./report-actions-panel";
 import { ReportResultsView } from "./report-results-view";
+import { SampleReportTeaser } from "./sample-report-teaser";
 import { editableLinesFromIntake } from "../lib/calculator-state";
 
 vi.mock("next/navigation", () => ({
@@ -22,6 +23,28 @@ vi.mock("next/navigation", () => ({
     push: vi.fn(),
   }),
 }));
+
+test("the landing sample shows the support and triage estimate at the catalog date", () => {
+  const html = renderToStaticMarkup(<SampleReportTeaser />);
+  for (const value of [
+    "$1,126.00",
+    "$425.20",
+    "$8,409.60",
+    "−$471.20",
+    "−$195.52",
+    "−$34.08",
+    "2026-12-17",
+  ]) {
+    expect(html).toContain(value);
+  }
+});
+
+test("the sample report links visitors to their own estimate", () => {
+  const html = renderToStaticMarkup(<SampleReportTeaser />);
+  expect(html).toMatch(
+    /<a[^>]+href="#calculator"[^>]*>Run your own estimate<\/a>/,
+  );
+});
 
 test("renders AI disclosure verbatim when enabled and hides AI form when country or env is gated", () => {
   const freeDisclosure = getIntakeDisclosure(
@@ -209,7 +232,6 @@ test("handles API error fallbacks for intake (429/502/503/504) and email failure
     <ReportActionsPanel
       lines={highPreset.lines}
       estimate={highView.estimate}
-      draftFingerprint="fp-1"
       publishKey="44444444-4444-4444-8444-444444444444"
       publishedReport={null}
       isStale={false}

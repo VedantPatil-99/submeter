@@ -3,6 +3,7 @@
 import {
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -13,6 +14,7 @@ import { ArrowRight, Plus, RotateCcw, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { postIntakeRequest, type PublishedReportRef } from "@/lib/api-client";
 import {
+  DRAFT_STORAGE_KEY,
   EXAMPLE_PRESETS,
   MAX_WORKLOAD_LINES,
   computeDraftFingerprint,
@@ -24,6 +26,7 @@ import {
   loadBrowserDraftFromStorage,
   mergeIntakeDraftLines,
   saveBrowserDraftToStorage,
+  serializeBrowserDraft,
   validateEditableLines,
   type EditableWorkloadLine,
   type LineErrorField,
@@ -109,6 +112,10 @@ export function CalculatorEntryShell({
     null,
   );
   const lines = draftLines ?? initialStoredDraft ?? INITIAL_LINES;
+  const latestLines = useRef(lines);
+  useLayoutEffect(() => {
+    latestLines.current = lines;
+  }, [lines]);
   const restoredBanner =
     draftLines === null &&
     initialStoredDraft !== null &&
@@ -124,17 +131,27 @@ export function CalculatorEntryShell({
   // Deterministic results & share publication state
   const [calculated, setCalculated] = useState<CalculatedState | null>(null);
   const [isStale, setIsStale] = useState(false);
+  const currentPublicationKey = useRef<string | null>(null);
   const [publishedReport, setPublishedReport] = useState<{
-    readonly fingerprint: string;
+    readonly key: string;
     readonly report: PublishedReportRef;
   } | null>(null);
 
   useEffect(() => {
     if (!isClient) return;
-    const handleStorageSync = () => {
+    const handleStorageSync = (event: Event) => {
+      if (event instanceof StorageEvent && event.key !== DRAFT_STORAGE_KEY)
+        return;
       const latest = loadBrowserDraftFromStorage();
-      if (latest && latest.length > 0) {
+      if (
+        latest &&
+        serializeBrowserDraft(latest) !==
+          serializeBrowserDraft(latestLines.current)
+      ) {
         setDraftLines(latest);
+        setErrorsById({});
+        setConfirmingReset(false);
+        setIsStale(true);
       }
     };
     window.addEventListener("storage", handleStorageSync);
@@ -191,16 +208,18 @@ export function CalculatorEntryShell({
     const estimate = calculateWorkload(check.lines);
     const view = estimateToReportViewData(check.lines, estimate);
     const fingerprint = computeDraftFingerprint(check.lines);
-    const keepSameKey = calculated?.fingerprint === fingerprint;
+    const publishKey =
+      calculated?.fingerprint === fingerprint
+        ? calculated.publishKey
+        : createClientId();
+    currentPublicationKey.current = publishKey;
 
     setErrorsById({});
     setCalculated({
       view,
       validatedLines: check.lines,
       fingerprint,
-      publishKey: keepSameKey
-        ? (calculated?.publishKey ?? createClientId())
-        : createClientId(),
+      publishKey,
     });
     setIsStale(false);
     if (options.statusText) {
@@ -211,9 +230,9 @@ export function CalculatorEntryShell({
 
     if (options.focusResults) {
       requestAnimationFrame(() => {
-        resultsHeadingRef.current?.focus();
+        resultsHeadingRef.current?.focus({ preventScroll: true });
         resultsHeadingRef.current?.scrollIntoView({
-          behavior: "smooth",
+          behavior: "auto",
           block: "start",
         });
       });
@@ -288,6 +307,7 @@ export function CalculatorEntryShell({
     setCalculated(null);
     setIsStale(false);
     setPublishedReport(null);
+    currentPublicationKey.current = null;
     setEditorStatus("Cleared workload draft back to a blank line.");
   }
 
@@ -356,10 +376,11 @@ export function CalculatorEntryShell({
     }
 
     const extracted = editableLinesFromIntake(res.lines);
+    const currentLines = latestLines.current;
     const hasOnlyBlankLine =
-      lines.length === 1 &&
-      lines[0] !== undefined &&
-      isBlankEditableLine(lines[0]);
+      currentLines.length === 1 &&
+      currentLines[0] !== undefined &&
+      isBlankEditableLine(currentLines[0]);
 
     if (hasOnlyBlankLine) {
       setDraftLines(extracted);
@@ -413,7 +434,7 @@ export function CalculatorEntryShell({
   const activePublishedForCalculation =
     calculated &&
     publishedReport &&
-    publishedReport.fingerprint === calculated.fingerprint
+    publishedReport.key === calculated.publishKey
       ? publishedReport.report
       : null;
 
@@ -852,13 +873,13 @@ export function CalculatorEntryShell({
             <ReportActionsPanel
               lines={calculated.validatedLines}
               estimate={calculated.view.estimate}
-              draftFingerprint={calculated.fingerprint}
               publishKey={calculated.publishKey}
               publishedReport={activePublishedForCalculation}
               isStale={isStale}
-              onPublished={(report, fingerprint) =>
-                setPublishedReport({ report, fingerprint })
-              }
+              onPublished={(report, key) => {
+                if (currentPublicationKey.current === key)
+                  setPublishedReport({ report, key });
+              }}
             />
           </div>
         </section>

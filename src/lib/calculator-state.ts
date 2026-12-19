@@ -27,6 +27,7 @@ export const INFERRED_FIELDS = [
 ] as const;
 
 export type InferredField = (typeof INFERRED_FIELDS)[number];
+export type TokenField = "inputTokens" | "outputTokens";
 
 export type ReviewField =
   | "skuId"
@@ -49,7 +50,7 @@ export interface EditableWorkloadLine {
   readonly includeRouting: boolean;
   readonly inferred: readonly InferredField[];
   readonly needsReview: readonly ReviewField[];
-  readonly tokensEstimatedForTask: TaskType | null;
+  readonly estimatedTokens: readonly TokenField[];
 }
 
 export interface LineValidationErrors {
@@ -95,38 +96,40 @@ export interface ExamplePreset {
   readonly lines: readonly ValidatedWorkloadLine[];
 }
 
+export const SUPPORT_TRIAGE_PRESET = {
+  id: "support-triage",
+  name: "Support + Triage Mix",
+  badge: "Routing + Batch + Cache",
+  summary:
+    "40k GPT-6.1 Terra support chats plus 200k Gemini 4 Carbon nightly ticket classifications.",
+  lines: [
+    {
+      skuId: "gpt-6.1-terra",
+      requestsPerMonth: 40_000,
+      inputTokens: 2_400,
+      outputTokens: 350,
+      task: "chat",
+      quality: "good_enough",
+      repeatedPrefixPercent: 50,
+      batchablePercent: 0,
+      includeRouting: true,
+    },
+    {
+      skuId: "gemini-4-carbon",
+      requestsPerMonth: 200_000,
+      inputTokens: 800,
+      outputTokens: 80,
+      task: "classification",
+      quality: "frontier",
+      repeatedPrefixPercent: 0,
+      batchablePercent: 80,
+      includeRouting: true,
+    },
+  ],
+} satisfies ExamplePreset;
+
 export const EXAMPLE_PRESETS: readonly ExamplePreset[] = [
-  {
-    id: "support-triage",
-    name: "Support + Triage Mix",
-    badge: "Routing + Batch + Cache",
-    summary:
-      "40k GPT-6.1 Terra support chats plus 200k Gemini 4 Carbon nightly ticket classifications.",
-    lines: [
-      {
-        skuId: "gpt-6.1-terra",
-        requestsPerMonth: 40_000,
-        inputTokens: 2_000,
-        outputTokens: 350,
-        task: "chat",
-        quality: "good_enough",
-        repeatedPrefixPercent: 50,
-        batchablePercent: 0,
-        includeRouting: true,
-      },
-      {
-        skuId: "gemini-4-carbon",
-        requestsPerMonth: 200_000,
-        inputTokens: 800,
-        outputTokens: 80,
-        task: "classification",
-        quality: "frontier",
-        repeatedPrefixPercent: 0,
-        batchablePercent: 80,
-        includeRouting: true,
-      },
-    ],
-  },
+  SUPPORT_TRIAGE_PRESET,
   {
     id: "high-spend-agentic",
     name: "High-Spend Agentic Copilot",
@@ -198,7 +201,7 @@ export function createBlankEditableLine(
     includeRouting: true,
     inferred: [],
     needsReview: [],
-    tokensEstimatedForTask: null,
+    estimatedTokens: [],
   };
 }
 
@@ -235,7 +238,7 @@ export function editableLineFromValidated(
     includeRouting: line.includeRouting,
     inferred: [],
     needsReview: [],
-    tokensEstimatedForTask: null,
+    estimatedTokens: [],
   };
 }
 
@@ -267,7 +270,7 @@ export function editableLinesFromIntake(
       includeRouting: true,
       inferred: line.inferred,
       needsReview,
-      tokensEstimatedForTask: null,
+      estimatedTokens: [],
     };
   });
 }
@@ -546,7 +549,7 @@ interface StoredBrowserDraft {
     includeRouting: boolean;
     inferred: readonly InferredField[];
     needsReview: readonly ReviewField[];
-    tokensEstimatedForTask: TaskType | null;
+    estimatedTokens: readonly TokenField[];
   }[];
 }
 
@@ -582,7 +585,7 @@ export function serializeBrowserDraft(
       includeRouting: line.includeRouting,
       inferred: line.inferred,
       needsReview: line.needsReview,
-      tokensEstimatedForTask: line.tokensEstimatedForTask,
+      estimatedTokens: line.estimatedTokens,
     })),
   };
   return JSON.stringify(payload);
@@ -645,11 +648,16 @@ export function parseBrowserDraft(raw: string): EditableWorkloadLine[] | null {
           )
         : [];
 
-      const tokensEstimatedForTask =
-        typeof entry.tokensEstimatedForTask === "string" &&
-        Object.hasOwn(TASKS, entry.tokensEstimatedForTask)
-          ? (entry.tokensEstimatedForTask as TaskType)
-          : null;
+      // Earlier v1 drafts marked both token fields together.
+      const estimatedTokens: TokenField[] = Array.isArray(entry.estimatedTokens)
+        ? entry.estimatedTokens.filter(
+            (field): field is TokenField =>
+              field === "inputTokens" || field === "outputTokens",
+          )
+        : typeof entry.tokensEstimatedForTask === "string" &&
+            Object.hasOwn(TASKS, entry.tokensEstimatedForTask)
+          ? ["inputTokens", "outputTokens"]
+          : [];
 
       restored.push({
         id: createClientId(),
@@ -670,7 +678,7 @@ export function parseBrowserDraft(raw: string): EditableWorkloadLine[] | null {
         includeRouting: entry.includeRouting,
         inferred,
         needsReview,
-        tokensEstimatedForTask,
+        estimatedTokens,
       });
     }
 
@@ -681,13 +689,13 @@ export function parseBrowserDraft(raw: string): EditableWorkloadLine[] | null {
 }
 
 export function loadBrowserDraftFromStorage(
-  storage: Pick<Storage, "getItem"> | undefined = typeof window !== "undefined"
-    ? window.localStorage
-    : undefined,
+  storage?: Pick<Storage, "getItem">,
 ): EditableWorkloadLine[] | null {
-  if (!storage) return null;
   try {
-    const raw = storage.getItem(DRAFT_STORAGE_KEY);
+    const target =
+      storage ??
+      (typeof window === "undefined" ? undefined : window.localStorage);
+    const raw = target?.getItem(DRAFT_STORAGE_KEY);
     return raw ? parseBrowserDraft(raw) : null;
   } catch {
     return null;
@@ -696,13 +704,14 @@ export function loadBrowserDraftFromStorage(
 
 export function saveBrowserDraftToStorage(
   lines: readonly EditableWorkloadLine[],
-  storage: Pick<Storage, "setItem"> | undefined = typeof window !== "undefined"
-    ? window.localStorage
-    : undefined,
+  storage?: Pick<Storage, "setItem">,
 ): boolean {
-  if (!storage) return false;
   try {
-    storage.setItem(DRAFT_STORAGE_KEY, serializeBrowserDraft(lines));
+    const target =
+      storage ??
+      (typeof window === "undefined" ? undefined : window.localStorage);
+    if (!target) return false;
+    target.setItem(DRAFT_STORAGE_KEY, serializeBrowserDraft(lines));
     return true;
   } catch {
     return false;
@@ -711,9 +720,7 @@ export function saveBrowserDraftToStorage(
 
 export function saveClonedWorkloadDraft(
   lines: readonly ValidatedWorkloadLine[],
-  storage: Pick<Storage, "setItem"> | undefined = typeof window !== "undefined"
-    ? window.localStorage
-    : undefined,
+  storage?: Pick<Storage, "setItem">,
 ): boolean {
   const editable = lines
     .slice(0, MAX_WORKLOAD_LINES)

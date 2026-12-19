@@ -1,11 +1,12 @@
 "use client";
 
-import { useId, useState, type FormEvent } from "react";
+import { useId, useRef, useState, type FormEvent } from "react";
 import { Mail, PhoneCall, Share2, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   postLeadSubmission,
   postReportPublish,
+  type LeadSubmissionPayload,
   type PublishedReportRef,
 } from "@/lib/api-client";
 import {
@@ -42,29 +43,40 @@ function formatRetryWindow(retryAfter?: number): string {
   return ` Try again in ${retryAfter}s.`;
 }
 
+type LeadStatus = { kind: "success" | "pending" | "error"; text: string };
+
+function useLeadStatus(publishKey: string) {
+  const [notice, setNotice] = useState<{
+    publishKey: string;
+    status: LeadStatus;
+  } | null>(null);
+  const status = notice?.publishKey === publishKey ? notice.status : null;
+  const setStatus = (next: LeadStatus | null) => {
+    setNotice(next && { publishKey, status: next });
+  };
+  return [status, setStatus] as const;
+}
+
 export interface ReportActionsPanelProps {
   readonly lines: readonly ValidatedWorkloadLine[];
   readonly estimate: ReportViewData["estimate"];
-  readonly draftFingerprint: string;
   readonly publishKey: string;
   readonly publishedReport: PublishedReportRef | null;
   readonly isStale: boolean;
-  readonly onPublished: (
-    report: PublishedReportRef,
-    fingerprint: string,
-  ) => void;
+  readonly onPublished: (report: PublishedReportRef, key: string) => void;
 }
 
 export function ReportActionsPanel({
   lines,
   estimate,
-  draftFingerprint,
   publishKey,
   publishedReport,
   isStale,
   onPublished,
 }: ReportActionsPanelProps) {
   const baseId = useId();
+  const shareCardId = `${baseId}-share`;
+  const shareDisclosureId = `${baseId}-share-disclosure`;
   const emailHeadingId = `${baseId}-email-heading`;
   const emailInputId = `${baseId}-report-email`;
   const waitlistHeadingId = `${baseId}-waitlist-heading`;
@@ -76,53 +88,71 @@ export function ReportActionsPanel({
   const callSpendBandId = `${baseId}-call-spend`;
 
   const cta = describeCtaTier(estimate);
+  const leadKeys = useRef(
+    new Map<
+      LeadSubmissionPayload["intent"],
+      { payload: string; key: string }
+    >(),
+  );
 
   // Publish state
-  const [publishing, setPublishing] = useState(false);
-  const [publishError, setPublishError] = useState<string | null>(null);
-  const [fallbackReportUrl, setFallbackReportUrl] = useState<string | null>(
-    null,
-  );
+  const [publication, setPublication] = useState<{
+    key: string;
+    error?: string;
+  } | null>(null);
+  const activePublication =
+    publication?.key === publishKey ? publication : null;
+  const publishError = activePublication?.error;
+  const publishing = activePublication !== null && publishError === undefined;
 
   // Report email state (in page memory only; never persisted)
   const [reportEmail, setReportEmail] = useState("");
-  const [emailKey, setEmailKey] = useState<string>(() => createClientId());
   const [emailBusy, setEmailBusy] = useState(false);
-  const [emailStatus, setEmailStatus] = useState<{
-    kind: "success" | "pending" | "error";
-    text: string;
-  } | null>(null);
+  const [emailStatus, setEmailStatus] = useLeadStatus(publishKey);
 
   // Price-drop waitlist state
   const [waitlistEmail, setWaitlistEmail] = useState("");
-  const [waitlistKey, setWaitlistKey] = useState<string>(() =>
-    createClientId(),
-  );
   const [waitlistBusy, setWaitlistBusy] = useState(false);
-  const [waitlistStatus, setWaitlistStatus] = useState<{
-    kind: "success" | "error";
-    text: string;
-  } | null>(null);
+  const [waitlistStatus, setWaitlistStatus] = useLeadStatus(publishKey);
 
   // Meterline call request state
   const [callEmail, setCallEmail] = useState("");
   const [company, setCompany] = useState("");
   const [role, setRole] = useState("");
   const [spendBand, setSpendBand] = useState("");
-  const [callKey, setCallKey] = useState<string>(() => createClientId());
   const [callBusy, setCallBusy] = useState(false);
-  const [callStatus, setCallStatus] = useState<{
-    kind: "success" | "error";
-    text: string;
-  } | null>(null);
+  const [callStatus, setCallStatus] = useLeadStatus(publishKey);
 
-  const visibleShareUrl = publishedReport?.url ?? fallbackReportUrl;
+  const visibleShareUrl = publishedReport?.url;
+
+  async function submitLead(payload: LeadSubmissionPayload) {
+    const fingerprint = JSON.stringify({
+      ...payload,
+      email: payload.email.toLowerCase(),
+    });
+    const previous = leadKeys.current.get(payload.intent);
+    const key =
+      previous?.payload === fingerprint ? previous.key : createClientId();
+    leadKeys.current.set(payload.intent, { payload: fingerprint, key });
+
+    const result = await postLeadSubmission(payload, key);
+    if (
+      !result.ok &&
+      (result.code === "EMAIL_FAILED" || result.status === 409) &&
+      leadKeys.current.get(payload.intent)?.key === key
+    ) {
+      leadKeys.current.delete(payload.intent);
+    }
+    return result;
+  }
 
   async function ensurePublishedReport(): Promise<PublishedReportRef | null> {
     if (isStale) {
-      setPublishError(
-        "Inputs changed since this estimate was calculated. Recalculate first before saving or emailing.",
-      );
+      setPublication({
+        key: publishKey,
+        error:
+          "Inputs changed since this estimate was calculated. Recalculate first before saving or emailing.",
+      });
       return null;
     }
 
@@ -130,21 +160,24 @@ export function ReportActionsPanel({
       return publishedReport;
     }
 
-    setPublishing(true);
-    setPublishError(null);
+    setPublication({ key: publishKey });
     const payload = createPublishPayload(lines);
     const result = await postReportPublish(payload, publishKey);
-    setPublishing(false);
+    setPublication((current) => {
+      if (current?.key !== publishKey) return current;
+      return result.ok
+        ? null
+        : {
+            key: publishKey,
+            error: `${result.message}${formatRetryWindow(result.retryAfter)}`,
+          };
+    });
 
     if (!result.ok) {
-      setPublishError(
-        `${result.message}${formatRetryWindow(result.retryAfter)}`,
-      );
       return null;
     }
 
-    onPublished(result.report, draftFingerprint);
-    setFallbackReportUrl(result.report.url);
+    onPublished(result.report, publishKey);
     return result.report;
   }
 
@@ -174,23 +207,17 @@ export function ReportActionsPanel({
 
     setEmailBusy(true);
     setEmailStatus(null);
-    const res = await postLeadSubmission(
-      {
-        intent: "report_email",
-        email: trimmedEmail,
-        reportId: ensured.id,
-        company: null,
-        role: null,
-        spendBand: null,
-      },
-      emailKey,
-    );
+    const res = await submitLead({
+      intent: "report_email",
+      email: trimmedEmail,
+      reportId: ensured.id,
+      company: null,
+      role: null,
+      spendBand: null,
+    });
     setEmailBusy(false);
 
     if (res.ok) {
-      if (res.reportUrl) {
-        setFallbackReportUrl(res.reportUrl);
-      }
       setEmailStatus({
         kind: res.status === "email_pending" ? "pending" : "success",
         text:
@@ -199,15 +226,6 @@ export function ReportActionsPanel({
             : `Email requested to ${trimmedEmail.toLowerCase()}. Check your inbox for "Your Submeter report", or copy the link above right away.`,
       });
       return;
-    }
-
-    if (res.reportUrl) {
-      setFallbackReportUrl(res.reportUrl);
-    }
-
-    // Rotate key on definitive failures or key conflicts so an explicit retry gets a fresh attempt.
-    if (res.code === "EMAIL_FAILED" || res.status === 409) {
-      setEmailKey(createClientId());
     }
 
     setEmailStatus({
@@ -229,17 +247,14 @@ export function ReportActionsPanel({
 
     setWaitlistBusy(true);
     setWaitlistStatus(null);
-    const res = await postLeadSubmission(
-      {
-        intent: "price_drop_waitlist",
-        email: trimmedEmail,
-        reportId: publishedReport?.id ?? null,
-        company: null,
-        role: null,
-        spendBand: null,
-      },
-      waitlistKey,
-    );
+    const res = await submitLead({
+      intent: "price_drop_waitlist",
+      email: trimmedEmail,
+      reportId: publishedReport?.id ?? null,
+      company: null,
+      role: null,
+      spendBand: null,
+    });
     setWaitlistBusy(false);
 
     if (res.ok) {
@@ -250,9 +265,6 @@ export function ReportActionsPanel({
       return;
     }
 
-    if (res.status === 409) {
-      setWaitlistKey(createClientId());
-    }
     setWaitlistStatus({
       kind: "error",
       text: `${res.message}${formatRetryWindow(res.retryAfter)}`,
@@ -261,6 +273,13 @@ export function ReportActionsPanel({
 
   async function handleCallSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!publishedReport || isStale) {
+      setCallStatus({
+        kind: "error",
+        text: "Create a share link for this estimate before requesting a call.",
+      });
+      return;
+    }
     const trimmedEmail = callEmail.trim();
     if (!trimmedEmail) {
       setCallStatus({
@@ -270,41 +289,26 @@ export function ReportActionsPanel({
       return;
     }
 
-    const ensured = await ensurePublishedReport();
-    if (!ensured) {
-      setCallStatus({
-        kind: "error",
-        text: "Recalculate and save the report before requesting a call.",
-      });
-      return;
-    }
-
     setCallBusy(true);
     setCallStatus(null);
-    const res = await postLeadSubmission(
-      {
-        intent: "meterline_call",
-        email: trimmedEmail,
-        reportId: ensured.id,
-        company: company.trim() || null,
-        role: role.trim() || null,
-        spendBand: spendBand.trim() || null,
-      },
-      callKey,
-    );
+    const res = await submitLead({
+      intent: "meterline_call",
+      email: trimmedEmail,
+      reportId: publishedReport.id,
+      company: company.trim() || null,
+      role: role.trim() || null,
+      spendBand: spendBand.trim() || null,
+    });
     setCallBusy(false);
 
     if (res.ok) {
       setCallStatus({
         kind: "success",
-        text: `Meterline call request recorded for ${trimmedEmail.toLowerCase()} with snapshot reference ${ensured.id.slice(0, 8)}.`,
+        text: `Meterline call request recorded for ${trimmedEmail.toLowerCase()} with snapshot reference ${publishedReport.id.slice(0, 8)}.`,
       });
       return;
     }
 
-    if (res.status === 409) {
-      setCallKey(createClientId());
-    }
     setCallStatus({
       kind: "error",
       text: `${res.message}${formatRetryWindow(res.retryAfter)}`,
@@ -314,17 +318,24 @@ export function ReportActionsPanel({
   return (
     <div className="flex flex-col gap-5 border-t border-border pt-6">
       {/* Publish & Share Report Card */}
-      <div className="rounded-xl border border-border bg-surface-subtle p-4 sm:p-5">
+      <div
+        id={shareCardId}
+        className="rounded-xl border border-border bg-surface-subtle p-4 sm:p-5"
+      >
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="max-w-2xl">
             <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
               <Share2 aria-hidden="true" className="size-4 text-primary" />
               <span>Save &amp; Share Report (90-day unlisted link)</span>
             </div>
-            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-              Publishes an immutable zero-PII snapshot of models, call and token
-              volumes, lever assumptions, and calculated savings. Never includes
-              email, company, role, spend band, or raw descriptions.
+            <p
+              id={shareDisclosureId}
+              className="mt-1 text-xs leading-relaxed text-muted-foreground"
+            >
+              Anyone with the link can see model names, task categories, call
+              and token volumes, assumptions, and calculated savings. The link
+              expires after 90 days. Contact details and raw descriptions stay
+              private.
             </p>
           </div>
 
@@ -332,6 +343,7 @@ export function ReportActionsPanel({
             type="button"
             size="lg"
             disabled={publishing || isStale}
+            aria-describedby={shareDisclosureId}
             onClick={handlePublishClick}
             className="touch-target shrink-0"
           >
@@ -395,9 +407,9 @@ export function ReportActionsPanel({
             <h3 id={emailHeadingId}>Email this report</h3>
           </div>
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Sends one transactional email with your saved 90-day report link.
-            Your email is never placed on the public report page or used for
-            marketing.
+            Creates a share link if needed and emails it to the address you
+            enter. Your email is never placed on the public report page or used
+            for marketing.
           </p>
 
           <div className="flex flex-col gap-1.5">
@@ -417,7 +429,6 @@ export function ReportActionsPanel({
                 value={reportEmail}
                 onChange={(event) => {
                   setReportEmail(event.target.value);
-                  setEmailKey(createClientId());
                   if (emailStatus) setEmailStatus(null);
                 }}
                 placeholder="you@company.com"
@@ -427,6 +438,7 @@ export function ReportActionsPanel({
                 type="submit"
                 variant={cta.id === "save-share" ? "default" : "secondary"}
                 disabled={emailBusy || publishing || isStale}
+                aria-describedby={shareDisclosureId}
                 className="touch-target shrink-0"
               >
                 {emailBusy ? "Sending…" : "Email link"}
@@ -473,6 +485,17 @@ export function ReportActionsPanel({
             <p className="text-xs leading-relaxed text-muted-foreground">
               {cta.summary}
             </p>
+            {!publishedReport ? (
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                <a
+                  href={`#${shareCardId}`}
+                  className="font-semibold text-primary underline underline-offset-4"
+                >
+                  Create a share link
+                </a>{" "}
+                to attach this estimate to your call request.
+              </p>
+            ) : null}
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="flex flex-col gap-1 sm:col-span-2">
@@ -491,7 +514,6 @@ export function ReportActionsPanel({
                   value={callEmail}
                   onChange={(event) => {
                     setCallEmail(event.target.value);
-                    setCallKey(createClientId());
                     if (callStatus) setCallStatus(null);
                   }}
                   placeholder="founder@company.com"
@@ -514,7 +536,6 @@ export function ReportActionsPanel({
                   value={company}
                   onChange={(event) => {
                     setCompany(event.target.value);
-                    setCallKey(createClientId());
                   }}
                   placeholder="Acme AI"
                   className="submeter-control h-10 w-full rounded-lg border border-input-border bg-input px-3 text-base text-foreground sm:text-sm"
@@ -536,7 +557,6 @@ export function ReportActionsPanel({
                   value={role}
                   onChange={(event) => {
                     setRole(event.target.value);
-                    setCallKey(createClientId());
                   }}
                   placeholder="CTO / Founding Engineer"
                   className="submeter-control h-10 w-full rounded-lg border border-input-border bg-input px-3 text-base text-foreground sm:text-sm"
@@ -556,7 +576,6 @@ export function ReportActionsPanel({
                   value={spendBand}
                   onChange={(event) => {
                     setSpendBand(event.target.value);
-                    setCallKey(createClientId());
                   }}
                   className="submeter-control h-10 w-full rounded-lg border border-input-border bg-input px-3 text-base text-foreground sm:text-sm"
                 >
@@ -573,7 +592,7 @@ export function ReportActionsPanel({
             <div className="pt-1">
               <Button
                 type="submit"
-                disabled={callBusy || publishing || isStale}
+                disabled={callBusy || publishing || isStale || !publishedReport}
                 className="touch-target"
               >
                 {callBusy ? "Submitting request…" : cta.submitLabel}
@@ -631,7 +650,6 @@ export function ReportActionsPanel({
                   value={waitlistEmail}
                   onChange={(event) => {
                     setWaitlistEmail(event.target.value);
-                    setWaitlistKey(createClientId());
                     if (waitlistStatus) setWaitlistStatus(null);
                   }}
                   placeholder="you@company.com"

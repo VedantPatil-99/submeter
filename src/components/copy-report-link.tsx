@@ -70,7 +70,7 @@ export function CopyReportLink({
 
     const baseText = ok
       ? "Link copied"
-      : "Copy failed — select and copy the URL above";
+      : "Copy failed. Select and copy the report URL.";
     const nextText =
       baseText === lastAnnouncementRef.current ? `${baseText}\u00A0` : baseText;
     lastAnnouncementRef.current = nextText;
@@ -78,11 +78,13 @@ export function CopyReportLink({
     setOutcome(ok ? "copied" : "failed");
     setStatusMessage(nextText);
 
-    timerRef.current = setTimeout(() => {
-      setOutcome("idle");
-      setStatusMessage("");
-      timerRef.current = null;
-    }, 2400);
+    if (ok) {
+      timerRef.current = setTimeout(() => {
+        setOutcome("idle");
+        setStatusMessage("");
+        timerRef.current = null;
+      }, 2400);
+    }
   }
 
   return (
@@ -113,6 +115,15 @@ export function CopyReportLink({
       >
         {statusMessage}
       </span>
+      {outcome === "failed" ? (
+        <input
+          aria-label="Report URL"
+          readOnly
+          value={url}
+          onFocus={(event) => event.currentTarget.select()}
+          className="submeter-control min-w-0 basis-full rounded-md border border-input-border bg-input px-2.5 py-2 font-mono text-base text-foreground sm:text-xs"
+        />
+      ) : null}
     </div>
   );
 }

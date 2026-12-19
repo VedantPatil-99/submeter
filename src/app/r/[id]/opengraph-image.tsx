@@ -119,7 +119,7 @@ function renderFallbackCard(hostLabel: string, theme: OgThemePalette) {
         </span>
       </div>
     </div>,
-    { ...size },
+    { ...size, status: 404, headers: { "Cache-Control": "no-store" } },
   );
 }
 
@@ -145,7 +145,10 @@ export default async function Image({
         summary = buildOgCardSummary(report, canonicalOrigin);
       }
     } catch {
-      summary = null;
+      return new Response("Report temporarily unavailable.", {
+        status: 503,
+        headers: { "Cache-Control": "no-store" },
+      });
     }
   }
 

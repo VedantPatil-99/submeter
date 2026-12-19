@@ -1,5 +1,17 @@
 import { expect, test } from "vitest";
 import { calculateWorkload } from "./cost-engine";
+
+test("the support and triage example produces the advertised routing, batch, and cache savings", () => {
+  const support = EXAMPLE_PRESETS.find(({ id }) => id === "support-triage");
+  if (!support) throw new Error("Missing support preset");
+
+  expect(calculateWorkload(support.lines).contributions).toEqual({
+    replacement: "0",
+    routing: "471.2",
+    batch: "195.52",
+    cache: "34.08",
+  });
+});
 import {
   DRAFT_STORAGE_KEY,
   EXAMPLE_PRESETS,
