@@ -1,4 +1,7 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
+import { parseOgThemeFromCss, type OgThemePalette } from "@/lib/og-theme";
 import {
   buildOgCardSummary,
   isValidReportId,
@@ -10,7 +13,17 @@ export const alt = "Submeter by Meterline LLM cost optimization report card";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-function renderFallbackCard(hostLabel: string) {
+const globalsCssPromise = readFile(
+  join(process.cwd(), "src", "app", "globals.css"),
+  "utf8",
+).catch(() => "");
+
+async function loadThemePalette(): Promise<OgThemePalette> {
+  const css = await globalsCssPromise;
+  return parseOgThemeFromCss(css);
+}
+
+function renderFallbackCard(hostLabel: string, theme: OgThemePalette) {
   return new ImageResponse(
     <div
       style={{
@@ -19,8 +32,8 @@ function renderFallbackCard(hostLabel: string) {
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
-        backgroundColor: "#f6f6f2",
-        color: "#141918",
+        backgroundColor: theme.background,
+        color: theme.foreground,
         padding: "56px 64px",
       }}
     >
@@ -45,7 +58,7 @@ function renderFallbackCard(hostLabel: string) {
               width: 24,
               height: 24,
               borderRadius: 6,
-              backgroundColor: "#0b6b4d",
+              backgroundColor: theme.primary,
             }}
           />
           <span>{BRAND_LOCKUP}</span>
@@ -53,7 +66,7 @@ function renderFallbackCard(hostLabel: string) {
         <div
           style={{
             fontSize: 20,
-            color: "#46504d",
+            color: theme.mutedForeground,
           }}
         >
           Free LLM API Cost Estimator
@@ -80,7 +93,7 @@ function renderFallbackCard(hostLabel: string) {
         <div
           style={{
             fontSize: 26,
-            color: "#46504d",
+            color: theme.mutedForeground,
             lineHeight: 1.35,
           }}
         >
@@ -94,14 +107,16 @@ function renderFallbackCard(hostLabel: string) {
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
-          borderTop: "2px solid #d2d7d1",
+          borderTop: `2px solid ${theme.border}`,
           paddingTop: "24px",
           fontSize: 22,
-          color: "#46504d",
+          color: theme.mutedForeground,
         }}
       >
         <span>Estimated from list prices · Zero PII</span>
-        <span style={{ color: "#0b6b4d", fontWeight: 700 }}>{hostLabel}</span>
+        <span style={{ color: theme.primary, fontWeight: 700 }}>
+          {hostLabel}
+        </span>
       </div>
     </div>,
     { ...size },
@@ -113,7 +128,7 @@ export default async function Image({
 }: {
   readonly params: Promise<{ readonly id: string }>;
 }) {
-  const { id } = await params;
+  const [{ id }, theme] = await Promise.all([params, loadThemePalette()]);
   const canonicalOrigin = getCanonicalSiteUrl();
   let hostLabel = "submeter.dpdns.org";
   try {
@@ -135,7 +150,7 @@ export default async function Image({
   }
 
   if (!summary) {
-    return renderFallbackCard(hostLabel);
+    return renderFallbackCard(hostLabel, theme);
   }
 
   return new ImageResponse(
@@ -146,8 +161,8 @@ export default async function Image({
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
-        backgroundColor: "#f6f6f2",
-        color: "#141918",
+        backgroundColor: theme.background,
+        color: theme.foreground,
         padding: "54px 64px",
       }}
     >
@@ -173,7 +188,7 @@ export default async function Image({
               width: 24,
               height: 24,
               borderRadius: 6,
-              backgroundColor: "#0b6b4d",
+              backgroundColor: theme.primary,
             }}
           />
           <span>{BRAND_LOCKUP}</span>
@@ -183,8 +198,9 @@ export default async function Image({
           style={{
             display: "flex",
             alignItems: "center",
-            backgroundColor: "#e1efe9",
-            color: "#094f39",
+            backgroundColor: theme.accent,
+            color: theme.accentForeground,
+            border: `1px solid ${theme.border}`,
             borderRadius: 999,
             padding: "8px 18px",
             fontSize: 20,
@@ -207,7 +223,7 @@ export default async function Image({
         <div
           style={{
             fontSize: 24,
-            color: "#46504d",
+            color: theme.mutedForeground,
             fontWeight: 600,
           }}
         >
@@ -226,7 +242,7 @@ export default async function Image({
             style={{
               fontSize: 88,
               fontWeight: 700,
-              color: summary.isZeroSavings ? "#141918" : "#0b6b4d",
+              color: summary.isZeroSavings ? theme.foreground : theme.savings,
               letterSpacing: "-0.03em",
               lineHeight: 1,
             }}
@@ -238,7 +254,7 @@ export default async function Image({
               style={{
                 fontSize: 34,
                 fontWeight: 700,
-                color: "#094f39",
+                color: theme.primary,
               }}
             >
               ({summary.savingsPercent} saved)
@@ -259,13 +275,13 @@ export default async function Image({
             flex: 1,
             display: "flex",
             flexDirection: "column",
-            backgroundColor: "#ffffff",
-            border: "2px solid #d2d7d1",
+            backgroundColor: theme.card,
+            border: `2px solid ${theme.border}`,
             borderRadius: 16,
             padding: "20px 24px",
           }}
         >
-          <span style={{ fontSize: 18, color: "#46504d" }}>
+          <span style={{ fontSize: 18, color: theme.mutedForeground }}>
             Current monthly baseline
           </span>
           <span style={{ fontSize: 34, fontWeight: 700, marginTop: 6 }}>
@@ -278,20 +294,20 @@ export default async function Image({
             flex: 1,
             display: "flex",
             flexDirection: "column",
-            backgroundColor: "#e1efe9",
-            border: "2px solid #0b6b4d",
+            backgroundColor: theme.accent,
+            border: `2px solid ${theme.primary}`,
             borderRadius: 16,
             padding: "20px 24px",
           }}
         >
-          <span style={{ fontSize: 18, color: "#094f39" }}>
+          <span style={{ fontSize: 18, color: theme.accentForeground }}>
             Optimized monthly spend
           </span>
           <span
             style={{
               fontSize: 34,
               fontWeight: 700,
-              color: "#094f39",
+              color: theme.primary,
               marginTop: 6,
             }}
           >
@@ -304,20 +320,20 @@ export default async function Image({
             flex: 1,
             display: "flex",
             flexDirection: "column",
-            backgroundColor: "#ffffff",
-            border: "2px solid #d2d7d1",
+            backgroundColor: theme.card,
+            border: `2px solid ${theme.border}`,
             borderRadius: 16,
             padding: "20px 24px",
           }}
         >
-          <span style={{ fontSize: 18, color: "#46504d" }}>
+          <span style={{ fontSize: 18, color: theme.mutedForeground }}>
             Monthly savings
           </span>
           <span
             style={{
               fontSize: 34,
               fontWeight: 700,
-              color: "#0b6b4d",
+              color: summary.isZeroSavings ? theme.foreground : theme.savings,
               marginTop: 6,
             }}
           >
@@ -332,17 +348,17 @@ export default async function Image({
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
-          borderTop: "2px solid #d2d7d1",
+          borderTop: `2px solid ${theme.border}`,
           paddingTop: "20px",
           fontSize: 20,
-          color: "#46504d",
+          color: theme.mutedForeground,
         }}
       >
         <span>
           Estimated from list prices · Snapshot checked {summary.checkedOn}
         </span>
-        <span style={{ color: "#0b6b4d", fontWeight: 700 }}>
-          {summary.hostLabel}
+        <span style={{ color: theme.primary, fontWeight: 700 }}>
+          {hostLabel}
         </span>
       </div>
     </div>,

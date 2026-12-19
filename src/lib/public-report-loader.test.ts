@@ -1,6 +1,9 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { expect, test, vi } from "vitest";
 import { CATALOG_CHECKED_ON } from "../data/models";
 import { calculateWorkload } from "./cost-engine";
+import { parseOgThemeFromCss } from "./og-theme";
 import { toPublicReportDto } from "./public-report";
 import {
   buildNotFoundReportMetadata,
@@ -137,4 +140,16 @@ test("builds zero-PII noindex metadata and Open Graph / Twitter summary_large_im
     index: false,
     follow: false,
   });
+});
+
+test("derives Satori OG palette directly from globals.css :root variables", () => {
+  const css = readFileSync(
+    join(process.cwd(), "src", "app", "globals.css"),
+    "utf8",
+  );
+  const palette = parseOgThemeFromCss(css);
+  expect(palette.background).toBe("#ffffff");
+  expect(palette.primary).toBe("#1447e6");
+  expect(palette.savings).toBe("#497d00");
+  expect(palette.foreground).toBe("#0a0a0a");
 });
