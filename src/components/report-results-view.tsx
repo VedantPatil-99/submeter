@@ -73,7 +73,7 @@ export function ReportResultsView({
           <div className="flex items-start gap-2.5">
             <AlertTriangle
               aria-hidden="true"
-              className="mt-0.5 size-4 shrink-0 text-amber-800"
+              className="mt-0.5 size-4 shrink-0 text-note-foreground"
             />
             <div>
               <p className="font-semibold">

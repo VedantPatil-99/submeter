@@ -18,7 +18,10 @@ export default function PublicReportError({
     >
       <div className="submeter-card flex w-full flex-col gap-4 rounded-xl border border-border bg-card p-6 sm:p-8">
         <div className="inline-flex size-10 items-center justify-center rounded-lg border border-border bg-note-surface text-foreground">
-          <AlertTriangle aria-hidden="true" className="size-5 text-amber-800" />
+          <AlertTriangle
+            aria-hidden="true"
+            className="size-5 text-note-foreground"
+          />
         </div>
         <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
           Could not load this report right now

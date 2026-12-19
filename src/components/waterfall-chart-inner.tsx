@@ -14,11 +14,11 @@ import { ChartContainer, type ChartConfig } from "@/components/ui/chart";
 import type { WaterfallBarDatum } from "@/lib/report-view";
 
 const CHART_CONFIG = {
-  baseline: { label: "Current baseline", color: "#141918" },
-  savings: { label: "Lever savings", color: "#0b6b4d" },
-  increase: { label: "Standard rate shift", color: "#b45309" },
-  neutral: { label: "No change", color: "#78827e" },
-  final: { label: "Optimized monthly", color: "#1b4d89" },
+  baseline: { label: "Current baseline", color: "var(--foreground)" },
+  savings: { label: "Lever savings", color: "var(--chart-3)" },
+  increase: { label: "Standard rate shift", color: "var(--note-foreground)" },
+  neutral: { label: "No change", color: "var(--muted-foreground)" },
+  final: { label: "Optimized monthly", color: "var(--primary)" },
 } satisfies ChartConfig;
 
 function barColor(kind: WaterfallBarDatum["kind"]): string {
@@ -127,12 +127,14 @@ export function WaterfallChartInner({
         {baselineEnd > 0 ? (
           <ReferenceLine
             y={baselineEnd}
-            stroke="#d2d7d1"
+            stroke="var(--border)"
             strokeDasharray="4 4"
           />
         ) : null}
         <Tooltip
-          cursor={{ fill: "rgba(11, 107, 77, 0.08)" }}
+          cursor={{
+            fill: "color-mix(in oklab, var(--primary) 10%, transparent)",
+          }}
           content={({ active, payload }) => (
             <WaterfallTooltip active={active} payload={payload} />
           )}

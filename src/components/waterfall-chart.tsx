@@ -52,14 +52,14 @@ export function WaterfallChart({
           <span className="inline-flex items-center gap-1.5">
             <span
               aria-hidden="true"
-              className="size-2.5 rounded-xs bg-[#141918]"
+              className="size-2.5 rounded-xs bg-foreground"
             />
             Baseline
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span
               aria-hidden="true"
-              className="size-2.5 rounded-xs bg-[#0b6b4d]"
+              className="size-2.5 rounded-xs bg-chart-3"
             />
             Savings
           </span>
@@ -67,7 +67,7 @@ export function WaterfallChart({
             <span className="inline-flex items-center gap-1.5">
               <span
                 aria-hidden="true"
-                className="size-2.5 rounded-xs bg-[#b45309]"
+                className="size-2.5 rounded-xs bg-note-foreground"
               />
               Rate offset
             </span>
@@ -75,7 +75,7 @@ export function WaterfallChart({
           <span className="inline-flex items-center gap-1.5">
             <span
               aria-hidden="true"
-              className="size-2.5 rounded-xs bg-[#1b4d89]"
+              className="size-2.5 rounded-xs bg-primary"
             />
             Optimized
           </span>
