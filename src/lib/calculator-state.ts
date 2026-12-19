@@ -681,13 +681,13 @@ export function parseBrowserDraft(raw: string): EditableWorkloadLine[] | null {
 }
 
 export function loadBrowserDraftFromStorage(
-  storage: Pick<Storage, "getItem"> | undefined = typeof window !== "undefined"
-    ? window.localStorage
-    : undefined,
+  storage?: Pick<Storage, "getItem">,
 ): EditableWorkloadLine[] | null {
-  if (!storage) return null;
   try {
-    const raw = storage.getItem(DRAFT_STORAGE_KEY);
+    const target =
+      storage ??
+      (typeof window === "undefined" ? undefined : window.localStorage);
+    const raw = target?.getItem(DRAFT_STORAGE_KEY);
     return raw ? parseBrowserDraft(raw) : null;
   } catch {
     return null;
@@ -696,13 +696,14 @@ export function loadBrowserDraftFromStorage(
 
 export function saveBrowserDraftToStorage(
   lines: readonly EditableWorkloadLine[],
-  storage: Pick<Storage, "setItem"> | undefined = typeof window !== "undefined"
-    ? window.localStorage
-    : undefined,
+  storage?: Pick<Storage, "setItem">,
 ): boolean {
-  if (!storage) return false;
   try {
-    storage.setItem(DRAFT_STORAGE_KEY, serializeBrowserDraft(lines));
+    const target =
+      storage ??
+      (typeof window === "undefined" ? undefined : window.localStorage);
+    if (!target) return false;
+    target.setItem(DRAFT_STORAGE_KEY, serializeBrowserDraft(lines));
     return true;
   } catch {
     return false;
@@ -711,9 +712,7 @@ export function saveBrowserDraftToStorage(
 
 export function saveClonedWorkloadDraft(
   lines: readonly ValidatedWorkloadLine[],
-  storage: Pick<Storage, "setItem"> | undefined = typeof window !== "undefined"
-    ? window.localStorage
-    : undefined,
+  storage?: Pick<Storage, "setItem">,
 ): boolean {
   const editable = lines
     .slice(0, MAX_WORKLOAD_LINES)

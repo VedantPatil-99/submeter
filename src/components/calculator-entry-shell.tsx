@@ -3,6 +3,7 @@
 import {
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -13,6 +14,7 @@ import { ArrowRight, Plus, RotateCcw, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { postIntakeRequest, type PublishedReportRef } from "@/lib/api-client";
 import {
+  DRAFT_STORAGE_KEY,
   EXAMPLE_PRESETS,
   MAX_WORKLOAD_LINES,
   computeDraftFingerprint,
@@ -24,6 +26,7 @@ import {
   loadBrowserDraftFromStorage,
   mergeIntakeDraftLines,
   saveBrowserDraftToStorage,
+  serializeBrowserDraft,
   validateEditableLines,
   type EditableWorkloadLine,
   type LineErrorField,
@@ -109,6 +112,10 @@ export function CalculatorEntryShell({
     null,
   );
   const lines = draftLines ?? initialStoredDraft ?? INITIAL_LINES;
+  const latestLines = useRef(lines);
+  useLayoutEffect(() => {
+    latestLines.current = lines;
+  }, [lines]);
   const restoredBanner =
     draftLines === null &&
     initialStoredDraft !== null &&
@@ -131,10 +138,19 @@ export function CalculatorEntryShell({
 
   useEffect(() => {
     if (!isClient) return;
-    const handleStorageSync = () => {
+    const handleStorageSync = (event: Event) => {
+      if (event instanceof StorageEvent && event.key !== DRAFT_STORAGE_KEY)
+        return;
       const latest = loadBrowserDraftFromStorage();
-      if (latest && latest.length > 0) {
+      if (
+        latest &&
+        serializeBrowserDraft(latest) !==
+          serializeBrowserDraft(latestLines.current)
+      ) {
         setDraftLines(latest);
+        setErrorsById({});
+        setConfirmingReset(false);
+        setIsStale(true);
       }
     };
     window.addEventListener("storage", handleStorageSync);
@@ -356,10 +372,11 @@ export function CalculatorEntryShell({
     }
 
     const extracted = editableLinesFromIntake(res.lines);
+    const currentLines = latestLines.current;
     const hasOnlyBlankLine =
-      lines.length === 1 &&
-      lines[0] !== undefined &&
-      isBlankEditableLine(lines[0]);
+      currentLines.length === 1 &&
+      currentLines[0] !== undefined &&
+      isBlankEditableLine(currentLines[0]);
 
     if (hasOnlyBlankLine) {
       setDraftLines(extracted);
