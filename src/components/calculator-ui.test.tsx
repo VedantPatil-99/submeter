@@ -15,6 +15,7 @@ import { CalculatorLineCard } from "./calculator-line-card";
 import { PublicReportClient } from "./public-report-client";
 import { ReportActionsPanel } from "./report-actions-panel";
 import { ReportResultsView } from "./report-results-view";
+import { SampleReportTeaser } from "./sample-report-teaser";
 import { editableLinesFromIntake } from "../lib/calculator-state";
 
 vi.mock("next/navigation", () => ({
@@ -22,6 +23,21 @@ vi.mock("next/navigation", () => ({
     push: vi.fn(),
   }),
 }));
+
+test("the landing sample shows the support and triage estimate at the catalog date", () => {
+  const html = renderToStaticMarkup(<SampleReportTeaser />);
+  for (const value of [
+    "$1,126.00",
+    "$425.20",
+    "$8,409.60",
+    "−$471.20",
+    "−$195.52",
+    "−$34.08",
+    "2026-12-17",
+  ]) {
+    expect(html).toContain(value);
+  }
+});
 
 test("renders AI disclosure verbatim when enabled and hides AI form when country or env is gated", () => {
   const freeDisclosure = getIntakeDisclosure(

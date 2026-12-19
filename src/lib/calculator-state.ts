@@ -96,38 +96,40 @@ export interface ExamplePreset {
   readonly lines: readonly ValidatedWorkloadLine[];
 }
 
+export const SUPPORT_TRIAGE_PRESET = {
+  id: "support-triage",
+  name: "Support + Triage Mix",
+  badge: "Routing + Batch + Cache",
+  summary:
+    "40k GPT-6.1 Terra support chats plus 200k Gemini 4 Carbon nightly ticket classifications.",
+  lines: [
+    {
+      skuId: "gpt-6.1-terra",
+      requestsPerMonth: 40_000,
+      inputTokens: 2_400,
+      outputTokens: 350,
+      task: "chat",
+      quality: "good_enough",
+      repeatedPrefixPercent: 50,
+      batchablePercent: 0,
+      includeRouting: true,
+    },
+    {
+      skuId: "gemini-4-carbon",
+      requestsPerMonth: 200_000,
+      inputTokens: 800,
+      outputTokens: 80,
+      task: "classification",
+      quality: "frontier",
+      repeatedPrefixPercent: 0,
+      batchablePercent: 80,
+      includeRouting: true,
+    },
+  ],
+} satisfies ExamplePreset;
+
 export const EXAMPLE_PRESETS: readonly ExamplePreset[] = [
-  {
-    id: "support-triage",
-    name: "Support + Triage Mix",
-    badge: "Routing + Batch + Cache",
-    summary:
-      "40k GPT-6.1 Terra support chats plus 200k Gemini 4 Carbon nightly ticket classifications.",
-    lines: [
-      {
-        skuId: "gpt-6.1-terra",
-        requestsPerMonth: 40_000,
-        inputTokens: 2_400,
-        outputTokens: 350,
-        task: "chat",
-        quality: "good_enough",
-        repeatedPrefixPercent: 50,
-        batchablePercent: 0,
-        includeRouting: true,
-      },
-      {
-        skuId: "gemini-4-carbon",
-        requestsPerMonth: 200_000,
-        inputTokens: 800,
-        outputTokens: 80,
-        task: "classification",
-        quality: "frontier",
-        repeatedPrefixPercent: 0,
-        batchablePercent: 80,
-        includeRouting: true,
-      },
-    ],
-  },
+  SUPPORT_TRIAGE_PRESET,
   {
     id: "high-spend-agentic",
     name: "High-Spend Agentic Copilot",

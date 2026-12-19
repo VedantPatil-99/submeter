@@ -1,12 +1,15 @@
-import { SYNTHETIC_SAMPLE_REPORT } from "@/lib/landing-presets";
-
-function formatMicroCentsToUsd(microCents: number): string {
-  const abs = Math.abs(microCents) / 1000;
-  const formatted = `$${abs.toFixed(2)}`;
-  return microCents < 0 ? `−${formatted}` : formatted;
-}
+import { CATALOG_CHECKED_ON } from "@/data/models";
+import { SUPPORT_TRIAGE_PRESET } from "@/lib/calculator-state";
+import { calculateWorkload } from "@/lib/cost-engine";
+import { buildWaterfallChartData, formatUsd } from "@/lib/report-view";
 
 export function SampleReportTeaser() {
+  const estimate = calculateWorkload(SUPPORT_TRIAGE_PRESET.lines);
+  const stages = buildWaterfallChartData(
+    estimate.stages,
+    estimate.contributions,
+  ).filter(({ kind }) => kind !== "final");
+
   return (
     <section
       id="sample-report"
@@ -26,11 +29,11 @@ export function SampleReportTeaser() {
               See how a Submeter report reconciles every dollar
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              {SYNTHETIC_SAMPLE_REPORT.workloadSummary}
+              {SUPPORT_TRIAGE_PRESET.summary}
             </p>
           </div>
           <p className="shrink-0 font-mono text-xs text-muted-foreground">
-            {SYNTHETIC_SAMPLE_REPORT.catalogSnapshotLabel}
+            Pricing checked {CATALOG_CHECKED_ON}
           </p>
         </div>
 
@@ -41,10 +44,10 @@ export function SampleReportTeaser() {
               Estimated current monthly spend
             </dt>
             <dd className="mt-1.5 font-mono text-2xl font-semibold tabular-nums text-foreground">
-              {SYNTHETIC_SAMPLE_REPORT.baselineMonthly}
+              {formatUsd(estimate.currentMonthly)}
             </dd>
             <dd className="mt-1 text-xs text-muted-foreground">
-              {SYNTHETIC_SAMPLE_REPORT.incumbentModel} on-demand
+              On-demand list prices for both workloads
             </dd>
           </div>
 
@@ -53,10 +56,10 @@ export function SampleReportTeaser() {
               Optimized monthly spend
             </dt>
             <dd className="mt-1.5 font-mono text-2xl font-semibold tabular-nums text-accent-foreground">
-              {SYNTHETIC_SAMPLE_REPORT.optimizedMonthly}
+              {formatUsd(estimate.optimizedMonthly)}
             </dd>
             <dd className="mt-1 text-xs text-accent-foreground">
-              {SYNTHETIC_SAMPLE_REPORT.recommendedModel} + batch + cache
+              Selected plans at applicable list rates
             </dd>
           </div>
 
@@ -65,11 +68,10 @@ export function SampleReportTeaser() {
               Estimated annual savings
             </dt>
             <dd className="mt-1.5 font-mono text-2xl font-semibold tabular-nums text-primary">
-              {SYNTHETIC_SAMPLE_REPORT.annualSavings}
+              {formatUsd(estimate.annualSavings)}
             </dd>
             <dd className="mt-1 text-xs text-muted-foreground">
-              {SYNTHETIC_SAMPLE_REPORT.monthlySavings}/mo × 12 at constant
-              volume
+              {formatUsd(estimate.monthlySavings)}/mo × 12 at constant volume
             </dd>
           </div>
         </dl>
@@ -112,9 +114,9 @@ export function SampleReportTeaser() {
                 </tr>
               </thead>
               <tbody>
-                {SYNTHETIC_SAMPLE_REPORT.stages.map((stage, index) => (
+                {stages.map((stage) => (
                   <tr
-                    key={stage.id}
+                    key={stage.key}
                     className="border-b border-border/80 last:border-b-0"
                   >
                     <th
@@ -132,17 +134,13 @@ export function SampleReportTeaser() {
                       </div>
                     </td>
                     <td className="py-3 text-right align-top font-mono tabular-nums text-foreground sm:pr-4">
-                      <div>
-                        {index === 0
-                          ? "—"
-                          : formatMicroCentsToUsd(stage.deltaMicroCents)}
-                      </div>
+                      <div>{stage.formattedDelta}</div>
                       <div className="mt-0.5 text-xs font-medium text-muted-foreground sm:hidden">
-                        {formatMicroCentsToUsd(stage.runningMicroCents)}/mo
+                        {stage.formattedTotal}/mo
                       </div>
                     </td>
                     <td className="hidden py-3 text-right align-top font-mono font-medium tabular-nums text-foreground sm:table-cell">
-                      {formatMicroCentsToUsd(stage.runningMicroCents)}
+                      {stage.formattedTotal}
                     </td>
                   </tr>
                 ))}
@@ -158,11 +156,11 @@ export function SampleReportTeaser() {
               An additional 20% Meterline commitment scenario would reduce the
               optimized monthly figure above by{" "}
               <span className="font-mono font-medium tabular-nums">
-                {SYNTHETIC_SAMPLE_REPORT.meterlineAdditionalMonthlySavings}/mo
+                {formatUsd(estimate.meterline.additionalMonthlySavings)}/mo
               </span>{" "}
               (to{" "}
               <span className="font-mono font-medium tabular-nums">
-                {SYNTHETIC_SAMPLE_REPORT.meterlineMonthlyTotal}/mo
+                {formatUsd(estimate.meterline.monthlyCost)}/mo
               </span>
               ) and is always shown separately from self-serve lever savings.
             </div>
@@ -170,8 +168,7 @@ export function SampleReportTeaser() {
               <span className="font-semibold text-foreground">
                 Honest zero-savings rule:
               </span>{" "}
-              When keeping your incumbent model already costs the same or less
-              than qualified alternatives, Submeter reports{" "}
+              When your current setup already costs the least, Submeter reports{" "}
               <span className="font-mono font-medium text-foreground">
                 $0.00
               </span>{" "}
