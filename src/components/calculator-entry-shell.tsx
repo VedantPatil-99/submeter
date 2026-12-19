@@ -230,9 +230,9 @@ export function CalculatorEntryShell({
 
     if (options.focusResults) {
       requestAnimationFrame(() => {
-        resultsHeadingRef.current?.focus();
+        resultsHeadingRef.current?.focus({ preventScroll: true });
         resultsHeadingRef.current?.scrollIntoView({
-          behavior: "smooth",
+          behavior: "auto",
           block: "start",
         });
       });

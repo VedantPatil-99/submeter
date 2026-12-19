@@ -314,3 +314,18 @@ test("a public report copy button leaves a selectable URL after clipboard failur
     vi.useRealTimers();
   }
 });
+
+test("moving focus to a calculated report lets the browser apply the reduced-motion scroll style", async () => {
+  const scroll = vi
+    .spyOn(HTMLElement.prototype, "scrollIntoView")
+    .mockImplementation(() => {});
+  await render(<CalculatorEntryShell />);
+  await act(() => button("Lean Economy Classifier").click());
+
+  await act(async () => {
+    await vi.waitFor(() =>
+      expect(scroll).toHaveBeenCalledWith({ behavior: "auto", block: "start" }),
+    );
+  });
+  expect(document.activeElement?.id).toBe("results-heading");
+});
