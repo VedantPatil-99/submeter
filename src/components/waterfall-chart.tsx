@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 import type { WaterfallBarDatum } from "@/lib/report-view";
 
 function WaterfallSkeleton({
@@ -17,11 +18,21 @@ function WaterfallSkeleton({
       className="flex h-64 w-full flex-col justify-end gap-3 rounded-lg bg-surface-subtle p-4 sm:h-72"
     >
       <div className="grid h-44 grid-cols-5 items-end gap-3 sm:gap-5">
-        <div className="h-full rounded bg-border/60" />
-        <div className="h-2/3 rounded bg-primary/25" />
-        <div className="h-1/2 rounded bg-primary/20" />
-        <div className="h-1/3 rounded bg-primary/15" />
-        <div className="h-2/5 rounded bg-signal/25" />
+        <Skeleton
+          className={`h-full rounded bg-border/60 ${deferred ? "animate-none" : ""}`}
+        />
+        <Skeleton
+          className={`h-2/3 rounded bg-primary/25 ${deferred ? "animate-none" : ""}`}
+        />
+        <Skeleton
+          className={`h-1/2 rounded bg-primary/20 ${deferred ? "animate-none" : ""}`}
+        />
+        <Skeleton
+          className={`h-1/3 rounded bg-primary/15 ${deferred ? "animate-none" : ""}`}
+        />
+        <Skeleton
+          className={`h-2/5 rounded bg-signal/25 ${deferred ? "animate-none" : ""}`}
+        />
       </div>
       <span className="text-xs text-muted-foreground">
         {deferred ? null : "Loading interactive waterfall chart…"}

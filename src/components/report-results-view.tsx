@@ -10,7 +10,21 @@ import {
   ChevronRight,
   Info,
 } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Field, FieldLabel } from "@/components/ui/field";
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { AuditTrace } from "./audit-trace";
 import {
   buildWaterfallChartData,
@@ -86,9 +100,9 @@ export function ReportResultsView({
   return (
     <div className="flex flex-col gap-6">
       {isStale ? (
-        <div
+        <Alert
           role="status"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-note-border bg-note-surface px-4 py-3 text-sm text-foreground"
+          className="flex flex-wrap items-center justify-between gap-3 border-note-border bg-note-surface px-4 py-3 text-sm text-foreground"
         >
           <div className="flex items-start gap-2.5">
             <AlertTriangle
@@ -115,10 +129,10 @@ export function ReportResultsView({
               Recalculate now
             </Button>
           ) : null}
-        </div>
+        </Alert>
       ) : null}
 
-      <div className="overflow-hidden rounded-xl border border-border bg-card">
+      <Card className="gap-0 border border-border py-0 shadow-none ring-0">
         <div className="grid min-w-0 lg:grid-cols-[1.15fr_1fr]">
           <AnnualSavings amounts={estimate} />
           <MonthlySpend amounts={estimate} />
@@ -157,16 +171,16 @@ export function ReportResultsView({
             </div>
           ) : null}
         </div>
-      </div>
+      </Card>
 
       {/* Honest zero-savings or sparse-evidence notice */}
       {zeroOrMinimalSavings || hasSparseCatalogLine ? (
-        <div className="flex items-start gap-2.5 rounded-lg border border-border bg-surface-subtle px-4 py-3 text-xs leading-relaxed text-muted-foreground">
-          <Info
-            aria-hidden="true"
-            className="mt-0.5 size-4 shrink-0 text-foreground"
-          />
-          <div className="flex flex-col gap-1">
+        <Alert
+          role="note"
+          className="border-border bg-surface-subtle px-4 py-3 text-xs leading-relaxed text-muted-foreground"
+        >
+          <Info aria-hidden="true" className="text-foreground" />
+          <AlertDescription className="flex flex-col gap-1 text-xs leading-relaxed text-muted-foreground [&_p:not(:last-child)]:mb-0">
             {zeroOrMinimalSavings ? (
               <p>
                 <span className="font-semibold text-foreground">
@@ -186,8 +200,8 @@ export function ReportResultsView({
                 its evidence and capability requirements.
               </p>
             ) : null}
-          </div>
-        </div>
+          </AlertDescription>
+        </Alert>
       ) : null}
 
       <section
@@ -204,7 +218,7 @@ export function ReportResultsView({
             adds or saves before you reach the optimized total.
           </p>
         </div>
-        <div className="submeter-card overflow-hidden rounded-xl border border-border bg-card">
+        <Card className="submeter-card gap-0 border border-border py-0 shadow-none ring-0">
           <div className="grid min-w-0 lg:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)]">
             <div className="min-w-0 p-3 sm:p-5">
               <WaterfallChart data={waterfallData} defer={isSnapshot} />
@@ -241,15 +255,20 @@ export function ReportResultsView({
             </div>
           </div>
           <WaterfallBreakdown stages={waterfallData} />
-        </div>
+        </Card>
       </section>
 
       {anyRoutingApplied ? (
-        <p className="rounded-lg border border-note-border bg-note-surface px-4 py-3 text-xs leading-relaxed text-foreground">
-          <strong>Partial routing assumption:</strong> Easy requests are
-          identified before inference at zero extra classifier cost. Validate
-          the split on representative traffic.
-        </p>
+        <Alert
+          role="note"
+          className="border-note-border bg-note-surface px-4 py-3 text-xs leading-relaxed text-foreground"
+        >
+          <AlertDescription className="text-xs leading-relaxed text-foreground">
+            <strong>Partial routing assumption:</strong> Easy requests are
+            identified before inference at zero extra classifier cost. Validate
+            the split on representative traffic.
+          </AlertDescription>
+        </Alert>
       ) : null}
 
       {/* Per-workload breakdowns */}
@@ -294,9 +313,12 @@ export function ReportResultsView({
                   />
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-full border border-border bg-surface-subtle px-2.5 py-0.5 text-xs font-medium tabular-nums text-foreground">
+                      <Badge
+                        variant="outline"
+                        className="h-auto rounded-full bg-surface-subtle px-2.5 py-0.5 tabular-nums"
+                      >
                         Workload {index + 1}
-                      </span>
+                      </Badge>
                       <span className="text-xs font-medium text-muted-foreground">
                         {getTaskLabel(inputLine.task)} ·{" "}
                         {getQualityFloorLabel(inputLine.quality)}
@@ -346,36 +368,41 @@ export function ReportResultsView({
                   </div>
 
                   {lineResult.plan.routing ? (
-                    <div className="rounded-md bg-note-surface px-3 py-2 text-xs tabular-nums text-foreground">
-                      <span className="font-semibold">
-                        Routing split (
-                        {lineResult.plan.routing.easySharePercent}% easy):
-                      </span>{" "}
-                      {lineResult.plan.routing.assumption}
-                    </div>
+                    <Alert
+                      role="note"
+                      className="rounded-md border-transparent bg-note-surface px-3 py-2 text-xs tabular-nums text-foreground"
+                    >
+                      <AlertDescription className="text-xs tabular-nums text-foreground">
+                        <span className="font-semibold">
+                          Routing split (
+                          {lineResult.plan.routing.easySharePercent}% easy):
+                        </span>{" "}
+                        {lineResult.plan.routing.assumption}
+                      </AlertDescription>
+                    </Alert>
                   ) : null}
 
                   {!isSnapshot &&
                   lineResult.routingEligible &&
                   onToggleRouting ? (
-                    <label
-                      htmlFor={switchId}
-                      className="touch-target flex cursor-pointer items-center gap-2.5 rounded-lg border border-border bg-surface-subtle px-3.5 py-2 text-xs text-foreground"
+                    <Field
+                      orientation="horizontal"
+                      className="touch-target items-center gap-2.5 rounded-lg border border-border bg-surface-subtle px-3.5 py-2"
                     >
-                      <input
+                      <Checkbox
                         id={switchId}
-                        type="checkbox"
                         checked={isRoutingOn}
-                        onChange={(event) =>
-                          onToggleRouting(index, event.target.checked)
+                        onCheckedChange={(checked) =>
+                          onToggleRouting(index, checked)
                         }
-                        className="size-4 shrink-0 accent-primary"
                       />
-                      <span>
-                        Include partial routing scenario on Workload{" "}
-                        {index + 1}{" "}
-                      </span>
-                    </label>
+                      <FieldLabel
+                        htmlFor={switchId}
+                        className="flex-1 cursor-pointer text-xs font-medium text-foreground"
+                      >
+                        Include partial routing scenario on Workload {index + 1}
+                      </FieldLabel>
+                    </Field>
                   ) : null}
                 </div>
                 <details className="submeter-disclosure border-t border-border">
@@ -387,30 +414,33 @@ export function ReportResultsView({
                     Compare models &amp; usage
                   </summary>
                   <div className="border-t border-border">
-                    <table className="w-full table-fixed border-collapse text-left text-sm">
-                      <caption className="sr-only">
+                    <Table className="table-fixed border-collapse text-left text-sm">
+                      <TableCaption className="sr-only">
                         Current model and qualified replacements by monthly cost
-                      </caption>
-                      <thead className="bg-surface-subtle text-xs text-muted-foreground">
-                        <tr>
-                          <th
+                      </TableCaption>
+                      <TableHeader className="bg-surface-subtle text-xs text-muted-foreground [&_tr]:border-b-0">
+                        <TableRow className="border-b-0 hover:bg-transparent">
+                          <TableHead
                             scope="col"
-                            className="w-1/2 px-3 py-2 font-medium sm:px-5"
+                            className="h-auto w-1/2 px-3 py-2 font-medium whitespace-normal text-muted-foreground sm:px-5"
                           >
                             Model
-                          </th>
-                          <th scope="col" className="px-1 py-2 font-medium">
-                            Task tier
-                          </th>
-                          <th
+                          </TableHead>
+                          <TableHead
                             scope="col"
-                            className="px-3 py-2 text-right font-medium sm:px-5"
+                            className="h-auto px-1 py-2 font-medium text-muted-foreground"
+                          >
+                            Task tier
+                          </TableHead>
+                          <TableHead
+                            scope="col"
+                            className="h-auto px-3 py-2 text-right font-medium text-muted-foreground sm:px-5"
                           >
                             Cost/mo
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-border">
+                          </TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody className="divide-y divide-border">
                         {[
                           { ...lineResult.incumbent, tradeOff: undefined },
                           ...lineResult.replacements,
@@ -421,17 +451,15 @@ export function ReportResultsView({
                           );
                           const selected = selectedModelIds.has(option.skuId);
                           return (
-                            <tr
+                            <TableRow
                               key={option.skuId}
-                              className={
-                                selected
-                                  ? "bg-[var(--savings-well)]"
-                                  : undefined
-                              }
+                              className={`border-border hover:bg-transparent ${
+                                selected ? "bg-[var(--savings-well)]" : ""
+                              }`}
                             >
-                              <th
+                              <TableHead
                                 scope="row"
-                                className="wrap-anywhere px-3 py-3 align-top font-medium sm:px-5"
+                                className="h-auto wrap-anywhere px-3 py-3 align-top font-medium whitespace-normal sm:px-5"
                               >
                                 {model.label}
                                 <span className="mt-0.5 block text-xs font-normal text-muted-foreground">
@@ -454,20 +482,23 @@ export function ReportResultsView({
                                     {option.tradeOff}
                                   </span>
                                 ) : null}
-                              </th>
-                              <td className="px-1 py-3 align-top">
-                                <span className="inline-block wrap-anywhere rounded-md bg-surface-subtle px-1.5 py-0.5 text-xs font-medium text-foreground">
+                              </TableHead>
+                              <TableCell className="px-1 py-3 align-top whitespace-normal">
+                                <Badge
+                                  variant="secondary"
+                                  className="h-auto wrap-anywhere whitespace-normal rounded-md bg-surface-subtle px-1.5 py-0.5 text-xs font-medium text-foreground"
+                                >
                                   {formatQualityTierLabel(option.tier)}
-                                </span>
-                              </td>
-                              <td className="wrap-anywhere px-3 py-3 text-right align-top font-medium tabular-nums sm:px-5">
+                                </Badge>
+                              </TableCell>
+                              <TableCell className="wrap-anywhere px-3 py-3 text-right align-top font-medium whitespace-normal tabular-nums sm:px-5">
                                 {formatUsd(option.monthlyCost)}
-                              </td>
-                            </tr>
+                              </TableCell>
+                            </TableRow>
                           );
                         })}
-                      </tbody>
-                    </table>
+                      </TableBody>
+                    </Table>
                     {lineResult.replacements.length === 0 ? (
                       <p className="border-t border-border px-4 py-3 text-xs leading-relaxed text-muted-foreground sm:px-5">
                         No replacement met both the{" "}

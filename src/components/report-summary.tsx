@@ -1,4 +1,5 @@
 import { ArrowDownRight } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { formatSavingsPercent, formatUsd } from "@/lib/report-view";
 import { AuditTrace } from "./audit-trace";
 
@@ -46,13 +47,13 @@ export function AnnualSavings({
             {formatUsd(amounts.monthlySavings)}/mo saved
           </span>
           {hasSavings ? (
-            <span className="inline-flex items-center gap-1 rounded-md border border-[var(--audit-savings-bright)]/40 px-2 py-0.5 text-xs font-semibold text-[var(--audit-savings-bright)]">
-              <ArrowDownRight
-                aria-hidden="true"
-                className="size-3.5 shrink-0"
-              />
+            <Badge
+              variant="outline"
+              className="h-auto gap-1 rounded-md border-[var(--audit-savings-bright)]/40 bg-transparent px-2 py-0.5 text-xs font-semibold text-[var(--audit-savings-bright)]"
+            >
+              <ArrowDownRight aria-hidden="true" data-icon="inline-start" />
               {percent} lower
-            </span>
+            </Badge>
           ) : null}
         </dd>
         <dd className="mt-4 text-xs text-[var(--audit-paper-muted)]">
