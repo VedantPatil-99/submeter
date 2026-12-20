@@ -1,14 +1,17 @@
 import { Suspense } from "react";
 import { headers } from "next/headers";
+import Image from "next/image";
 import {
   ArrowDown,
   ArrowRight,
+  ArrowUpRight,
   ChevronRight,
+  Database,
   GitBranch,
   Gauge,
   Layers3,
-  ShieldCheck,
   ListChecks,
+  Quote,
   Share2,
   SlidersHorizontal,
 } from "lucide-react";
@@ -20,6 +23,8 @@ import { LandingHeader } from "@/components/landing-header";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { SampleReportTeaser } from "@/components/sample-report-teaser";
 import { SubmeterMark } from "@/components/submeter-mark";
+import { Badge } from "@/components/ui/badge";
+import { CATALOG_CHECKED_ON, MODEL_CATALOG } from "@/data/models";
 import { getIntakeDisclosure } from "@/lib/server/intake-config";
 import {
   BRAND_LOCKUP,
@@ -29,6 +34,275 @@ import {
   TRANSACTIONAL_SENDER_EMAIL,
   getSupportEmail,
 } from "@/lib/site-config";
+
+const catalogExampleIds = new Set<string>([
+  "gpt-6.3-astra",
+  "claude-sonnet-5-5",
+  "gemini-4-carbon",
+  "mistral-large-4-0",
+  "deepseek-v4-pro",
+  "moonshotai/Kimi-K3.1-Pro",
+]);
+const catalogExamples = MODEL_CATALOG.filter(({ id }) =>
+  catalogExampleIds.has(id),
+);
+const catalogProviderCount = new Set(
+  MODEL_CATALOG.map(({ billingHost }) => billingHost),
+).size;
+
+const mockTestimonials = [
+  {
+    role: "Fictional engineering lead",
+    quote:
+      "I’d use the cost breakdown to decide which workloads to test on a smaller model first.",
+  },
+  {
+    role: "Fictional startup founder",
+    quote:
+      "A shareable estimate would give us something concrete to review before committing to a change.",
+  },
+];
+
+function CatalogEvidence() {
+  return (
+    <section
+      aria-labelledby="catalog-evidence-heading"
+      className="min-w-0 overflow-hidden rounded-xl border border-border bg-card"
+    >
+      <div className="relative isolate border-b border-border bg-surface-subtle p-4 sm:px-6">
+        <div className="mx-auto flex w-fit items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-xs font-semibold text-foreground">
+          <Database aria-hidden="true" className="size-4 text-signal" />
+          Pricing catalog
+        </div>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 100 34"
+          preserveAspectRatio="none"
+          className="pointer-events-none absolute top-12 left-4 -z-10 h-6 w-[calc(100%_-_2rem)] text-border sm:left-6 sm:w-[calc(100%_-_3rem)]"
+        >
+          <path
+            d="M50 0v11M12 34V21q0-10 9-10h58q9 0 9 10v13M50 11v23"
+            fill="none"
+            stroke="currentColor"
+            vectorEffect="non-scaling-stroke"
+          />
+        </svg>
+        <ul
+          aria-label="Example models and official pricing sources"
+          className="mt-5 grid grid-cols-2 gap-2 min-[420px]:grid-cols-3"
+        >
+          {catalogExamples.map(({ id, billingHost, label, pricingSource }) => (
+            <li key={id} className="min-w-0">
+              <a
+                href={pricingSource}
+                className="flex h-full min-h-11 flex-col gap-1 rounded-lg border border-border bg-card p-2 text-xs hover:border-input-border hover:bg-secondary"
+              >
+                <span className="flex min-w-0 items-center gap-1.5 font-medium text-muted-foreground">
+                  <Image
+                    src={`/provider-marks/${billingHost.toLowerCase()}.svg`}
+                    alt=""
+                    width={14}
+                    height={14}
+                    unoptimized
+                    className="size-3.5 shrink-0 object-contain dark:invert"
+                  />
+                  <span className="wrap-anywhere">{billingHost}</span>
+                  <ArrowUpRight
+                    aria-hidden="true"
+                    className="ml-auto size-3 shrink-0"
+                  />
+                </span>
+                <span className="wrap-anywhere font-semibold text-foreground">
+                  {label}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="p-5 sm:p-6">
+        <h3
+          id="catalog-evidence-heading"
+          className="text-lg font-semibold tracking-tight"
+        >
+          What backs up this estimate
+        </h3>
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+          Submeter uses official list prices to compare models and applies batch
+          and cache rates where the model and workload qualify.
+        </p>
+      </div>
+    </section>
+  );
+}
+
+function IllustrativeSocialProof() {
+  return (
+    <section
+      aria-labelledby="social-proof-heading"
+      className="border-t border-border bg-surface-subtle"
+    >
+      <div className="landing-rail mx-auto grid w-full max-w-6xl gap-6 px-4 py-10 sm:px-6 sm:py-12 lg:grid-cols-[1fr_1.6fr] lg:items-start lg:px-8">
+        <div className="min-w-0">
+          <Badge
+            variant="outline"
+            className="border-note-border bg-note-surface text-note-foreground"
+          >
+            Mock testimonials
+          </Badge>
+          <h2
+            id="social-proof-heading"
+            className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl"
+          >
+            How teams could use Submeter
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            Illustrative placeholder quotes from fictional roles.
+          </p>
+        </div>
+        <div className="grid min-w-0 gap-3 sm:grid-cols-2">
+          {mockTestimonials.map(({ role, quote }) => (
+            <figure
+              key={role}
+              className="submeter-card flex min-w-0 flex-col rounded-xl border border-border bg-card p-5"
+            >
+              <Quote aria-hidden="true" className="size-4 text-signal" />
+              <blockquote className="mt-3 pb-4 text-sm leading-relaxed text-foreground">
+                <p>{quote}</p>
+              </blockquote>
+              <figcaption className="mt-auto border-t border-border pt-3 text-xs font-medium text-muted-foreground">
+                {role}
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function LandingFaq({ supportEmail }: { supportEmail: string }) {
+  const questions = [
+    {
+      question: "Is my data stored?",
+      answer: (
+        <>
+          <p>
+            Your structured draft stays in this browser. Creating a link
+            publishes workload inputs and results for 90 days. Email, company,
+            role, spend band, and raw descriptions stay out of the public
+            report. If you choose AI intake, your description is sent to Google
+            under the terms shown before you submit. Submeter does not save raw
+            descriptions.
+          </p>
+          <p>
+            If you ask for delivery, Submeter sends one email with your saved
+            link from{" "}
+            <span className="wrap-anywhere font-medium text-foreground">
+              {TRANSACTIONAL_SENDER_EMAIL}
+            </span>
+            . That address sends report links only.
+          </p>
+          <p>
+            For help or to withdraw a lead or email record, contact{" "}
+            <a
+              href={`mailto:${supportEmail}`}
+              className="wrap-anywhere font-medium text-foreground underline underline-offset-4 hover:text-signal"
+            >
+              {supportEmail}
+            </a>
+            . You can also ask to have a submitted request deleted.
+          </p>
+        </>
+      ),
+    },
+    {
+      question: "How accurate is this?",
+      answer: (
+        <p>
+          The estimate applies official list rates to the inputs and settings
+          you approve. It keeps usage fixed and excludes taxes, tool fees, and
+          custom rates. Use measured token counts where possible and test model
+          or routing changes on representative traffic before switching.
+        </p>
+      ),
+    },
+    {
+      question: "What if I don’t know my token counts?",
+      answer: (
+        <p>
+          Plain-English intake drafts values from your description and leaves
+          unknown token counts blank for review. Choose{" "}
+          <strong className="font-medium text-foreground">
+            Estimate tokens
+          </strong>{" "}
+          for editable input and output estimates based on the task. It keeps
+          measured counts you’ve already entered. Replace estimates with
+          provider usage data when available.
+        </p>
+      ),
+    },
+    {
+      question: "Which models and providers are covered?",
+      answer: (
+        <p>
+          The catalog covers {MODEL_CATALOG.length} models across{" "}
+          {catalogProviderCount} providers, including hosted models priced by
+          their billing provider. We checked rates against official list pricing
+          on{" "}
+          <time dateTime={CATALOG_CHECKED_ON} className="tabular-nums">
+            {CATALOG_CHECKED_ON}
+          </time>
+          .
+        </p>
+      ),
+    },
+    {
+      question: "What is Meterline’s 20% commitment based on?",
+      answer: (
+        <p>
+          It’s a hypothetical additional 20% off the remaining optimized monthly
+          spend, assuming Meterline can cover all of that spend at the discount.
+          It appears separately from self-serve savings and is excluded from the
+          waterfall.
+        </p>
+      ),
+    },
+  ];
+
+  return (
+    <section
+      id="email-privacy"
+      aria-labelledby="faq-heading"
+      className="border-y border-border bg-card"
+    >
+      <div className="landing-rail mx-auto grid w-full max-w-6xl gap-4 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-[1fr_1.85fr] lg:gap-10 lg:px-8">
+        <h2
+          id="faq-heading"
+          className="self-start text-2xl font-semibold tracking-tight text-foreground sm:text-3xl"
+        >
+          Frequently asked questions
+        </h2>
+        <div className="min-w-0 divide-y divide-border">
+          {questions.map(({ question, answer }) => (
+            <details key={question} className="submeter-disclosure">
+              <summary className="touch-target flex min-h-12 items-center justify-between gap-4 py-3 text-sm font-semibold text-foreground hover:text-signal sm:text-base">
+                {question}
+                <ChevronRight
+                  aria-hidden="true"
+                  className="submeter-chevron size-4 shrink-0 text-muted-foreground"
+                />
+              </summary>
+              <div className="max-w-[64ch] space-y-3 pb-4 text-sm leading-relaxed text-muted-foreground">
+                {answer}
+              </div>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
 
 async function CalculatorSection() {
   const requestHeaders = await headers();
@@ -286,80 +560,14 @@ export default function Home() {
                   switching.
                 </p>
               </section>
-              <section
-                id="email-privacy"
-                aria-labelledby="disclosures-heading"
-                className="min-w-0 rounded-xl border border-border bg-card px-5 pt-5 sm:px-6"
-              >
-                <h3
-                  id="disclosures-heading"
-                  className="flex items-center gap-2 text-lg font-semibold tracking-tight"
-                >
-                  <ShieldCheck
-                    aria-hidden="true"
-                    className="size-4 text-signal"
-                  />
-                  Your data and email
-                </h3>
-                <div className="mt-2 divide-y divide-border">
-                  <details className="submeter-disclosure">
-                    <summary className="touch-target flex items-center gap-2 py-2.5 text-sm font-medium">
-                      <ChevronRight
-                        aria-hidden="true"
-                        className="submeter-chevron size-4 shrink-0 text-muted-foreground"
-                      />
-                      Is my data stored?
-                    </summary>
-                    <p className="pb-3 pl-6 text-xs leading-relaxed text-muted-foreground">
-                      Your structured draft stays in this browser. Creating a
-                      link publishes workload inputs and results for 90 days.
-                      Email, company, role, spend band, and raw descriptions
-                      stay out of the public report.
-                    </p>
-                  </details>
-                  <details className="submeter-disclosure">
-                    <summary className="touch-target flex items-center gap-2 py-2.5 text-sm font-medium">
-                      <ChevronRight
-                        aria-hidden="true"
-                        className="submeter-chevron size-4 shrink-0 text-muted-foreground"
-                      />
-                      When will I get an email?
-                    </summary>
-                    <p className="pb-3 pl-6 text-xs leading-relaxed text-muted-foreground">
-                      If you ask for delivery, Submeter sends one email with
-                      your saved link from{" "}
-                      <span className="wrap-anywhere font-medium text-foreground">
-                        {TRANSACTIONAL_SENDER_EMAIL}
-                      </span>
-                      . That address sends report links only.
-                    </p>
-                  </details>
-                  <details className="submeter-disclosure">
-                    <summary className="touch-target flex items-center gap-2 py-2.5 text-sm font-medium">
-                      <ChevronRight
-                        aria-hidden="true"
-                        className="submeter-chevron size-4 shrink-0 text-muted-foreground"
-                      />
-                      How can I withdraw a request?
-                    </summary>
-                    <p className="pb-3 pl-6 text-xs leading-relaxed text-muted-foreground">
-                      For help or to withdraw a lead or email record, contact{" "}
-                      <a
-                        href={`mailto:${supportEmail}`}
-                        className="wrap-anywhere font-medium text-primary underline underline-offset-4"
-                      >
-                        {supportEmail}
-                      </a>
-                      .
-                    </p>
-                  </details>
-                </div>
-              </section>
+              <CatalogEvidence />
             </div>
           </div>
         </section>
 
         <SampleReportTeaser />
+        <IllustrativeSocialProof />
+        <LandingFaq supportEmail={supportEmail} />
       </main>
 
       <footer className="bg-card">
