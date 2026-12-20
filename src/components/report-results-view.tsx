@@ -1,24 +1,33 @@
 "use client";
 
 import Decimal from "decimal.js-light";
-import { AlertTriangle, CheckCircle2, Info } from "lucide-react";
+import type { ReactNode } from "react";
+import {
+  AlertTriangle,
+  ArrowDownRight,
+  ChevronRight,
+  Info,
+  Layers3,
+  Share2,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   buildWaterfallChartData,
-  describeCtaTier,
   formatModeLabel,
   formatQualityTierLabel,
-  formatSavingsPercent,
   formatUsd,
   getQualityFloorLabel,
   getTaskLabel,
   resolveModelDisplay,
   type ReportViewData,
 } from "@/lib/report-view";
+import { AnnualSavings, MonthlySpend } from "./report-summary";
+import { WaterfallBreakdown } from "./waterfall-breakdown";
 import { WaterfallChart } from "./waterfall-chart";
 
 export interface ReportResultsViewProps {
   readonly view: ReportViewData;
+  readonly actions?: ReactNode;
   readonly isSnapshot?: boolean;
   readonly isStale?: boolean;
   readonly onRecalculate?: () => void;
@@ -27,6 +36,7 @@ export interface ReportResultsViewProps {
 
 export function ReportResultsView({
   view,
+  actions,
   isSnapshot = false,
   isStale = false,
   onRecalculate,
@@ -38,19 +48,18 @@ export function ReportResultsView({
     estimate.contributions,
   );
 
-  const monthlySavingsDec = new Decimal(estimate.monthlySavings);
-  const zeroOrMinimalSavings = monthlySavingsDec.lte(0);
-  const savingsPct = formatSavingsPercent(
-    estimate.currentMonthly,
-    estimate.monthlySavings,
+  const zeroOrMinimalSavings = new Decimal(estimate.monthlySavings).lte(0);
+  const activeLevers = waterfallData.filter(
+    ({ kind }) => kind === "savings" || kind === "increase",
   );
-  const ctaInfo = describeCtaTier(estimate);
   const hasSparseCatalogLine = estimate.lines.some(
     (line) => line.replacements.length === 0 && line.plan.kind === "keep",
   );
   const anyRoutingApplied = estimate.lines.some(
     (line) => line.plan.kind === "routing",
   );
+  const SectionHeading = isSnapshot ? "h2" : "h3";
+  const WorkloadHeading = isSnapshot ? "h3" : "h4";
 
   const pricingLinks = Array.from(
     new Map(
@@ -98,47 +107,56 @@ export function ReportResultsView({
         </div>
       ) : null}
 
-      {/* Headline numbers */}
-      <dl className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-lg border border-border bg-surface-subtle p-4">
-          <dt className="text-xs font-medium text-muted-foreground">
-            Estimated current monthly spend
-          </dt>
-          <dd className="mt-1.5 font-mono text-2xl font-semibold tabular-nums text-foreground">
-            {formatUsd(estimate.currentMonthly)}
-          </dd>
-          <dd className="mt-1 text-xs text-muted-foreground">
-            On-demand standard list prices across {workload.length}{" "}
-            {workload.length === 1 ? "workload" : "workloads"}
-          </dd>
+      <div className="grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-12">
+        <div className="submeter-card min-w-0 rounded-xl border border-border bg-signal-surface p-4 sm:col-span-2 sm:p-6 lg:col-span-5 lg:row-span-2">
+          <AnnualSavings amounts={estimate} />
         </div>
-
-        <div className="rounded-lg border border-primary/30 bg-accent p-4">
-          <dt className="text-xs font-medium text-accent-foreground">
-            Optimized monthly spend
-          </dt>
-          <dd className="mt-1.5 font-mono text-2xl font-semibold tabular-nums text-accent-foreground">
-            {formatUsd(estimate.optimizedMonthly)}
-          </dd>
-          <dd className="mt-1 text-xs text-accent-foreground">
-            {zeroOrMinimalSavings
-              ? "Incumbent setup already optimal at selected floor"
-              : `${savingsPct} lower than baseline list spend`}
-          </dd>
+        <div className="submeter-card min-w-0 rounded-xl border border-border bg-card p-4 sm:p-5 lg:col-span-4 lg:row-span-2">
+          <MonthlySpend amounts={estimate} />
         </div>
-
-        <div className="rounded-lg border border-border bg-surface-subtle p-4">
-          <dt className="text-xs font-medium text-muted-foreground">
-            Estimated annual savings
-          </dt>
-          <dd className="mt-1.5 font-mono text-2xl font-semibold tabular-nums text-primary">
-            {formatUsd(estimate.annualSavings)}
-          </dd>
-          <dd className="mt-1 text-xs text-muted-foreground">
-            {formatUsd(estimate.monthlySavings)}/mo × 12 at constant volume
-          </dd>
+        <div className="submeter-card min-w-0 rounded-xl border border-border bg-card p-4 lg:col-span-3">
+          <p className="flex items-center gap-2 text-sm font-semibold">
+            <Layers3
+              aria-hidden="true"
+              className="size-4 text-muted-foreground"
+            />
+            Active levers
+          </p>
+          {activeLevers.length ? (
+            <ul className="mt-2.5 space-y-1.5 text-xs">
+              {activeLevers.map((stage) => (
+                <li
+                  key={stage.key}
+                  className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5"
+                >
+                  <span className="text-muted-foreground">{stage.label}</span>
+                  <span
+                    className={`font-medium tabular-nums ${stage.kind === "increase" ? "text-note-foreground" : "text-signal"}`}
+                  >
+                    {stage.formattedDelta}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-2 text-xs text-muted-foreground">
+              No net change across the modeled levers.
+            </p>
+          )}
         </div>
-      </dl>
+        {actions ? (
+          <div className="submeter-card flex min-w-0 flex-col gap-2 rounded-xl border border-border bg-card p-4 sm:col-span-2 lg:col-span-3">
+            <p className="flex items-center gap-2 text-sm font-semibold">
+              <Share2
+                aria-hidden="true"
+                className="size-4 text-muted-foreground"
+              />
+              {isSnapshot ? "Share & reuse" : "Report actions"}
+            </p>
+            {actions}
+          </div>
+        ) : null}
+      </div>
 
       {/* Honest zero-savings or sparse-evidence notice */}
       {zeroOrMinimalSavings || hasSparseCatalogLine ? (
@@ -152,11 +170,10 @@ export function ReportResultsView({
               <p>
                 <span className="font-semibold text-foreground">
                   Incumbent setup wins ({formatUsd(estimate.monthlySavings)}/mo
-                  savings):
+                  savings).
                 </span>{" "}
-                Keeping your current configuration already matches or beats
-                qualified alternatives after eligible billing modes. Submeter
-                reports $0.00 rather than forcing speculative switches.
+                Your current setup meets the selected quality floor at the
+                lowest modeled cost.
               </p>
             ) : null}
             {hasSparseCatalogLine ? (
@@ -164,133 +181,45 @@ export function ReportResultsView({
                 <span className="font-semibold text-foreground">
                   Sparse task benchmark coverage:
                 </span>{" "}
-                At least one line has zero lower-cost replacements meeting both
-                the task&apos;s evidence bar and capability limits in this
-                catalog, so your incumbent remains the comparison baseline.
+                At least one workload has no lower-cost replacement that meets
+                its evidence and capability requirements.
               </p>
             ) : null}
           </div>
         </div>
       ) : null}
 
-      {/* Reconciling Waterfall + Accessible Table */}
-      <div className="flex flex-col gap-4">
-        <div>
-          <h3 className="text-base font-semibold text-foreground">
-            Savings waterfall (zero double-counting)
-          </h3>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Model strategy is selected first (C1), then 24h async batching (C2)
-            and prefix caching (C3) adjust only remaining eligible traffic.
-            Stage effects reconcile strictly to{" "}
-            <span className="font-mono font-medium tabular-nums text-foreground">
-              {formatUsd(estimate.monthlySavings)}/mo
-            </span>
-            .
+      <section
+        aria-label="Savings waterfall"
+        className="submeter-card min-w-0 rounded-xl border border-border bg-card"
+      >
+        <div className="px-4 pt-4 sm:px-5 sm:pt-5">
+          <SectionHeading className="text-lg font-semibold tracking-tight">
+            Savings waterfall
+          </SectionHeading>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Monthly cost after each lever, from baseline to optimized spend.
           </p>
         </div>
-
-        <WaterfallChart data={waterfallData} />
-
-        <div className="overflow-x-auto rounded-lg border border-border bg-card">
-          <table className="w-full border-collapse text-left text-sm">
-            <caption className="sr-only">
-              Stage-by-stage monthly spend reconciliation from baseline to
-              optimized spend
-            </caption>
-            <thead>
-              <tr className="border-b border-border bg-surface-subtle text-xs font-medium text-muted-foreground">
-                <th scope="col" className="px-3 py-2.5">
-                  Stage
-                </th>
-                <th scope="col" className="px-3 py-2.5">
-                  Lever
-                </th>
-                <th scope="col" className="px-3 py-2.5 text-right">
-                  Stage change
-                </th>
-                <th scope="col" className="px-3 py-2.5 text-right">
-                  Monthly total
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {waterfallData.map((stage) => (
-                <tr
-                  key={stage.key}
-                  className="border-b border-border/80 last:border-b-0"
-                >
-                  <th
-                    scope="row"
-                    className="px-3 py-2.5 align-top font-mono text-xs font-semibold text-foreground"
-                  >
-                    {stage.stageCode}
-                  </th>
-                  <td className="px-3 py-2.5 align-top">
-                    <div className="font-medium text-foreground">
-                      {stage.label}
-                    </div>
-                    <div className="mt-0.5 text-xs text-muted-foreground">
-                      {stage.detail}
-                    </div>
-                  </td>
-                  <td className="px-3 py-2.5 text-right align-top font-mono tabular-nums text-foreground">
-                    {stage.formattedDelta}
-                  </td>
-                  <td className="px-3 py-2.5 text-right align-top font-mono font-medium tabular-nums text-foreground">
-                    {stage.formattedTotal}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="min-w-0 px-3 py-3 sm:px-5">
+          <WaterfallChart data={waterfallData} />
         </div>
-      </div>
+        <WaterfallBreakdown stages={waterfallData} />
+      </section>
 
-      {/* Routing caveat if any routing scenario contributed */}
       {anyRoutingApplied ? (
-        <div className="rounded-lg border border-note-border bg-note-surface px-4 py-3 text-xs leading-relaxed text-foreground">
-          <span className="font-semibold">Partial routing assumption:</span>{" "}
-          Routed lines assume easy requests can be routed accurately before
-          inference with zero extra classifier call cost, sending uncertain
-          traffic straight to the harder model. Toggle routing off on any line
-          below for the strict single-model quality floor.
-        </div>
+        <p className="rounded-lg border border-note-border bg-note-surface px-4 py-3 text-xs leading-relaxed text-foreground">
+          <strong>Partial routing assumption:</strong> Easy requests are
+          identified before inference at zero extra classifier cost. Validate
+          the split on representative traffic.
+        </p>
       ) : null}
-
-      {/* Separate hypothetical Meterline commitment */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div className="rounded-lg border border-border bg-signal-surface px-4 py-3 text-xs leading-relaxed text-foreground">
-          <span className="font-semibold">
-            Separate hypothetical Meterline {estimate.meterline.discountPercent}
-            % commitment:
-          </span>{" "}
-          On top of self-serve optimization, covering remaining modeled spend at{" "}
-          {estimate.meterline.discountPercent}% off list rates would save an
-          additional{" "}
-          <span className="font-mono font-semibold tabular-nums">
-            {formatUsd(estimate.meterline.additionalMonthlySavings)}/mo
-          </span>{" "}
-          (bringing monthly spend to{" "}
-          <span className="font-mono font-semibold tabular-nums">
-            {formatUsd(estimate.meterline.monthlyCost)}/mo
-          </span>
-          ). This assumption is always kept separate from self-serve lever math.
-        </div>
-
-        <div className="rounded-lg border border-border bg-surface-subtle px-4 py-3 text-xs leading-relaxed text-muted-foreground">
-          <span className="font-semibold text-foreground">
-            {ctaInfo.headline}:
-          </span>{" "}
-          {ctaInfo.summary}
-        </div>
-      </div>
 
       {/* Per-workload breakdowns */}
       <div className="flex flex-col gap-4">
-        <h3 className="text-base font-semibold text-foreground">
-          Workload-by-workload recommendations
-        </h3>
+        <SectionHeading className="text-xl font-semibold tracking-tight text-foreground">
+          Workload recommendations
+        </SectionHeading>
 
         <div className="flex flex-col gap-4">
           {estimate.lines.map((lineResult, index) => {
@@ -306,12 +235,12 @@ export function ReportResultsView({
             return (
               <article
                 key={`${lineResult.incumbent.skuId}-${index}`}
-                className="rounded-xl border border-border bg-card p-4 sm:p-5"
+                className="submeter-card min-w-0 rounded-xl border border-border bg-card"
               >
-                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-3">
+                <div className="flex flex-wrap items-start justify-between gap-3 px-4 pt-4 sm:px-5 sm:pt-5">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-full border border-border bg-surface-subtle px-2.5 py-0.5 font-mono text-xs font-medium text-foreground">
+                      <span className="rounded-full border border-border bg-surface-subtle px-2.5 py-0.5 text-xs font-medium tabular-nums text-foreground">
                         Workload {index + 1}
                       </span>
                       <span className="text-xs font-medium text-muted-foreground">
@@ -319,9 +248,9 @@ export function ReportResultsView({
                         {getQualityFloorLabel(inputLine.quality)}
                       </span>
                     </div>
-                    <h4 className="mt-2 text-base font-semibold text-foreground">
+                    <WorkloadHeading className="mt-2 wrap-anywhere text-lg font-semibold text-foreground">
                       {incumbentDisplay.label} ({incumbentDisplay.billingHost})
-                    </h4>
+                    </WorkloadHeading>
                     <p className="mt-0.5 font-mono text-xs tabular-nums text-muted-foreground">
                       {inputLine.requestsPerMonth.toLocaleString("en-US")}{" "}
                       calls/mo · {inputLine.inputTokens.toLocaleString("en-US")}{" "}
@@ -335,35 +264,35 @@ export function ReportResultsView({
                     </p>
                   </div>
 
-                  <div className="text-left sm:text-right">
+                  <div className="min-w-0 text-left sm:text-right">
                     <div className="text-xs text-muted-foreground">
-                      Baseline on-demand
+                      Current · list rate
                     </div>
-                    <div className="font-mono text-base font-semibold tabular-nums text-foreground">
+                    <div className="wrap-anywhere text-base font-semibold tabular-nums text-foreground">
                       {formatUsd(lineResult.stages.starting)}/mo
                     </div>
-                    <div className="mt-0.5 font-mono text-xs font-medium tabular-nums text-primary">
-                      Optimized: {formatUsd(lineResult.stages.cache)}/mo (
+                    <div className="mt-0.5 wrap-anywhere text-xs font-medium tabular-nums text-signal">
+                      Optimized {formatUsd(lineResult.stages.cache)}/mo (
                       {formatUsd(lineResult.monthlySavings)} saved)
                     </div>
                   </div>
                 </div>
 
                 {/* Selected plan */}
-                <div className="mt-4 flex flex-col gap-3">
-                  <div className="flex items-start gap-2 rounded-lg border border-primary/25 bg-accent px-3.5 py-2.5 text-xs leading-relaxed text-accent-foreground">
-                    <CheckCircle2
+                <div className="flex flex-col gap-3 px-4 py-4 sm:px-5">
+                  <div className="flex items-start gap-2 rounded-lg bg-surface-subtle px-3.5 py-2.5 text-sm leading-relaxed text-foreground">
+                    <ArrowDownRight
                       aria-hidden="true"
                       className="mt-0.5 size-4 shrink-0"
                     />
                     <div>
-                      <span className="font-semibold">Selected plan:</span>{" "}
+                      <span className="font-semibold">Selected plan</span> ·{" "}
                       {lineResult.plan.reason}
                     </div>
                   </div>
 
                   {lineResult.plan.routing ? (
-                    <div className="rounded-md border border-note-border bg-note-surface px-3 py-2 text-xs text-foreground">
+                    <div className="rounded-md bg-note-surface px-3 py-2 text-xs tabular-nums text-foreground">
                       <span className="font-semibold">
                         Routing split (
                         {lineResult.plan.routing.easySharePercent}% easy):
@@ -389,140 +318,197 @@ export function ReportResultsView({
                         className="size-4 shrink-0 accent-primary"
                       />
                       <span>
-                        Include partial routing scenario on Workload {index + 1}{" "}
-                        (uncheck to recalculate strict single-model quality
-                        floor)
+                        Include partial routing scenario on Workload{" "}
+                        {index + 1}{" "}
                       </span>
                     </label>
                   ) : null}
-
-                  {/* Active mode allocations */}
-                  <div className="flex flex-wrap gap-2">
-                    {lineResult.plan.allocations.map((allocation, allocIdx) => {
-                      const allocModel = resolveModelDisplay(
-                        allocation.skuId,
-                        models,
-                      );
-                      const branchTag =
-                        allocation.branch === "easy"
-                          ? "Easy branch · "
-                          : allocation.branch === "hard"
-                            ? "Hard branch · "
-                            : "";
-                      return (
-                        <div
-                          key={`${allocation.skuId}-${allocation.branch}-${allocIdx}`}
-                          className="rounded-md border border-border bg-surface-subtle px-3 py-2 text-xs"
-                        >
-                          <div className="font-medium text-foreground">
-                            {branchTag}
-                            {allocModel.label}
-                          </div>
-                          <div className="mt-0.5 text-muted-foreground">
-                            {allocation.slices
-                              .map(
-                                (slice) =>
-                                  `${Number(slice.requests).toLocaleString("en-US")} ${slice.timing} (${formatModeLabel(slice.mode)})`,
-                              )
-                              .join(" + ")}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  {/* Top-3 ranked qualified replacement options */}
-                  <div className="mt-1">
-                    <h5 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                      Top qualified full-replacement alternatives
-                    </h5>
-                    {lineResult.replacements.length > 0 ? (
-                      <ul className="mt-2 grid grid-cols-1 gap-2.5 md:grid-cols-3">
-                        {lineResult.replacements.map((option) => {
-                          const optionDisplay = resolveModelDisplay(
+                </div>
+                <details className="submeter-disclosure border-t border-border">
+                  <summary className="touch-target flex items-center gap-2 rounded-b-xl px-4 py-3 text-sm font-medium hover:bg-surface-subtle sm:px-5">
+                    <ChevronRight
+                      aria-hidden="true"
+                      className="submeter-chevron size-4 shrink-0 text-muted-foreground"
+                    />
+                    Compare models &amp; usage
+                  </summary>
+                  <div className="border-t border-border">
+                    <table className="w-full table-fixed border-collapse text-left text-sm">
+                      <caption className="sr-only">
+                        Current model and qualified replacements by monthly cost
+                      </caption>
+                      <thead className="bg-surface-subtle text-xs text-muted-foreground">
+                        <tr>
+                          <th
+                            scope="col"
+                            className="w-1/2 px-3 py-2 font-medium sm:px-5"
+                          >
+                            Model
+                          </th>
+                          <th scope="col" className="px-1 py-2 font-medium">
+                            Task tier
+                          </th>
+                          <th
+                            scope="col"
+                            className="px-3 py-2 text-right font-medium sm:px-5"
+                          >
+                            Cost/mo
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-border">
+                        {[
+                          { ...lineResult.incumbent, tradeOff: undefined },
+                          ...lineResult.replacements,
+                        ].map((option, optionIndex) => {
+                          const model = resolveModelDisplay(
                             option.skuId,
                             models,
                           );
                           return (
-                            <li
-                              key={option.skuId}
-                              className="flex flex-col justify-between gap-2 rounded-lg border border-border bg-surface-subtle p-3 text-xs"
-                            >
-                              <div>
-                                <div className="flex flex-wrap items-center justify-between gap-1">
-                                  <span className="font-semibold text-foreground">
-                                    {optionDisplay.label}
-                                  </span>
-                                  <span className="rounded-full border border-border bg-card px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
-                                    {formatQualityTierLabel(option.tier)}
-                                  </span>
-                                </div>
-                                <div className="mt-0.5 text-muted-foreground">
-                                  {optionDisplay.billingHost}
-                                </div>
+                            <tr key={option.skuId}>
+                              <th
+                                scope="row"
+                                className="wrap-anywhere px-3 py-3 align-top font-medium sm:px-5"
+                              >
+                                {model.label}
+                                <span className="mt-0.5 block text-xs font-normal text-muted-foreground">
+                                  {model.billingHost}
+                                  {optionIndex === 0 ? " · Current" : ""}
+                                </span>
                                 {option.tradeOff ? (
-                                  <p className="mt-2 leading-relaxed text-muted-foreground">
+                                  <span className="mt-1 block text-xs font-normal text-muted-foreground">
                                     {option.tradeOff}
-                                  </p>
+                                  </span>
                                 ) : null}
-                              </div>
-
-                              <div className="border-t border-border pt-2 font-mono font-semibold tabular-nums text-foreground">
-                                {formatUsd(option.monthlyCost)}/mo
-                              </div>
-                            </li>
+                              </th>
+                              <td className="px-1 py-3 align-top">
+                                <span className="inline-block wrap-anywhere rounded-md bg-surface-subtle px-1.5 py-0.5 text-xs font-medium text-foreground">
+                                  {formatQualityTierLabel(option.tier)}
+                                </span>
+                              </td>
+                              <td className="wrap-anywhere px-3 py-3 text-right align-top font-medium tabular-nums sm:px-5">
+                                {formatUsd(option.monthlyCost)}
+                              </td>
+                            </tr>
                           );
                         })}
-                      </ul>
-                    ) : (
-                      <p className="mt-1.5 rounded-lg border border-border bg-surface-subtle px-3 py-2.5 text-xs text-muted-foreground">
-                        No lower-priced alternative SKU met the{" "}
+                      </tbody>
+                    </table>
+                    {lineResult.replacements.length === 0 ? (
+                      <p className="border-t border-border px-4 py-3 text-xs leading-relaxed text-muted-foreground sm:px-5">
+                        No replacement met both the{" "}
                         {getQualityFloorLabel(inputLine.quality).toLowerCase()}{" "}
-                        quality floor and capability constraints for{" "}
-                        {getTaskLabel(inputLine.task)}. Your incumbent (
-                        {formatUsd(lineResult.incumbent.optimizedMonthlyCost)}
-                        /mo with eligible modes) remains the baseline.
+                        quality floor for {getTaskLabel(inputLine.task)} and the
+                        workload’s capability constraints.
                       </p>
-                    )}
+                    ) : null}
+                    <div className="border-t border-border px-4 py-3 sm:px-5">
+                      <p className="text-xs font-semibold">
+                        Selected plan allocations
+                      </p>
+                      <ul className="mt-2 space-y-2 text-xs tabular-nums">
+                        {lineResult.plan.allocations.map(
+                          (allocation, allocationIndex) => {
+                            const model = resolveModelDisplay(
+                              allocation.skuId,
+                              models,
+                            );
+                            const branch =
+                              allocation.branch === "easy"
+                                ? "Easy branch · "
+                                : allocation.branch === "hard"
+                                  ? "Hard branch · "
+                                  : "";
+                            return (
+                              <li
+                                key={`${allocation.skuId}-${allocation.branch}-${allocationIndex}`}
+                              >
+                                <span className="font-medium">
+                                  {branch}
+                                  {model.label}
+                                </span>
+                                <span className="mt-0.5 block text-muted-foreground">
+                                  {allocation.slices
+                                    .map(
+                                      (slice) =>
+                                        `${Number(slice.requests).toLocaleString("en-US")} ${slice.timing} (${formatModeLabel(slice.mode)})`,
+                                    )
+                                    .join(" + ")}
+                                </span>
+                              </li>
+                            );
+                          },
+                        )}
+                      </ul>
+                    </div>
                   </div>
-                </div>
+                </details>
               </article>
             );
           })}
         </div>
       </div>
 
-      {/* Pricing freshness and methodology footer */}
-      <footer className="rounded-lg border border-border bg-surface-subtle px-4 py-3 text-xs leading-relaxed text-muted-foreground">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="font-mono font-medium text-foreground">
-            Catalog rates checked on {catalogCheckedOn} · Engine v
-            {estimate.engineVersion}
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 rounded-lg border border-border bg-signal-surface px-4 py-3 text-sm tabular-nums">
+        <span className="font-medium">
+          Separate hypothetical Meterline {estimate.meterline.discountPercent}%
+          commitment
+        </span>
+        <span className="font-semibold text-signal">
+          {formatUsd(estimate.meterline.additionalMonthlySavings)}/mo more saved
+        </span>
+        <p className="w-full text-xs text-muted-foreground">
+          At that discount, optimized spend would be{" "}
+          {formatUsd(estimate.meterline.monthlyCost)}/mo. This scenario is
+          outside the self-serve estimate.
+        </p>
+      </div>
+
+      <details className="submeter-disclosure rounded-xl border border-border bg-card">
+        <summary className="touch-target flex flex-wrap items-center justify-between gap-2 rounded-xl px-4 py-3 text-sm hover:bg-surface-subtle">
+          <span className="flex items-center gap-2 font-medium">
+            <ChevronRight
+              aria-hidden="true"
+              className="submeter-chevron size-4 shrink-0 text-muted-foreground"
+            />
+            Methodology &amp; pricing sources
           </span>
-          <span>
-            Display figures rounded to cents; ranking and CTA thresholds use
-            unrounded decimals.
+          <span className="text-xs tabular-nums text-muted-foreground">
+            Catalog rates checked on {catalogCheckedOn}
           </span>
+        </summary>
+        <div className="flex flex-col gap-2.5 border-t border-border p-4 text-xs leading-relaxed text-muted-foreground">
+          <p>
+            Engine v{estimate.engineVersion} prices the current models on
+            demand, then selects model strategy, applies batch pricing, and
+            applies eligible prefix caching to the remaining traffic.
+          </p>
+          <p>
+            Signed stages reconcile to total savings. Displayed cents may round
+            independently. Ranking and action thresholds use unrounded amounts.
+          </p>
+          {pricingLinks.length ? (
+            <ul
+              aria-label="Official provider pricing"
+              className="flex flex-wrap gap-x-4 gap-y-2"
+            >
+              {pricingLinks.map((info) => (
+                <li key={info.billingHost}>
+                  <a
+                    href={info.pricingSource}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-medium text-primary underline underline-offset-4"
+                  >
+                    {info.billingHost}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : null}
         </div>
-        {pricingLinks.length > 0 ? (
-          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
-            <span className="font-medium text-foreground">
-              Official pricing sources:
-            </span>
-            {pricingLinks.map((info) => (
-              <a
-                key={info.billingHost}
-                href={info.pricingSource}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-primary underline underline-offset-4 hover:text-accent-foreground"
-              >
-                {info.billingHost}
-              </a>
-            ))}
-          </div>
-        ) : null}
-      </footer>
+      </details>
     </div>
   );
 }

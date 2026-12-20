@@ -10,7 +10,13 @@ import {
   useSyncExternalStore,
   type FormEvent,
 } from "react";
-import { ArrowRight, Plus, RotateCcw, Sparkles } from "lucide-react";
+import {
+  ArrowRight,
+  Calculator,
+  Plus,
+  RotateCcw,
+  Sparkles,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { postIntakeRequest, type PublishedReportRef } from "@/lib/api-client";
 import {
@@ -451,11 +457,10 @@ export function CalculatorEntryShell({
               id="calculator-section-heading"
               className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl"
             >
-              Start with plain English or structured workload inputs
+              Workload calculator
             </h2>
             <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground sm:text-base">
-              Both paths feed the same 1–6 line editor. Load a preset or enter
-              your actual calls and token counts.
+              Use your API volumes or start from an example.
             </p>
           </div>
           <a
@@ -468,16 +473,12 @@ export function CalculatorEntryShell({
         </div>
 
         {/* Quick one-click example presets */}
-        <div className="mb-6 rounded-xl border border-border bg-card p-4 sm:p-5">
+        <div className="mb-4 rounded-xl border border-border bg-surface-subtle px-3 py-2.5 sm:px-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h3 className="text-sm font-semibold text-foreground">
-                Quick-start example presets
+                Example workloads
               </h3>
-              <p className="text-xs text-muted-foreground">
-                Load synthetic workloads into the editor and compute live
-                savings in one click.
-              </p>
             </div>
             <div className="flex flex-wrap gap-2">
               {EXAMPLE_PRESETS.map((preset) => (
@@ -485,27 +486,32 @@ export function CalculatorEntryShell({
                   key={preset.id}
                   type="button"
                   onClick={() => handleApplyPreset(preset.id)}
-                  className="touch-target inline-flex items-center gap-2 rounded-lg border border-border bg-surface-subtle px-3 py-2 text-left text-xs font-medium text-foreground transition-colors hover:border-primary/50 hover:bg-accent"
+                  className="touch-target inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-left text-xs font-medium text-foreground transition-colors hover:border-primary/50 hover:bg-accent"
                 >
                   <span className="font-semibold">{preset.name}</span>
-                  <span className="rounded-full border border-border bg-card px-2 py-0.5 text-[11px] text-muted-foreground">
-                    {preset.badge}
-                  </span>
                 </button>
               ))}
             </div>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+        <div
+          className={
+            initialDisclosure
+              ? "grid min-w-0 items-start gap-4 lg:grid-cols-12"
+              : "grid min-w-0 gap-3"
+          }
+        >
           {/* Path 1: Plain-English description (region & env gated on server) */}
-          <div className="lg:col-span-5">
+          <div
+            className={initialDisclosure ? "min-w-0 lg:col-span-4" : "min-w-0"}
+          >
             {initialDisclosure ? (
               <form
                 onSubmit={handleDescriptionSubmit}
                 aria-labelledby={descHeadingId}
                 noValidate
-                className="submeter-card flex min-w-0 flex-col gap-5 rounded-xl border border-border bg-card p-5 sm:p-6"
+                className="submeter-card flex min-w-0 flex-col gap-4 rounded-xl border border-border bg-card p-4 sm:p-5"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
@@ -516,8 +522,7 @@ export function CalculatorEntryShell({
                       Describe your workload
                     </h3>
                     <p className="mt-1 text-sm text-muted-foreground">
-                      Paste your stack, call volume, and prompt shape in plain
-                      words.
+                      Turn plain English into editable fields.
                     </p>
                   </div>
                   <Sparkles
@@ -541,7 +546,7 @@ export function CalculatorEntryShell({
                         setDescError(null);
                         setDescStatus(null);
                       }}
-                      className="text-xs font-medium text-primary underline underline-offset-4 hover:text-accent-foreground"
+                      className="touch-target inline-flex items-center text-xs font-medium text-primary underline underline-offset-4 hover:text-accent-foreground"
                     >
                       Insert example
                     </button>
@@ -551,15 +556,15 @@ export function CalculatorEntryShell({
                     id={descHintId}
                     className="text-xs leading-relaxed text-muted-foreground"
                   >
-                    Include model family, monthly or daily volume, task, and
-                    whether the prompt prefix repeats or jobs can wait 24 hours.
+                    Include models, call volume, task, and any caching or batch
+                    assumptions.
                   </p>
 
                   <textarea
                     ref={descRef}
                     id={descInputId}
                     name="description"
-                    rows={6}
+                    rows={4}
                     value={description}
                     onChange={(event) => {
                       setDescription(event.target.value);
@@ -576,7 +581,7 @@ export function CalculatorEntryShell({
                     }
                     aria-invalid={descError ? "true" : undefined}
                     placeholder="Example: We run a support bot on GPT-6.1 Terra (~40k chats/month, long system prompt) and a nightly ticket tagger at 200k calls/month."
-                    className="submeter-control min-h-36 w-full resize-y rounded-lg border border-input-border bg-input px-3.5 py-2.5 text-base leading-relaxed text-foreground placeholder:text-muted-foreground/80 sm:text-sm"
+                    className="submeter-control min-h-28 w-full resize-y rounded-lg border border-input-border bg-input px-3.5 py-2.5 text-base leading-relaxed text-foreground placeholder:text-muted-foreground sm:text-sm"
                   />
 
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
@@ -590,7 +595,6 @@ export function CalculatorEntryShell({
                       {unicodeDescriptionLength.toLocaleString("en-US")} /{" "}
                       {MAX_DESCRIPTION_CHARS.toLocaleString("en-US")} characters
                     </span>
-                    <span>In page memory only</span>
                   </div>
 
                   {descError ? (
@@ -627,6 +631,13 @@ export function CalculatorEntryShell({
                       ? "Extracting lines…"
                       : "Draft from description"}
                   </Button>
+                  <button
+                    type="button"
+                    onClick={focusFirstLine}
+                    className="touch-target text-sm font-medium text-primary underline underline-offset-4 lg:hidden"
+                  >
+                    Enter details manually
+                  </button>
                 </div>
 
                 {descStatus ? (
@@ -678,37 +689,15 @@ export function CalculatorEntryShell({
                 ) : null}
               </form>
             ) : (
-              <div className="submeter-card flex min-w-0 flex-col gap-4 rounded-xl border border-border bg-card p-5 sm:p-6">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <h3 className="text-lg font-semibold tracking-tight text-foreground">
-                      Manual entry active
-                    </h3>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                      Automated AI workload parsing is currently disabled or
-                      unavailable in your region.
-                    </p>
-                  </div>
-                  <Sparkles
-                    aria-hidden="true"
-                    className="mt-0.5 size-5 shrink-0 text-muted-foreground"
-                  />
-                </div>
-                <p className="rounded-lg border border-border bg-surface-subtle px-3.5 py-3 text-xs leading-relaxed text-muted-foreground">
-                  The deterministic cost engine, multi-line editor, shareable
-                  90-day reports, and email capture work completely without AI.
-                  Use the structured editor or load one of the quick-start
-                  presets above.
-                </p>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={focusFirstLine}
-                  className="touch-target w-fit"
-                >
-                  Focus manual editor
-                </Button>
-              </div>
+              <p className="flex flex-wrap items-center gap-x-2 rounded-lg border border-border bg-surface-subtle px-4 py-2.5 text-xs text-muted-foreground">
+                <span className="font-semibold text-foreground">
+                  Manual entry active
+                </span>
+                <span>
+                  AI intake is currently unavailable. You can still calculate
+                  and share reports.
+                </span>
+              </p>
             )}
           </div>
 
@@ -717,9 +706,9 @@ export function CalculatorEntryShell({
             onSubmit={handleManualSubmit}
             aria-labelledby={manualHeadingId}
             noValidate
-            className="submeter-card flex min-w-0 flex-col gap-5 rounded-xl border border-border bg-card p-5 sm:p-6 lg:col-span-7"
+            className={`submeter-card flex min-w-0 flex-col gap-4 rounded-xl border border-border bg-surface-subtle p-3 sm:p-4 ${initialDisclosure ? "lg:col-span-8" : ""}`}
           >
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 px-1">
               <div>
                 <h3
                   id={manualHeadingId}
@@ -727,10 +716,6 @@ export function CalculatorEntryShell({
                 >
                   Enter details manually
                 </h3>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  Add one to six workload lines for combined pricing and ranked
-                  replacements.
-                </p>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
@@ -776,8 +761,7 @@ export function CalculatorEntryShell({
                 role="status"
                 className="rounded-lg border border-border bg-surface-subtle px-3.5 py-2 text-xs text-muted-foreground"
               >
-                Restored your saved browser workload draft. Raw descriptions and
-                emails are never saved in browser storage.
+                Browser draft restored.
               </p>
             ) : null}
 
@@ -796,13 +780,14 @@ export function CalculatorEntryShell({
               ))}
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 px-1">
               <div className="flex flex-wrap items-center gap-3">
                 <Button
                   type="submit"
                   size="lg"
                   className="touch-target w-full sm:w-auto"
                 >
+                  <Calculator aria-hidden="true" className="size-4" />
                   Calculate
                 </Button>
                 <Button
@@ -841,23 +826,21 @@ export function CalculatorEntryShell({
           aria-labelledby="results-heading"
           className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8"
         >
-          <div className="submeter-card flex flex-col gap-6 rounded-xl border border-border bg-card p-5 sm:p-8">
-            <div className="border-b border-border pb-4">
+          <div className="flex min-w-0 flex-col gap-5 sm:gap-6">
+            <div className="flex flex-wrap items-end justify-between gap-2">
               <h2
                 ref={resultsHeadingRef}
                 id="results-heading"
                 tabIndex={-1}
-                className="text-2xl font-semibold tracking-tight text-foreground outline-none sm:text-3xl"
+                className="text-2xl font-semibold tracking-tight text-foreground sm:text-4xl"
               >
                 Your Submeter savings estimate
               </h2>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Deterministic list-price calculation across{" "}
-                {calculated.validatedLines.length}{" "}
+              <p className="mt-1 text-sm tabular-nums text-muted-foreground">
+                List-price preview · {calculated.validatedLines.length}{" "}
                 {calculated.validatedLines.length === 1
-                  ? "workload line"
-                  : "workload lines"}
-                .
+                  ? "workload"
+                  : "workloads"}
               </p>
             </div>
 
@@ -868,6 +851,19 @@ export function CalculatorEntryShell({
                 runCalculationForLines(lines, { focusResults: true })
               }
               onToggleRouting={handleToggleRoutingInResults}
+              actions={
+                <a
+                  href="#report-actions"
+                  className="touch-target inline-flex w-fit items-center gap-2 rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
+                >
+                  {calculated.view.estimate.cta === "meterline-call"
+                    ? "Meterline walkthrough"
+                    : calculated.view.estimate.cta === "price-drop"
+                      ? "Join price-drop waitlist"
+                      : "Share or email report"}
+                  <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
+                </a>
+              }
             />
 
             <ReportActionsPanel

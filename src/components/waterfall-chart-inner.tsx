@@ -15,7 +15,7 @@ import type { WaterfallBarDatum } from "@/lib/report-view";
 
 const CHART_CONFIG = {
   baseline: { label: "Current baseline", color: "var(--foreground)" },
-  savings: { label: "Lever savings", color: "var(--chart-3)" },
+  savings: { label: "Lever savings", color: "var(--chart-4)" },
   increase: { label: "Standard rate shift", color: "var(--note-foreground)" },
   neutral: { label: "No change", color: "var(--muted-foreground)" },
   final: { label: "Optimized monthly", color: "var(--primary)" },

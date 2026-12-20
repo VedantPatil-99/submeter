@@ -76,10 +76,10 @@ export function PublicReportClient({
           aria-labelledby="public-report-heading"
           className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8"
         >
-          <div className="submeter-card flex flex-col gap-6 rounded-xl border border-border bg-card p-5 sm:p-8">
-            <div className="flex flex-col gap-4 border-b border-border pb-6 lg:flex-row lg:items-start lg:justify-between">
+          <div className="flex min-w-0 flex-col gap-5 sm:gap-6">
+            <div className="flex min-w-0 flex-col gap-2">
               <div className="max-w-2xl">
-                <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-subtle px-3 py-1 text-xs font-medium text-foreground">
+                <div className="mb-2 inline-flex max-w-full items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium tabular-nums text-foreground">
                   <ShieldCheck
                     aria-hidden="true"
                     className="size-3.5 text-primary"
@@ -91,57 +91,39 @@ export function PublicReportClient({
                 </div>
                 <h1
                   id="public-report-heading"
-                  className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl"
+                  className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl"
                 >
                   Submeter LLM cost savings report
                 </h1>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                  Immutable report generated on{" "}
-                  {formatShortDate(report.createdAt)} using official provider
-                  list rates checked {view.catalogCheckedOn}. Personal details
-                  and raw text descriptions are excluded from public snapshots.
+                  Saved {formatShortDate(report.createdAt)} · Rates checked{" "}
+                  <time
+                    className="whitespace-nowrap tabular-nums"
+                    dateTime={view.catalogCheckedOn}
+                  >
+                    {view.catalogCheckedOn}
+                  </time>
                 </p>
               </div>
-
-              <div className="flex flex-col gap-2 sm:flex-row lg:flex-col lg:items-end">
-                <Button
-                  type="button"
-                  size="lg"
-                  onClick={handleCloneIntoCalculator}
-                  className="touch-target"
-                >
-                  <CopyCheck aria-hidden="true" className="size-4" />
-                  Clone into calculator
-                </Button>
-                <CopyReportLink url={canonicalReportUrl} label="Copy link" />
-              </div>
             </div>
-
-            <ReportResultsView view={view} isSnapshot />
-
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
-              <p className="text-xs text-muted-foreground">
-                Want to test your own token volumes, cache splits, or quality
-                constraints?
-              </p>
-              <div className="flex flex-wrap gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={handleCloneIntoCalculator}
-                  className="touch-target"
-                >
-                  Clone these workloads
-                </Button>
-                <Link
-                  href="/#calculator"
-                  className="touch-target inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
-                >
-                  Run your own estimate
-                  <ArrowRight aria-hidden="true" className="size-4" />
-                </Link>
-              </div>
-            </div>
+            <ReportResultsView
+              view={view}
+              isSnapshot
+              actions={
+                <>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={handleCloneIntoCalculator}
+                    className="touch-target w-fit max-w-full whitespace-normal text-left"
+                  >
+                    <CopyCheck aria-hidden="true" className="size-4" />
+                    Clone into calculator
+                  </Button>
+                  <CopyReportLink url={canonicalReportUrl} label="Copy link" />
+                </>
+              }
+            />
           </div>
         </section>
       </main>

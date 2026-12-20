@@ -1,7 +1,14 @@
 "use client";
 
 import { useId } from "react";
-import { ChevronRight, Trash2 } from "lucide-react";
+import {
+  ChevronRight,
+  Cpu,
+  Gauge,
+  Layers3,
+  Trash2,
+  Workflow,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   clampPercentageValue,
@@ -189,10 +196,16 @@ export function CalculatorLineCard({
   }
 
   return (
-    <div className="flex flex-col gap-4 rounded-xl border border-border bg-card p-4 sm:p-5">
+    <div className="submeter-card flex min-w-0 flex-col gap-4 rounded-xl border border-border bg-card p-3.5 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-full border border-border bg-surface-subtle px-3 py-1 font-mono text-xs font-medium text-foreground">
+          <span className="flex items-center gap-2 text-sm font-semibold tabular-nums text-foreground">
+            <span className="inline-flex size-8 items-center justify-center rounded-md border border-border bg-surface-subtle">
+              <Layers3
+                aria-hidden="true"
+                className="size-4 text-muted-foreground"
+              />
+            </span>
             Workload {index + 1}
           </span>
           {line.needsReview.length > 0 ? (
@@ -219,14 +232,18 @@ export function CalculatorLineCard({
         ) : null}
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
         {/* Current model */}
         <div className="flex min-w-0 flex-col gap-1.5 sm:col-span-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <label
               htmlFor={modelId}
-              className="text-sm font-medium text-foreground"
+              className="flex items-center gap-1.5 text-sm font-medium text-foreground"
             >
+              <Cpu
+                aria-hidden="true"
+                className="size-4 text-muted-foreground"
+              />
               Current model <span aria-hidden="true">*</span>
             </label>
             <FieldProvenanceBadge
@@ -301,37 +318,45 @@ export function CalculatorLineCard({
               inferred={hasInferred("requests")}
             />
           </div>
-          <input
-            ref={(node) => registerRef(line.id, "requestsPerMonth", node)}
-            id={requestsId}
-            name={`requests-${index}`}
-            type="text"
-            inputMode="numeric"
-            required
-            value={line.requestsPerMonth}
-            onChange={(event) =>
-              patchLine(
-                { requestsPerMonth: event.target.value },
-                "requestsPerMonth",
-                "requests",
-              )
-            }
-            aria-describedby={
-              errors.requestsPerMonth
-                ? `${requestsId}-hint ${requestsId}-error`
-                : `${requestsId}-hint`
-            }
-            aria-invalid={errors.requestsPerMonth ? "true" : undefined}
-            placeholder="e.g. 40,000"
-            className={`submeter-control h-11 w-full min-w-0 rounded-lg border px-3 font-mono text-base tabular-nums text-foreground placeholder:font-sans placeholder:text-muted-foreground/80 sm:text-sm ${
-              needsConfirm("requestsPerMonth")
-                ? "border-note-border bg-note-surface"
-                : "border-input-border bg-input"
-            }`}
-          />
+          <div className="relative">
+            <input
+              ref={(node) => registerRef(line.id, "requestsPerMonth", node)}
+              id={requestsId}
+              name={`requests-${index}`}
+              type="text"
+              inputMode="numeric"
+              required
+              value={line.requestsPerMonth}
+              onChange={(event) =>
+                patchLine(
+                  { requestsPerMonth: event.target.value },
+                  "requestsPerMonth",
+                  "requests",
+                )
+              }
+              aria-describedby={
+                errors.requestsPerMonth
+                  ? `${requestsId}-hint ${requestsId}-error`
+                  : `${requestsId}-hint`
+              }
+              aria-invalid={errors.requestsPerMonth ? "true" : undefined}
+              placeholder="e.g. 40,000"
+              className={`submeter-control h-11 w-full min-w-0 rounded-lg border pr-20 pl-3 font-mono text-base tabular-nums text-foreground placeholder:font-sans placeholder:text-muted-foreground sm:text-sm ${
+                needsConfirm("requestsPerMonth")
+                  ? "border-note-border bg-note-surface"
+                  : "border-input-border bg-input"
+              }`}
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-muted-foreground"
+            >
+              calls/mo
+            </span>
+          </div>
           <span
             id={`${requestsId}-hint`}
-            className="text-xs text-muted-foreground"
+            className="text-xs tabular-nums text-muted-foreground"
           >
             Model API calls per month (1 to 1,000,000,000).
           </span>
@@ -351,8 +376,12 @@ export function CalculatorLineCard({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <label
               htmlFor={taskId}
-              className="text-sm font-medium text-foreground"
+              className="flex items-center gap-1.5 text-sm font-medium text-foreground"
             >
+              <Workflow
+                aria-hidden="true"
+                className="size-4 text-muted-foreground"
+              />
               Task category <span aria-hidden="true">*</span>
             </label>
             <FieldProvenanceBadge
@@ -386,9 +415,6 @@ export function CalculatorLineCard({
               </option>
             ))}
           </select>
-          <span className="text-xs text-muted-foreground">
-            Drives task quality tiers and routing eligibility.
-          </span>
           {errors.task ? (
             <p
               id={`${taskId}-error`}
@@ -402,9 +428,13 @@ export function CalculatorLineCard({
       </div>
 
       {/* Token counts + Estimate tokens helper */}
-      <div className="flex flex-col gap-3 rounded-lg border border-border bg-surface-subtle p-4">
+      <div className="flex min-w-0 flex-col gap-3 rounded-lg bg-surface-subtle p-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-sm font-medium text-foreground">
+          <span className="flex items-center gap-1.5 text-sm font-medium text-foreground">
+            <Gauge
+              aria-hidden="true"
+              className="size-4 text-muted-foreground"
+            />
             Tokens per request
           </span>
           <Button
@@ -415,13 +445,11 @@ export function CalculatorLineCard({
             onClick={handleEstimateTokens}
             className="touch-target border-input-border bg-card text-foreground hover:bg-secondary"
           >
-            {taskPreset
-              ? `Estimate tokens (${taskPreset.label})`
-              : "Select task to estimate"}
+            Estimate tokens
           </Button>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="flex min-w-0 flex-col gap-1.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <label
@@ -461,7 +489,7 @@ export function CalculatorLineCard({
                 errors.inputTokens ? `${inputTokensId}-error` : undefined
               }
               placeholder={taskPreset ? String(taskPreset.inputTokens) : "2000"}
-              className={`submeter-control h-11 w-full min-w-0 rounded-lg border px-3 font-mono text-base tabular-nums text-foreground placeholder:font-sans placeholder:text-muted-foreground/80 sm:text-sm ${
+              className={`submeter-control h-11 w-full min-w-0 rounded-lg border px-3 font-mono text-base tabular-nums text-foreground placeholder:font-sans placeholder:text-muted-foreground sm:text-sm ${
                 needsConfirm("inputTokens")
                   ? "border-note-border bg-note-surface"
                   : "border-input-border bg-input"
@@ -517,7 +545,7 @@ export function CalculatorLineCard({
                 errors.outputTokens ? `${outputTokensId}-error` : undefined
               }
               placeholder={taskPreset ? String(taskPreset.outputTokens) : "350"}
-              className={`submeter-control h-11 w-full min-w-0 rounded-lg border px-3 font-mono text-base tabular-nums text-foreground placeholder:font-sans placeholder:text-muted-foreground/80 sm:text-sm ${
+              className={`submeter-control h-11 w-full min-w-0 rounded-lg border px-3 font-mono text-base tabular-nums text-foreground placeholder:font-sans placeholder:text-muted-foreground sm:text-sm ${
                 needsConfirm("outputTokens")
                   ? "border-note-border bg-note-surface"
                   : "border-input-border bg-input"
@@ -537,10 +565,9 @@ export function CalculatorLineCard({
 
         <p className="text-xs leading-relaxed text-muted-foreground">
           {inputEstimated || outputEstimated
-            ? "Replace estimated counts with measured averages from provider usage or logs. "
+            ? "Replace estimates with measured provider usage when available. "
             : null}
-          Include reasoning tokens in billed output when reported by your
-          provider.
+          Include reasoning tokens when billed.
         </p>
       </div>
 
@@ -575,7 +602,7 @@ export function CalculatorLineCard({
               <label
                 key={option.id}
                 htmlFor={optionId}
-                className={`touch-target flex cursor-pointer items-start gap-2.5 rounded-lg border px-3 py-2.5 text-sm transition-colors ${
+                className={`touch-target flex cursor-pointer items-start gap-2 rounded-lg border px-2.5 py-2 text-sm transition-colors ${
                   checked
                     ? "border-primary bg-accent text-accent-foreground"
                     : needsConfirm("quality")
@@ -748,7 +775,7 @@ export function CalculatorLineCard({
       </details>
 
       {/* Routing scenario switch */}
-      <div className="rounded-lg border border-border bg-surface-subtle px-4 py-3">
+      <div className="rounded-lg border border-border bg-surface-subtle px-3.5 py-2.5">
         <label
           htmlFor={routingId}
           className="touch-target flex cursor-pointer items-start gap-3"
@@ -773,10 +800,10 @@ export function CalculatorLineCard({
             </span>
             <span className="text-xs leading-relaxed text-muted-foreground">
               {routingEligible
-                ? "On by default for eligible lines. Assumes easy requests can be identified before inference; uncheck for the strict single-model quality floor."
+                ? "Assumes easy requests can be identified before inference. Turn off to compare single-model plans."
                 : line.quality === "cheapest"
                   ? "Cheapest that works already evaluates economy replacements directly."
-                  : "Code generation and agentic workflows default to 0% split routing."}
+                  : "Eligibility depends on the task and quality requirement."}
             </span>
           </span>
         </label>

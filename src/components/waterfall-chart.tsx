@@ -8,7 +8,7 @@ function WaterfallSkeleton() {
     <div
       role="status"
       aria-label="Loading savings waterfall chart"
-      className="flex h-64 w-full flex-col justify-end gap-3 rounded-lg border border-border bg-surface-subtle p-4 sm:h-72"
+      className="flex h-64 w-full flex-col justify-end gap-3 rounded-lg bg-surface-subtle p-4 sm:h-72"
     >
       <div className="grid h-44 grid-cols-5 items-end gap-3 sm:gap-5">
         <div className="h-full rounded bg-border/60" />
@@ -44,9 +44,9 @@ export function WaterfallChart({
 
   return (
     <figure className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-muted-foreground">
         <figcaption className="font-medium text-foreground">
-          Monthly cost bridge from baseline (C0) to optimized spend (C3)
+          Monthly cost in USD
         </figcaption>
         <div className="flex flex-wrap items-center gap-3">
           <span className="inline-flex items-center gap-1.5">
@@ -59,7 +59,7 @@ export function WaterfallChart({
           <span className="inline-flex items-center gap-1.5">
             <span
               aria-hidden="true"
-              className="size-2.5 rounded-xs bg-chart-3"
+              className="size-2.5 rounded-xs bg-chart-4"
             />
             Savings
           </span>
@@ -69,7 +69,7 @@ export function WaterfallChart({
                 aria-hidden="true"
                 className="size-2.5 rounded-xs bg-note-foreground"
               />
-              Rate offset
+              Cost increase
             </span>
           ) : null}
           <span className="inline-flex items-center gap-1.5">
@@ -82,7 +82,7 @@ export function WaterfallChart({
         </div>
       </div>
 
-      <div className="rounded-lg border border-border bg-card p-3 sm:p-4">
+      <div className="min-w-0 rounded-lg bg-surface-subtle">
         <LazyWaterfallChartInner data={data} />
       </div>
     </figure>

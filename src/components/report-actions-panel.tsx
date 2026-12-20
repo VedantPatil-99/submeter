@@ -316,26 +316,32 @@ export function ReportActionsPanel({
   }
 
   return (
-    <div className="flex flex-col gap-5 border-t border-border pt-6">
+    <section
+      id="report-actions"
+      aria-label="Share, email, and follow-up options"
+      className="flex min-w-0 flex-col gap-3 border-t border-border pt-5"
+    >
+      <h3 className="text-xl font-semibold tracking-tight">
+        Share &amp; follow up
+      </h3>
       {/* Publish & Share Report Card */}
       <div
         id={shareCardId}
-        className="rounded-xl border border-border bg-surface-subtle p-4 sm:p-5"
+        className="submeter-card min-w-0 rounded-xl border border-border bg-card p-4 sm:p-5"
       >
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="max-w-2xl">
             <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
               <Share2 aria-hidden="true" className="size-4 text-primary" />
-              <span>Save &amp; Share Report (90-day unlisted link)</span>
+              <span>Unlisted report link</span>
             </div>
             <p
               id={shareDisclosureId}
               className="mt-1 text-xs leading-relaxed text-muted-foreground"
             >
-              Anyone with the link can see model names, task categories, call
-              and token volumes, assumptions, and calculated savings. The link
-              expires after 90 days. Contact details and raw descriptions stay
-              private.
+              Anyone with the link can see model names, task categories,
+              volumes, assumptions, and savings for 90 days. Contact details and
+              raw descriptions stay private.
             </p>
           </div>
 
@@ -368,7 +374,7 @@ export function ReportActionsPanel({
           <div className="mt-4 flex flex-col gap-2.5 rounded-lg border border-primary/30 bg-card p-3.5">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
               <span className="font-semibold text-foreground">
-                Shareable report link (anyone with the link can view)
+                Shareable report link
               </span>
               {publishedReport ? (
                 <span className="font-mono tabular-nums">
@@ -390,13 +396,13 @@ export function ReportActionsPanel({
       </div>
 
       {/* Contextual Lead & Transactional Email Grid */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+      <div className="grid min-w-0 grid-cols-1 gap-3 lg:grid-cols-2">
         {/* Always-available Email this report */}
         <form
           onSubmit={handleEmailSubmit}
           aria-labelledby={emailHeadingId}
           noValidate
-          className={`flex flex-col gap-3 rounded-xl border p-4 sm:p-5 ${
+          className={`submeter-card flex min-w-0 flex-col gap-3 rounded-xl border p-4 sm:p-5 ${
             cta.id === "save-share"
               ? "border-primary/40 bg-card"
               : "border-border bg-card"
@@ -407,9 +413,8 @@ export function ReportActionsPanel({
             <h3 id={emailHeadingId}>Email this report</h3>
           </div>
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Creates a share link if needed and emails it to the address you
-            enter. Your email is never placed on the public report page or used
-            for marketing.
+            Creates a link if needed and sends one report email. Your address
+            stays private.
           </p>
 
           <div className="flex flex-col gap-1.5">
@@ -476,14 +481,14 @@ export function ReportActionsPanel({
             onSubmit={handleCallSubmit}
             aria-labelledby={callHeadingId}
             noValidate
-            className="flex flex-col gap-3 rounded-xl border border-primary/40 bg-signal-surface p-4 sm:p-5"
+            className="submeter-card flex min-w-0 flex-col gap-3 rounded-xl border border-border bg-signal-surface p-4 sm:p-5 lg:order-first"
           >
             <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
               <PhoneCall aria-hidden="true" className="size-4 text-signal" />
               <h3 id={callHeadingId}>Request a Meterline walkthrough</h3>
             </div>
             <p className="text-xs leading-relaxed text-muted-foreground">
-              {cta.summary}
+              Self-serve savings exceed $1,000/mo. Ask about committed rates.
             </p>
             {!publishedReport ? (
               <p className="text-xs leading-relaxed text-muted-foreground">
@@ -517,7 +522,7 @@ export function ReportActionsPanel({
                     if (callStatus) setCallStatus(null);
                   }}
                   placeholder="founder@company.com"
-                  className="submeter-control h-10 w-full rounded-lg border border-input-border bg-input px-3 text-base text-foreground sm:text-sm"
+                  className="submeter-control h-10 w-full min-w-0 rounded-lg border border-input-border bg-input px-3 text-base text-foreground sm:text-sm"
                 />
               </div>
 
@@ -538,7 +543,7 @@ export function ReportActionsPanel({
                     setCompany(event.target.value);
                   }}
                   placeholder="Acme AI"
-                  className="submeter-control h-10 w-full rounded-lg border border-input-border bg-input px-3 text-base text-foreground sm:text-sm"
+                  className="submeter-control h-10 w-full min-w-0 rounded-lg border border-input-border bg-input px-3 text-base text-foreground sm:text-sm"
                 />
               </div>
 
@@ -559,7 +564,7 @@ export function ReportActionsPanel({
                     setRole(event.target.value);
                   }}
                   placeholder="CTO / Founding Engineer"
-                  className="submeter-control h-10 w-full rounded-lg border border-input-border bg-input px-3 text-base text-foreground sm:text-sm"
+                  className="submeter-control h-10 w-full min-w-0 rounded-lg border border-input-border bg-input px-3 text-base text-foreground sm:text-sm"
                 />
               </div>
 
@@ -577,7 +582,7 @@ export function ReportActionsPanel({
                   onChange={(event) => {
                     setSpendBand(event.target.value);
                   }}
-                  className="submeter-control h-10 w-full rounded-lg border border-input-border bg-input px-3 text-base text-foreground sm:text-sm"
+                  className="submeter-control h-10 w-full min-w-0 rounded-lg border border-input-border bg-input px-3 text-base text-foreground sm:text-sm"
                 >
                   <option value="">Prefer not to say</option>
                   {SPEND_BAND_OPTIONS.map((band) => (
@@ -617,7 +622,7 @@ export function ReportActionsPanel({
             onSubmit={handleWaitlistSubmit}
             aria-labelledby={waitlistHeadingId}
             noValidate
-            className={`flex flex-col gap-3 rounded-xl border p-4 sm:p-5 ${
+            className={`submeter-card flex min-w-0 flex-col gap-3 rounded-xl border p-4 sm:p-5 ${
               cta.id === "price-drop"
                 ? "border-primary/40 bg-card"
                 : "border-border bg-card"
@@ -629,8 +634,8 @@ export function ReportActionsPanel({
             </div>
             <p className="text-xs leading-relaxed text-muted-foreground">
               {cta.id === "price-drop"
-                ? cta.summary
-                : "Records your interest if provider rate drops materially improve savings for this workload later."}
+                ? "Savings are under $50/mo at current rates. Register interest in future price drops."
+                : "Register interest in future price drops for this workload."}
             </p>
 
             <div className="flex flex-col gap-1.5">
@@ -681,6 +686,6 @@ export function ReportActionsPanel({
           </form>
         )}
       </div>
-    </div>
+    </section>
   );
 }
