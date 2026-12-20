@@ -59,7 +59,7 @@ export default function RootLayout({
         bricolageGrotesque.variable,
       )}
     >
-      <body className="min-h-full flex flex-col bg-background text-foreground">
+      <body className="min-h-full flex flex-col bg-sidebar text-foreground">
         <a href="#main-content" className="skip-link">
           Skip to main content
         </a>
