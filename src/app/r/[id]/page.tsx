@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { PublicReportClient } from "@/components/public-report-client";
+import { PublicReport } from "@/components/public-report";
 import {
   buildPublicReportMetadata,
   loadPublicReportOrNotFound,
@@ -35,7 +35,7 @@ async function PublicReportContent({
   const supportEmail = getSupportEmail();
 
   return (
-    <PublicReportClient
+    <PublicReport
       report={report}
       canonicalReportUrl={canonicalUrl}
       supportEmail={supportEmail}

@@ -1,13 +1,19 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { useEffect, useRef, useState } from "react";
 import type { WaterfallBarDatum } from "@/lib/report-view";
 
-function WaterfallSkeleton() {
+function WaterfallSkeleton({
+  deferred = false,
+}: {
+  readonly deferred?: boolean;
+}) {
   return (
     <div
-      role="status"
-      aria-label="Loading savings waterfall chart"
+      role={deferred ? undefined : "status"}
+      aria-label={deferred ? undefined : "Loading savings waterfall chart"}
+      aria-hidden={deferred || undefined}
       className="flex h-64 w-full flex-col justify-end gap-3 rounded-lg bg-surface-subtle p-4 sm:h-72"
     >
       <div className="grid h-44 grid-cols-5 items-end gap-3 sm:gap-5">
@@ -18,7 +24,7 @@ function WaterfallSkeleton() {
         <div className="h-2/5 rounded bg-signal/25" />
       </div>
       <span className="text-xs text-muted-foreground">
-        Loading interactive waterfall chart…
+        {deferred ? null : "Loading interactive waterfall chart…"}
       </span>
     </div>
   );
@@ -37,10 +43,33 @@ const LazyWaterfallChartInner = dynamic(
 
 export function WaterfallChart({
   data,
+  defer = false,
 }: {
   readonly data: readonly WaterfallBarDatum[];
+  readonly defer?: boolean;
 }) {
   const hasIncrease = data.some((item) => item.kind === "increase");
+  const chartRef = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const chart = chartRef.current;
+    if (!defer || !chart) return;
+    if (typeof IntersectionObserver === "undefined") {
+      const frame = requestAnimationFrame(() => setVisible(true));
+      return () => cancelAnimationFrame(frame);
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        setVisible(true);
+        observer.disconnect();
+      },
+      { threshold: 0.25 },
+    );
+    observer.observe(chart);
+    return () => observer.disconnect();
+  }, [defer]);
 
   return (
     <figure className="flex flex-col gap-3">
@@ -82,8 +111,12 @@ export function WaterfallChart({
         </div>
       </div>
 
-      <div className="min-w-0 rounded-lg bg-surface-subtle">
-        <LazyWaterfallChartInner data={data} />
+      <div ref={chartRef} className="min-w-0 rounded-lg bg-surface-subtle">
+        {defer && !visible ? (
+          <WaterfallSkeleton deferred />
+        ) : (
+          <LazyWaterfallChartInner data={data} />
+        )}
       </div>
     </figure>
   );

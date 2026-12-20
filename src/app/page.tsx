@@ -15,6 +15,8 @@ import {
 import { AuditDiagram } from "@/components/audit-diagram";
 import { AuditTrace } from "@/components/audit-trace";
 import { CalculatorEntryShell } from "@/components/calculator-entry-shell";
+import { LandingNavigation } from "@/components/landing-navigation";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { SampleReportTeaser } from "@/components/sample-report-teaser";
 import { SubmeterMark } from "@/components/submeter-mark";
 import { getIntakeDisclosure } from "@/lib/server/intake-config";
@@ -64,8 +66,8 @@ export default function Home() {
 
   return (
     <>
-      <header className="border-b border-border bg-card">
-        <div className="landing-rail mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-3.5 sm:px-6 lg:px-8">
+      <header className="floating-nav mx-auto mt-2 w-full max-w-6xl px-3 sm:px-5 lg:px-8">
+        <div className="floating-nav-inner flex min-h-13 items-center justify-between gap-2 px-2.5 sm:px-4">
           <a
             href="#main-content"
             className="flex min-w-0 items-center gap-2.5 text-foreground no-underline"
@@ -75,26 +77,16 @@ export default function Home() {
               <span className="font-heading text-lg font-semibold tracking-tight">
                 {BRAND_NAME}
               </span>
-              <span className="text-xs font-medium text-muted-foreground">
+              <span className="hidden text-xs font-medium text-muted-foreground min-[380px]:inline">
                 by {PARENT_BRAND_NAME}
               </span>
             </span>
           </a>
 
-          <nav
-            aria-label="Primary"
-            className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium text-muted-foreground"
-          >
-            <a href="#calculator" className="hover:text-foreground">
-              Calculator
-            </a>
-            <a href="#sample-report" className="hover:text-foreground">
-              Sample report
-            </a>
-            <a href="#email-privacy" className="hover:text-foreground">
-              Email &amp; privacy
-            </a>
-          </nav>
+          <div className="flex shrink-0 items-center gap-0.5">
+            <LandingNavigation />
+            <ThemeToggle />
+          </div>
         </div>
       </header>
 
@@ -103,14 +95,15 @@ export default function Home() {
           aria-labelledby="hero-heading"
           className="landing-hero border-b border-border"
         >
-          <div className="landing-rail landing-junction mx-auto w-full max-w-6xl">
+          <div className="landing-rail mx-auto w-full max-w-6xl">
             <div className="grid min-w-0 items-center gap-4 px-4 pt-10 sm:px-6 lg:grid-cols-[1fr_1.08fr] lg:gap-5 lg:px-8 lg:py-12">
               <div className="min-w-0">
                 <h1
                   id="hero-heading"
-                  className="max-w-[14ch] text-[clamp(2.4rem,5.2vw,4.5rem)] leading-[1.01] font-semibold tracking-[-0.04em] text-foreground"
+                  className="display-ink max-w-[14ch] text-[clamp(2.4rem,5.2vw,4.5rem)] leading-[1.05] font-semibold tracking-[-0.04em]"
                 >
-                  Find where your LLM bill can shrink
+                  Find where your LLM bill can{" "}
+                  <span className="headline-highlight">shrink</span>
                 </h1>
                 <p className="mt-4 max-w-[45ch] text-base leading-relaxed text-muted-foreground sm:text-lg">
                   Compare models, caching, batch pricing, and routing for your
@@ -120,7 +113,7 @@ export default function Home() {
                 <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2">
                   <a
                     href="#calculator"
-                    className="touch-target inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
+                    className="audit-button touch-target inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
                   >
                     Estimate my savings
                     <ArrowDown aria-hidden="true" className="size-4" />
@@ -354,17 +347,23 @@ export default function Home() {
       </main>
 
       <footer className="bg-card">
-        <div className="landing-rail mx-auto flex w-full max-w-6xl flex-col gap-3 px-4 py-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="font-medium text-foreground">{BRAND_LOCKUP}</span>
-            <span>·</span>
-            <span>Free LLM cost estimator</span>
+        <div className="landing-rail mx-auto grid w-full max-w-6xl gap-4 px-4 py-6 sm:grid-cols-[1fr_auto] sm:items-center sm:px-6 lg:px-8">
+          <div className="flex items-center gap-2.5">
+            <SubmeterMark className="size-7 shrink-0" />
+            <div>
+              <p className="text-sm font-semibold text-foreground">
+                {BRAND_LOCKUP}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                Free LLM cost estimator
+              </p>
+            </div>
           </div>
-          <div>
-            <span>Support &amp; data withdrawal: </span>
+          <div className="dashed-divider grid gap-1 pt-3 text-xs sm:border-t-0 sm:border-l sm:border-border sm:pl-4 sm:pt-0">
+            <p className="text-muted-foreground">Support and data withdrawal</p>
             <a
               href={`mailto:${supportEmail}`}
-              className="block wrap-break-word font-medium text-foreground underline underline-offset-4 hover:text-primary sm:inline"
+              className="wrap-anywhere font-medium text-primary underline underline-offset-4"
             >
               {supportEmail}
             </a>

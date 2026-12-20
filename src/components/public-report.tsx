@@ -1,16 +1,13 @@
-"use client";
-
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { ArrowRight, CopyCheck, ShieldCheck } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { saveClonedWorkloadDraft } from "@/lib/calculator-state";
+import { ArrowRight, ShieldCheck } from "lucide-react";
 import type { PublicReportDto } from "@/lib/public-report";
 import { snapshotToReportViewData } from "@/lib/report-view";
 import { BRAND_LOCKUP, BRAND_NAME, PARENT_BRAND_NAME } from "@/lib/site-config";
+import { CloneWorkloadButton } from "./clone-workload-button";
 import { CopyReportLink } from "./copy-report-link";
 import { ReportResultsView } from "./report-results-view";
 import { SubmeterMark } from "./submeter-mark";
+import { ThemeToggle } from "./theme-toggle";
 
 function formatShortDate(isoDate: string): string {
   const parsed = new Date(isoDate);
@@ -22,7 +19,7 @@ function formatShortDate(isoDate: string): string {
   });
 }
 
-export function PublicReportClient({
+export function PublicReport({
   report,
   canonicalReportUrl,
   supportEmail,
@@ -31,23 +28,15 @@ export function PublicReportClient({
   readonly canonicalReportUrl: string;
   readonly supportEmail: string;
 }) {
-  const router = useRouter();
   const view = snapshotToReportViewData(report);
-
-  function handleCloneIntoCalculator() {
-    saveClonedWorkloadDraft(view.workload);
-    if (typeof window !== "undefined") {
-      window.dispatchEvent(new Event("submeter-draft-clone"));
-    }
-    router.push("/#calculator");
-  }
 
   return (
     <>
-      <header className="border-b border-border bg-card">
-        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-3.5 sm:px-6 lg:px-8">
+      <header className="floating-nav mx-auto mt-2 w-full max-w-6xl px-3 sm:px-5 lg:px-8">
+        <div className="floating-nav-inner flex min-h-13 items-center justify-between gap-2 px-2.5 sm:px-4">
           <Link
             href="/"
+            prefetch={false}
             className="flex min-w-0 items-center gap-2.5 text-foreground no-underline"
           >
             <SubmeterMark className="size-7 shrink-0" />
@@ -55,19 +44,26 @@ export function PublicReportClient({
               <span className="font-heading text-lg font-semibold tracking-tight">
                 {BRAND_NAME}
               </span>
-              <span className="text-xs font-medium text-muted-foreground">
+              <span className="hidden text-xs font-medium text-muted-foreground sm:inline">
                 by {PARENT_BRAND_NAME}
               </span>
             </span>
           </Link>
 
-          <Link
-            href="/#calculator"
-            className="touch-target inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90 sm:text-sm"
-          >
-            Run your own audit
-            <ArrowRight aria-hidden="true" className="size-4" />
-          </Link>
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+            <Link
+              href="/#calculator"
+              prefetch={false}
+              className="audit-button touch-target inline-flex min-h-9 items-center gap-1.5 rounded-md bg-primary px-2.5 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary/90 sm:px-3 sm:text-sm"
+            >
+              Run your own audit
+              <ArrowRight
+                aria-hidden="true"
+                className="hidden size-4 sm:block"
+              />
+            </Link>
+            <ThemeToggle />
+          </div>
         </div>
       </header>
 
@@ -91,7 +87,7 @@ export function PublicReportClient({
                 </div>
                 <h1
                   id="public-report-heading"
-                  className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl"
+                  className="display-ink text-3xl font-semibold tracking-tight sm:text-4xl"
                 >
                   Submeter LLM cost savings report
                 </h1>
@@ -111,15 +107,7 @@ export function PublicReportClient({
               isSnapshot
               actions={
                 <>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={handleCloneIntoCalculator}
-                    className="touch-target w-fit max-w-full whitespace-normal text-left"
-                  >
-                    <CopyCheck aria-hidden="true" className="size-4" />
-                    Clone into calculator
-                  </Button>
+                  <CloneWorkloadButton workload={view.workload} />
                   <CopyReportLink url={canonicalReportUrl} label="Copy link" />
                 </>
               }

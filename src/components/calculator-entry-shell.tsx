@@ -459,6 +459,7 @@ export function CalculatorEntryShell({
       <WorkloadToaster />
       <section
         id="calculator"
+        tabIndex={-1}
         aria-labelledby="calculator-section-heading"
         className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8"
       >
@@ -818,12 +819,12 @@ export function CalculatorEntryShell({
               })}
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 px-1">
-              <div className="flex flex-wrap items-center gap-3">
+            <div className="soft-divider flex flex-wrap items-center justify-between gap-3 px-1 pt-3">
+              <div className="grid w-full min-w-0 grid-cols-2 gap-2 sm:w-auto sm:grid-cols-[auto_auto] sm:gap-3">
                 <Button
                   type="submit"
                   size="lg"
-                  className="touch-target w-full sm:w-auto"
+                  className="touch-target min-h-11 min-w-0 whitespace-normal sm:w-auto"
                 >
                   <Calculator aria-hidden="true" className="size-4" />
                   Calculate
@@ -834,10 +835,13 @@ export function CalculatorEntryShell({
                   size="lg"
                   disabled={lines.length >= MAX_WORKLOAD_LINES}
                   onClick={handleAddLine}
-                  className="touch-target w-full sm:w-auto"
+                  aria-label="Add workload line"
+                  className="touch-target min-h-11 min-w-0 whitespace-normal sm:w-auto"
                 >
                   <Plus aria-hidden="true" className="size-4" />
-                  Add workload line
+                  <span>
+                    Add workload<span className="hidden sm:inline"> line</span>
+                  </span>
                 </Button>
               </div>
               <span className="text-xs text-muted-foreground">
@@ -870,7 +874,7 @@ export function CalculatorEntryShell({
                 ref={resultsHeadingRef}
                 id="results-heading"
                 tabIndex={-1}
-                className="text-2xl font-semibold tracking-tight text-foreground sm:text-4xl"
+                className="display-ink text-2xl font-semibold tracking-tight sm:text-4xl"
               >
                 Your Submeter savings estimate
               </h2>

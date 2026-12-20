@@ -29,7 +29,7 @@ export function AnnualSavings({
       {hasSavings ? (
         <AuditTrace
           variant="savings"
-          className="pointer-events-none absolute right-1 bottom-2 w-[48%] max-w-60 text-[var(--audit-trace)] opacity-20 sm:right-4 sm:opacity-78"
+          className="pointer-events-none absolute right-2 top-2 w-[33%] max-w-60 text-[var(--audit-trace)] opacity-58 sm:right-4 sm:top-auto sm:bottom-2 sm:w-[46%] sm:opacity-78"
         />
       ) : null}
       <dl className="relative min-w-0">
@@ -51,7 +51,7 @@ export function AnnualSavings({
                 aria-hidden="true"
                 className="size-3.5 shrink-0"
               />
-              {percent} lower per month
+              {percent} lower
             </span>
           ) : null}
         </dd>
@@ -85,26 +85,27 @@ export function MonthlySpend({ amounts }: { readonly amounts: ReportAmounts }) {
       <p className="text-sm font-semibold text-foreground">Monthly spend</p>
       <dl className="mt-3 space-y-3 tabular-nums">
         {spend.map(({ label, value, highlight }) => (
-          <div key={label}>
-            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-              <dt className="text-xs font-medium text-muted-foreground">
-                {label}
-              </dt>
-              <dd
-                className={`wrap-anywhere text-lg font-semibold tracking-tight ${highlight ? "text-[var(--savings-text)]" : "text-foreground"}`}
-              >
-                {formatUsd(value)}
-              </dd>
-            </div>
-            <div
+          <div
+            key={label}
+            className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3"
+          >
+            <dt className="text-xs font-medium text-muted-foreground">
+              {label}
+            </dt>
+            <dd
+              className={`wrap-anywhere text-right text-lg font-semibold tracking-tight ${highlight ? "text-[var(--savings-text)]" : "text-foreground"}`}
+            >
+              {formatUsd(value)}
+            </dd>
+            <dd
               aria-hidden="true"
-              className={`mt-1.5 h-2.5 overflow-hidden rounded-sm ${highlight ? "bg-[var(--savings-well)]" : "bg-surface-subtle"}`}
+              className={`col-span-2 mt-1.5 h-2.5 overflow-hidden rounded-sm ${highlight ? "bg-[var(--savings-well)]" : "bg-surface-subtle"}`}
             >
               <div
                 className={`h-full rounded-sm ${highlight ? "bg-[var(--savings-text)]" : "bg-foreground"}`}
                 style={{ width: `${(Number(value) / largestSpend) * 100}%` }}
               />
-            </div>
+            </dd>
           </div>
         ))}
       </dl>

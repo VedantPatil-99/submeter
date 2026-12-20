@@ -14,6 +14,7 @@ export function SampleReportTeaser() {
   return (
     <section
       id="sample-report"
+      tabIndex={-1}
       aria-labelledby="sample-report-heading"
       className="border-y border-border bg-card"
     >

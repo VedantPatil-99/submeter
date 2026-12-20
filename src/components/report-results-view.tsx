@@ -1,5 +1,3 @@
-"use client";
-
 import Image from "next/image";
 import Decimal from "decimal.js-light";
 import type { ReactNode } from "react";
@@ -7,11 +5,13 @@ import {
   AlertTriangle,
   ArrowDown,
   ArrowUpRight,
+  Check,
   ArrowDownRight,
   ChevronRight,
   Info,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { AuditTrace } from "./audit-trace";
 import {
   buildWaterfallChartData,
   formatModeLabel,
@@ -207,7 +207,7 @@ export function ReportResultsView({
         <div className="submeter-card overflow-hidden rounded-xl border border-border bg-card">
           <div className="grid min-w-0 lg:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)]">
             <div className="min-w-0 p-3 sm:p-5">
-              <WaterfallChart data={waterfallData} />
+              <WaterfallChart data={waterfallData} defer={isSnapshot} />
             </div>
             <div className="min-w-0 border-t border-border bg-surface-subtle p-4 sm:p-5 lg:border-t-0 lg:border-l">
               <p className="text-sm font-semibold">Monthly change by lever</p>
@@ -278,13 +278,20 @@ export function ReportResultsView({
             );
             const isRoutingOn = inputLine.includeRouting !== false;
             const switchId = `results-routing-toggle-${index}`;
+            const selectedModelIds = new Set(
+              lineResult.plan.allocations.map(({ skuId }) => skuId),
+            );
 
             return (
               <article
                 key={`${lineResult.incumbent.skuId}-${index}`}
                 className="submeter-card min-w-0 rounded-xl border border-border bg-card"
               >
-                <div className="flex flex-wrap items-start justify-between gap-3 px-4 pt-4 sm:px-5 sm:pt-5">
+                <div className="recommendation-band flex flex-wrap items-start justify-between gap-3 rounded-t-xl px-4 py-4 sm:px-5 sm:py-5">
+                  <AuditTrace
+                    variant="method"
+                    className="pointer-events-none absolute right-0 bottom-0 -z-10 w-40 text-signal opacity-16 sm:w-56"
+                  />
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="rounded-full border border-border bg-surface-subtle px-2.5 py-0.5 text-xs font-medium tabular-nums text-foreground">
@@ -326,7 +333,7 @@ export function ReportResultsView({
                 </div>
 
                 {/* Selected plan */}
-                <div className="flex flex-col gap-3 px-4 py-4 sm:px-5">
+                <div className="soft-divider flex flex-col gap-3 px-4 py-4 sm:px-5">
                   <div className="flex items-start gap-2 rounded-lg bg-surface-subtle px-3.5 py-2.5 text-sm leading-relaxed text-foreground">
                     <ArrowDownRight
                       aria-hidden="true"
@@ -412,8 +419,16 @@ export function ReportResultsView({
                             option.skuId,
                             models,
                           );
+                          const selected = selectedModelIds.has(option.skuId);
                           return (
-                            <tr key={option.skuId}>
+                            <tr
+                              key={option.skuId}
+                              className={
+                                selected
+                                  ? "bg-[var(--savings-well)]"
+                                  : undefined
+                              }
+                            >
                               <th
                                 scope="row"
                                 className="wrap-anywhere px-3 py-3 align-top font-medium sm:px-5"
@@ -423,6 +438,17 @@ export function ReportResultsView({
                                   {model.billingHost}
                                   {optionIndex === 0 ? " · Current" : ""}
                                 </span>
+                                {selected ? (
+                                  <span className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-[var(--savings-text)]">
+                                    <Check
+                                      aria-hidden="true"
+                                      className="size-3.5 shrink-0"
+                                    />
+                                    {lineResult.plan.kind === "routing"
+                                      ? "Used in routing"
+                                      : "Selected"}
+                                  </span>
+                                ) : null}
                                 {option.tradeOff ? (
                                   <span className="mt-1 block text-xs font-normal text-muted-foreground">
                                     {option.tradeOff}
@@ -450,9 +476,13 @@ export function ReportResultsView({
                         workload’s capability constraints.
                       </p>
                     ) : null}
-                    <div className="border-t border-border px-4 py-3 sm:px-5">
-                      <p className="text-xs font-semibold">
-                        Selected plan allocations
+                    <div className="dashed-divider rounded-b-xl bg-signal-surface px-4 py-4 sm:px-5">
+                      <p className="flex items-center gap-2 text-sm font-semibold">
+                        <Check
+                          aria-hidden="true"
+                          className="size-4 shrink-0 text-signal"
+                        />
+                        How the selected plan handles your calls
                       </p>
                       <ul className="mt-2 space-y-2 text-xs tabular-nums">
                         {lineResult.plan.allocations.map(

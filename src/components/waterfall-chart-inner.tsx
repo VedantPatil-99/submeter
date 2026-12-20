@@ -109,7 +109,11 @@ export function WaterfallChartInner({
         margin={{ top: 12, right: 12, left: 0, bottom: 4 }}
         barCategoryGap="22%"
       >
-        <CartesianGrid vertical={false} strokeDasharray="3 3" />
+        <CartesianGrid
+          stroke="var(--border)"
+          strokeOpacity={0.85}
+          strokeDasharray="3 4"
+        />
         <XAxis
           dataKey="shortLabel"
           tickLine={false}

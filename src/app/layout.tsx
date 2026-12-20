@@ -3,6 +3,7 @@ import { Agentation } from "agentation";
 import { Bricolage_Grotesque, Geist, Geist_Mono } from "next/font/google";
 import { cn } from "@/lib/utils";
 import { BRAND_LOCKUP, getCanonicalSiteUrl } from "@/lib/site-config";
+import { THEME_BOOTSTRAP } from "@/lib/theme-preference";
 import "./globals.css";
 
 const bricolageGrotesque = Bricolage_Grotesque({
@@ -21,6 +22,7 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
   variable: "--font-geist-mono",
   display: "swap",
+  preload: false,
 });
 
 const SITE_DESCRIPTION =
@@ -52,6 +54,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={cn(
         "h-full",
         geistSans.variable,
@@ -59,6 +62,9 @@ export default function RootLayout({
         bricolageGrotesque.variable,
       )}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }} />
+      </head>
       <body className="min-h-full flex flex-col bg-sidebar text-foreground">
         <a href="#main-content" className="skip-link">
           Skip to main content

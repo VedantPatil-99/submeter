@@ -92,6 +92,9 @@
   --savings-text: oklch(0.39 0.105 156);
   --savings-well: oklch(0.968 0.027 156);
   --audit-field-border: oklch(0.64 0.028 252);
+  --display-end: oklch(0.43 0.04 260);
+  --edge-cyan: oklch(0.83 0.12 212);
+  --edge-indigo: oklch(0.69 0.16 273);
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --chart-1: oklch(0.897 0.196 126.665);
@@ -210,6 +213,143 @@ html {
   border-inline: 1px solid var(--border);
 }
 
+.display-ink {
+  color: var(--foreground);
+}
+
+@supports (background-clip: text) {
+  .display-ink {
+    padding-block-end: 0.04em;
+    background-image: linear-gradient(
+      180deg,
+      var(--foreground) 30%,
+      var(--display-end)
+    );
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+.headline-highlight {
+  display: inline-block;
+  padding-inline: 0.11em;
+  border-radius: 0.2em;
+  background: linear-gradient(
+    150deg,
+    var(--signal-surface),
+    color-mix(in oklab, var(--signal-surface) 55%, var(--card))
+  );
+  color: var(--signal);
+}
+
+.floating-nav {
+  position: sticky;
+  z-index: 40;
+  inset-block-start: 0.625rem;
+}
+
+.floating-nav-inner {
+  border: 1px solid var(--border);
+  border-radius: 0.875rem;
+  background: var(--card);
+  box-shadow: 0 4px 15px color-mix(in srgb, var(--foreground) 7%, transparent);
+}
+
+.soft-divider {
+  position: relative;
+  border-block-start: 1px solid transparent;
+  background-image: linear-gradient(
+    90deg,
+    transparent,
+    var(--border) 14%,
+    var(--border) 86%,
+    transparent
+  );
+  background-origin: border-box;
+  background-repeat: no-repeat;
+  background-size: 100% 1px;
+}
+
+.dashed-divider {
+  border-block-start: 1px dashed var(--border);
+}
+
+:where(.audit-button, [data-slot="button"][data-variant="default"]) {
+  position: relative;
+}
+
+:where(.audit-button, [data-slot="button"][data-variant="default"])::before,
+:where(.audit-button, [data-slot="button"][data-variant="default"])::after {
+  position: absolute;
+  inset-inline: 12%;
+  inset-block-end: -1px;
+  block-size: 1px;
+  opacity: 0;
+  pointer-events: none;
+  content: "";
+  transition: opacity 160ms ease-out;
+}
+
+:where(.audit-button, [data-slot="button"][data-variant="default"])::before {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--edge-cyan),
+    transparent
+  );
+}
+
+:where(.audit-button, [data-slot="button"][data-variant="default"])::after {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--edge-indigo),
+    transparent
+  );
+  filter: blur(2px);
+}
+
+:where(
+    .audit-button,
+    [data-slot="button"][data-variant="default"]
+  ):focus-visible::before,
+:where(
+    .audit-button,
+    [data-slot="button"][data-variant="default"]
+  ):focus-visible::after {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  :where(.audit-button, [data-slot="button"][data-variant="default"]):not(
+      :disabled
+    ):hover::before,
+  :where(.audit-button, [data-slot="button"][data-variant="default"]):not(
+      :disabled
+    ):hover::after {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.audit-button, [data-slot="button"][data-variant="default"])::before,
+  :where(.audit-button, [data-slot="button"][data-variant="default"])::after {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .display-ink,
+  .headline-highlight {
+    background: none;
+    color: CanvasText;
+  }
+
+  .soft-divider {
+    border-block-start-color: CanvasText;
+  }
+}
+
 .landing-hero {
   background:
     radial-gradient(
@@ -279,8 +419,11 @@ html {
 }
 
 .audit-field {
-  border-color: var(--audit-field-border);
-  background-color: var(--card);
+  border-color: color-mix(in oklab, var(--audit-field-border) 96%, var(--card));
+  background-color: color-mix(in oklab, var(--card) 88%, var(--surface-subtle));
+  box-shadow:
+    0 2px 3px -1px color-mix(in srgb, var(--foreground) 10%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--card) 85%, var(--foreground));
 }
 
 .audit-field[aria-invalid="true"] {
@@ -289,6 +432,13 @@ html {
 
 .audit-field:focus-visible {
   border-color: var(--ring);
+}
+
+.recommendation-band {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(115deg, var(--card) 40%, var(--signal-surface));
 }
 
 @media (forced-colors: active) {
@@ -432,14 +582,15 @@ input:disabled + .routing-track {
   --savings-text: oklch(0.81 0.12 155);
   --savings-well: oklch(0.27 0.045 156);
   --audit-field-border: oklch(0.58 0.025 252);
+  --display-end: oklch(0.76 0.035 257);
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.205 0 0);
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.205 0 0);
   --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.424 0.199 265.638);
-  --primary-foreground: oklch(0.97 0.014 254.604);
+  --primary: oklch(0.74 0.137 260);
+  --primary-foreground: oklch(0.174 0.051 265);
   --secondary: oklch(0.274 0.006 286.033);
   --secondary-foreground: oklch(0.985 0 0);
   --muted: oklch(0.269 0 0);
@@ -448,8 +599,8 @@ input:disabled + .routing-track {
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --input-border: oklch(0.45 0 0);
+  --input: var(--surface-subtle);
+  --input-border: oklch(0.58 0.018 253);
   --ring: var(--signal);
   --surface-subtle: oklch(0.24 0 0);
   --signal: oklch(0.75 0.14 255);
