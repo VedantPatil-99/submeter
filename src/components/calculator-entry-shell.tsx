@@ -13,6 +13,8 @@ import {
 import {
   ArrowRight,
   Calculator,
+  ChevronRight,
+  Layers3,
   Plus,
   RotateCcw,
   Sparkles,
@@ -28,6 +30,7 @@ import {
   createClientId,
   editableLineFromValidated,
   editableLinesFromIntake,
+  getCatalogSku,
   isBlankEditableLine,
   loadBrowserDraftFromStorage,
   mergeIntakeDraftLines,
@@ -187,7 +190,12 @@ export function CalculatorEntryShell({
   }
 
   function focusManualField(lineId: string, field: LineErrorField) {
-    fieldRefs.current.get(`${lineId}:${field}`)?.focus();
+    const control = fieldRefs.current.get(`${lineId}:${field}`);
+    const panel = control?.closest<HTMLDetailsElement>(
+      "details[data-workload]",
+    );
+    if (panel) panel.open = true;
+    control?.focus();
   }
 
   function focusFirstLine() {
@@ -473,7 +481,7 @@ export function CalculatorEntryShell({
         </div>
 
         {/* Quick one-click example presets */}
-        <div className="mb-4 rounded-xl border border-border bg-surface-subtle px-3 py-2.5 sm:px-4">
+        <div className="mb-4 border-y border-border px-1 py-2.5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h3 className="text-sm font-semibold text-foreground">
@@ -495,42 +503,36 @@ export function CalculatorEntryShell({
           </div>
         </div>
 
-        <div
-          className={
-            initialDisclosure
-              ? "grid min-w-0 items-start gap-4 lg:grid-cols-12"
-              : "grid min-w-0 gap-3"
-          }
-        >
-          {/* Path 1: Plain-English description (region & env gated on server) */}
-          <div
-            className={initialDisclosure ? "min-w-0 lg:col-span-4" : "min-w-0"}
-          >
-            {initialDisclosure ? (
+        <div className="grid min-w-0 gap-4">
+          {initialDisclosure ? (
+            <details className="submeter-disclosure rounded-xl border border-border bg-card">
+              <summary className="touch-target flex min-w-0 items-center gap-3 rounded-xl px-4 py-3 hover:bg-surface-subtle sm:px-5">
+                <Sparkles
+                  aria-hidden="true"
+                  className="size-4 shrink-0 text-primary"
+                />
+                <span className="min-w-0 flex-1">
+                  <span
+                    id={descHeadingId}
+                    className="block text-sm font-semibold"
+                  >
+                    Describe your workload
+                  </span>
+                  <span className="block text-xs text-muted-foreground">
+                    Use AI to turn a description into editable fields.
+                  </span>
+                </span>
+                <ChevronRight
+                  aria-hidden="true"
+                  className="submeter-chevron size-4 shrink-0 text-muted-foreground"
+                />
+              </summary>
               <form
                 onSubmit={handleDescriptionSubmit}
                 aria-labelledby={descHeadingId}
                 noValidate
-                className="submeter-card flex min-w-0 flex-col gap-4 rounded-xl border border-border bg-card p-4 sm:p-5"
+                className="mx-auto flex w-full max-w-3xl min-w-0 flex-col gap-4 border-t border-border p-4 sm:p-5"
               >
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <h3
-                      id={descHeadingId}
-                      className="text-lg font-semibold tracking-tight text-foreground"
-                    >
-                      Describe your workload
-                    </h3>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                      Turn plain English into editable fields.
-                    </p>
-                  </div>
-                  <Sparkles
-                    aria-hidden="true"
-                    className="mt-0.5 size-5 shrink-0 text-primary"
-                  />
-                </div>
-
                 <div className="flex flex-col gap-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <label
@@ -634,7 +636,7 @@ export function CalculatorEntryShell({
                   <button
                     type="button"
                     onClick={focusFirstLine}
-                    className="touch-target text-sm font-medium text-primary underline underline-offset-4 lg:hidden"
+                    className="touch-target text-sm font-medium text-primary underline underline-offset-4"
                   >
                     Enter details manually
                   </button>
@@ -688,25 +690,25 @@ export function CalculatorEntryShell({
                   </div>
                 ) : null}
               </form>
-            ) : (
-              <p className="flex flex-wrap items-center gap-x-2 rounded-lg border border-border bg-surface-subtle px-4 py-2.5 text-xs text-muted-foreground">
-                <span className="font-semibold text-foreground">
-                  Manual entry active
-                </span>
-                <span>
-                  AI intake is currently unavailable. You can still calculate
-                  and share reports.
-                </span>
-              </p>
-            )}
-          </div>
+            </details>
+          ) : (
+            <p className="flex flex-wrap items-center gap-x-2 px-1 text-xs text-muted-foreground">
+              <span className="font-semibold text-foreground">
+                Manual entry active
+              </span>
+              <span>
+                AI intake is currently unavailable. You can still calculate and
+                share reports.
+              </span>
+            </p>
+          )}
 
           {/* Path 2: Structured 1-6 line workload editor */}
           <form
             onSubmit={handleManualSubmit}
             aria-labelledby={manualHeadingId}
             noValidate
-            className={`submeter-card flex min-w-0 flex-col gap-4 rounded-xl border border-border bg-surface-subtle p-3 sm:p-4 ${initialDisclosure ? "lg:col-span-8" : ""}`}
+            className="min-w-0 space-y-3"
           >
             <div className="flex flex-wrap items-center justify-between gap-3 px-1">
               <div>
@@ -765,19 +767,55 @@ export function CalculatorEntryShell({
               </p>
             ) : null}
 
-            <div className="flex flex-col gap-4">
-              {lines.map((line, index) => (
-                <CalculatorLineCard
-                  key={line.id}
-                  line={line}
-                  index={index}
-                  totalLines={lines.length}
-                  errors={errorsById[line.id] ?? {}}
-                  onChange={handleLineChange}
-                  onRemove={handleRemoveLine}
-                  registerRef={registerFieldRef}
-                />
-              ))}
+            <div className="divide-y divide-border rounded-xl border border-border bg-card">
+              {lines.map((line, index) => {
+                const model = getCatalogSku(line.skuId);
+                const errors = errorsById[line.id] ?? {};
+                return (
+                  <details
+                    key={line.id}
+                    name={`${baseId}-workloads`}
+                    open={index === 0}
+                    data-workload
+                    className="submeter-disclosure group"
+                  >
+                    <summary className="touch-target flex min-w-0 items-center gap-2.5 px-4 py-3 hover:bg-surface-subtle sm:px-5">
+                      <Layers3
+                        aria-hidden="true"
+                        className="size-4 shrink-0 text-primary"
+                      />
+                      <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3 gap-y-0.5">
+                        <span className="text-sm font-semibold tabular-nums">
+                          Workload {index + 1}
+                        </span>
+                        <span className="wrap-anywhere text-xs text-muted-foreground">
+                          {model
+                            ? `${model.label} · ${model.billingHost}`
+                            : "Select a current model"}
+                        </span>
+                      </span>
+                      {Object.keys(errors).length > 0 ? (
+                        <span className="text-xs font-medium text-destructive">
+                          Check fields
+                        </span>
+                      ) : null}
+                      <ChevronRight
+                        aria-hidden="true"
+                        className="submeter-chevron size-4 shrink-0 text-muted-foreground"
+                      />
+                    </summary>
+                    <CalculatorLineCard
+                      line={line}
+                      index={index}
+                      totalLines={lines.length}
+                      errors={errors}
+                      onChange={handleLineChange}
+                      onRemove={handleRemoveLine}
+                      registerRef={registerFieldRef}
+                    />
+                  </details>
+                );
+              })}
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3 px-1">

@@ -198,6 +198,107 @@ html {
   overflow-wrap: anywhere;
 }
 
+.landing-rail {
+  border-inline: 1px solid var(--border);
+}
+
+.landing-hero {
+  background:
+    radial-gradient(
+      ellipse at 84% 45%,
+      color-mix(in oklab, var(--primary) 16%, transparent),
+      transparent 60%
+    ),
+    linear-gradient(150deg, var(--card) 28%, var(--signal-surface) 100%);
+}
+
+.landing-diagram {
+  background: radial-gradient(
+    ellipse at 53% 55%,
+    color-mix(in oklab, var(--card) 68%, transparent),
+    transparent 67%
+  );
+}
+
+.landing-junction {
+  position: relative;
+}
+
+.routing-track {
+  position: relative;
+  display: block;
+  inline-size: 2.5rem;
+  block-size: 1.4rem;
+  border: 1px solid var(--input-border);
+  border-radius: 999px;
+  background: var(--surface-subtle);
+}
+
+.routing-track::before {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 3px;
+  inline-size: 0.9rem;
+  block-size: 0.9rem;
+  border-radius: 50%;
+  background: var(--muted-foreground);
+  transform: translateY(-50%);
+  content: "";
+}
+
+input:checked + .routing-track {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+
+input:checked + .routing-track::before {
+  inset-inline-start: auto;
+  inset-inline-end: 3px;
+  background: var(--primary-foreground);
+}
+
+input:focus-visible + .routing-track {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+input:disabled + .routing-track {
+  opacity: 0.55;
+}
+
+@media (forced-colors: active) {
+  .routing-track::before {
+    background: ButtonText;
+  }
+
+  input:checked + .routing-track::before {
+    background: Highlight;
+  }
+}
+
+@media (min-width: 80rem) {
+  .landing-junction::before,
+  .landing-junction::after {
+    position: absolute;
+    z-index: 1;
+    inline-size: 7px;
+    block-size: 7px;
+    inset-block-start: -4px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    content: "";
+    pointer-events: none;
+  }
+
+  .landing-junction::before {
+    inset-inline-start: -4px;
+  }
+
+  .landing-junction::after {
+    inset-inline-end: -4px;
+  }
+}
+
 .submeter-disclosure[open] > summary {
   border-end-start-radius: 0;
   border-end-end-radius: 0;

@@ -4,10 +4,14 @@ import {
   ArrowDown,
   ArrowRight,
   ChevronRight,
+  GitBranch,
+  Layers3,
+  ShieldCheck,
   ListChecks,
   Share2,
   SlidersHorizontal,
 } from "lucide-react";
+import { AuditDiagram } from "@/components/audit-diagram";
 import { CalculatorEntryShell } from "@/components/calculator-entry-shell";
 import { SampleReportTeaser } from "@/components/sample-report-teaser";
 import { SubmeterMark } from "@/components/submeter-mark";
@@ -32,7 +36,7 @@ function CalculatorSectionFallback() {
     <section
       id="calculator"
       aria-labelledby="calculator-fallback-heading"
-      className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8"
+      className="landing-rail mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8"
     >
       <div className="mb-6">
         <h2
@@ -45,9 +49,9 @@ function CalculatorSectionFallback() {
           Loading the workload editor…
         </p>
       </div>
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="min-h-60 rounded-xl border border-border bg-surface-subtle p-6 lg:col-span-4" />
-        <div className="min-h-96 rounded-xl border border-border bg-card p-6 lg:col-span-8" />
+      <div className="space-y-3" aria-hidden="true">
+        <div className="h-12 rounded-lg border border-border bg-card" />
+        <div className="min-h-80 rounded-xl border border-border bg-card" />
       </div>
     </section>
   );
@@ -59,7 +63,7 @@ export default function Home() {
   return (
     <>
       <header className="border-b border-border bg-card">
-        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-3.5 sm:px-6 lg:px-8">
+        <div className="landing-rail mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-3.5 sm:px-6 lg:px-8">
           <a
             href="#main-content"
             className="flex min-w-0 items-center gap-2.5 text-foreground no-underline"
@@ -95,14 +99,14 @@ export default function Home() {
       <main id="main-content" tabIndex={-1} className="flex-1">
         <section
           aria-labelledby="hero-heading"
-          className="border-b border-border bg-card"
+          className="landing-hero border-b border-border"
         >
-          <div className="mx-auto w-full max-w-6xl px-4 pt-10 sm:px-6 sm:pt-14 lg:px-8">
-            <div className="grid min-w-0 items-center gap-8 lg:grid-cols-[1fr_1fr] lg:gap-10">
+          <div className="landing-rail landing-junction mx-auto w-full max-w-6xl">
+            <div className="grid min-w-0 items-center gap-4 px-4 pt-10 sm:px-6 lg:grid-cols-[1fr_1.08fr] lg:gap-5 lg:px-8 lg:py-12">
               <div className="min-w-0">
                 <h1
                   id="hero-heading"
-                  className="max-w-[15ch] text-[clamp(2.4rem,5.2vw,4.125rem)] leading-[1.02] font-semibold tracking-[-0.04em] text-foreground"
+                  className="max-w-[14ch] text-[clamp(2.4rem,5.2vw,4.5rem)] leading-[1.01] font-semibold tracking-[-0.04em] text-foreground"
                 >
                   Find where your LLM bill can shrink
                 </h1>
@@ -131,11 +135,13 @@ export default function Home() {
                   No login · Official provider list rates
                 </p>
               </div>
-              <SampleReportTeaser />
+              <div className="landing-diagram mx-auto w-full max-w-[36rem]">
+                <AuditDiagram />
+              </div>
             </div>
             <ol
               aria-label="How it works"
-              className="mt-8 grid divide-y divide-border border-t border-border sm:grid-cols-3 sm:divide-x sm:divide-y-0"
+              className="grid divide-y divide-border border-t border-border bg-card/55 sm:grid-cols-3 sm:divide-x sm:divide-y-0"
             >
               {[
                 {
@@ -156,7 +162,7 @@ export default function Home() {
               ].map(({ icon: Icon, title, detail }, index) => (
                 <li
                   key={title}
-                  className="flex min-w-0 items-center gap-3 py-3.5 sm:px-4 sm:first:pl-0 sm:py-4"
+                  className="flex min-w-0 items-center gap-3 px-4 py-3.5 sm:px-5 sm:py-4 lg:px-8"
                 >
                   <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-surface-subtle">
                     <Icon aria-hidden="true" className="size-4 text-primary" />
@@ -180,57 +186,150 @@ export default function Home() {
         </Suspense>
 
         <section
-          id="email-privacy"
-          aria-labelledby="disclosures-heading"
-          className="mx-auto w-full max-w-6xl px-4 py-5 sm:px-6 lg:px-8"
+          className="border-y border-border bg-card"
+          aria-labelledby="report-guide-heading"
         >
-          <details className="submeter-disclosure rounded-xl border border-border bg-card">
-            <summary className="touch-target flex items-center gap-2.5 rounded-xl px-4 py-3 hover:bg-surface-subtle sm:px-5">
-              <ChevronRight
-                aria-hidden="true"
-                className="submeter-chevron size-4 shrink-0 text-muted-foreground"
-              />
-              <h2 id="disclosures-heading" className="text-sm font-semibold">
-                Email &amp; report privacy
+          <div className="landing-rail landing-junction mx-auto w-full max-w-6xl px-4 py-9 sm:px-6 sm:py-12 lg:px-8">
+            <div className="mb-5">
+              <h2
+                id="report-guide-heading"
+                className="text-2xl font-semibold tracking-tight sm:text-4xl"
+              >
+                See what drives the estimate
               </h2>
-            </summary>
-            <div className="grid gap-5 border-t border-border p-4 text-sm leading-relaxed text-muted-foreground sm:grid-cols-2 sm:p-5">
-              <div>
-                <h3 className="mb-1 font-semibold text-foreground">
-                  One report email, by request
-                </h3>
-                <p>
-                  If you request delivery, Submeter sends your report link from{" "}
-                  <code className="wrap-anywhere font-mono text-xs text-foreground">
-                    {TRANSACTIONAL_SENDER_EMAIL}
-                  </code>
-                  . No marketing emails, newsletters, or unsolicited follow-ups.
-                </p>
-              </div>
-              <div>
-                <h3 className="mb-1 font-semibold text-foreground">
-                  Public links &amp; data requests
-                </h3>
-                <p>
-                  Links expire in 90 days. Reports exclude email, company, role,
-                  spend band, and raw descriptions. For support or to withdraw a
-                  submitted record, contact{" "}
-                  <a
-                    href={`mailto:${supportEmail}`}
-                    className="wrap-anywhere font-medium text-primary underline underline-offset-4"
+              <p className="mt-2 max-w-[58ch] text-sm text-muted-foreground sm:text-base">
+                Follow the cost changes from current spend to an optimized plan,
+                then decide what to share.
+              </p>
+            </div>
+            <div className="grid min-w-0 gap-3 lg:grid-cols-[1.15fr_1fr]">
+              <SampleReportTeaser />
+              <div className="grid min-w-0 gap-3">
+                <section
+                  aria-labelledby="method-heading"
+                  className="min-w-0 rounded-xl border border-border bg-signal-surface p-5 sm:p-6"
+                >
+                  <h3
+                    id="method-heading"
+                    className="text-lg font-semibold tracking-tight"
                   >
-                    {supportEmail}
-                  </a>
-                  .
-                </p>
+                    How the estimate works
+                  </h3>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    Call volume and average tokens stay fixed.
+                  </p>
+                  <ol className="mt-4 space-y-3 text-sm">
+                    <li className="flex items-start gap-3">
+                      <GitBranch
+                        aria-hidden="true"
+                        className="mt-0.5 size-4 shrink-0 text-signal"
+                      />
+                      <div>
+                        <p className="font-medium">Model and routing</p>
+                        <p className="text-muted-foreground">
+                          Compare models that meet the task’s quality floor.
+                          Routing assumes easy requests can be recognized before
+                          inference.
+                        </p>
+                      </div>
+                    </li>
+                    <li className="flex items-start gap-3">
+                      <Layers3
+                        aria-hidden="true"
+                        className="mt-0.5 size-4 shrink-0 text-signal"
+                      />
+                      <div>
+                        <p className="font-medium">Batch, then cache</p>
+                        <p className="text-muted-foreground">
+                          Apply eligible 24-hour batch pricing, then price
+                          repeated prompt prefixes at eligible cache rates.
+                        </p>
+                      </div>
+                    </li>
+                  </ol>
+                  <p className="mt-4 border-t border-border pt-3 text-xs leading-relaxed text-muted-foreground">
+                    Annual savings use 12 months at the same volume. Estimates
+                    exclude taxes, tool fees, and custom rates. Test
+                    recommendations on representative traffic before switching.
+                  </p>
+                </section>
+                <section
+                  id="email-privacy"
+                  aria-labelledby="disclosures-heading"
+                  className="min-w-0 rounded-xl border border-border bg-card px-5 pt-5 sm:px-6"
+                >
+                  <h3
+                    id="disclosures-heading"
+                    className="flex items-center gap-2 text-lg font-semibold tracking-tight"
+                  >
+                    <ShieldCheck
+                      aria-hidden="true"
+                      className="size-4 text-signal"
+                    />
+                    Your data and email
+                  </h3>
+                  <div className="mt-2 divide-y divide-border">
+                    <details className="submeter-disclosure">
+                      <summary className="touch-target flex items-center gap-2 py-2.5 text-sm font-medium">
+                        <ChevronRight
+                          aria-hidden="true"
+                          className="submeter-chevron size-4 shrink-0 text-muted-foreground"
+                        />
+                        Is my data stored?
+                      </summary>
+                      <p className="pb-3 pl-6 text-xs leading-relaxed text-muted-foreground">
+                        Your structured draft stays in this browser. Creating a
+                        link publishes workload inputs and results for 90 days.
+                        Email, company, role, spend band, and raw descriptions
+                        stay out of the public report.
+                      </p>
+                    </details>
+                    <details className="submeter-disclosure">
+                      <summary className="touch-target flex items-center gap-2 py-2.5 text-sm font-medium">
+                        <ChevronRight
+                          aria-hidden="true"
+                          className="submeter-chevron size-4 shrink-0 text-muted-foreground"
+                        />
+                        When will I get an email?
+                      </summary>
+                      <p className="pb-3 pl-6 text-xs leading-relaxed text-muted-foreground">
+                        If you ask for delivery, Submeter sends one email with
+                        your saved link from{" "}
+                        <span className="wrap-anywhere font-medium text-foreground">
+                          {TRANSACTIONAL_SENDER_EMAIL}
+                        </span>
+                        . That address sends report links only.
+                      </p>
+                    </details>
+                    <details className="submeter-disclosure">
+                      <summary className="touch-target flex items-center gap-2 py-2.5 text-sm font-medium">
+                        <ChevronRight
+                          aria-hidden="true"
+                          className="submeter-chevron size-4 shrink-0 text-muted-foreground"
+                        />
+                        How can I withdraw a request?
+                      </summary>
+                      <p className="pb-3 pl-6 text-xs leading-relaxed text-muted-foreground">
+                        For help or to withdraw a lead or email record, contact{" "}
+                        <a
+                          href={`mailto:${supportEmail}`}
+                          className="wrap-anywhere font-medium text-primary underline underline-offset-4"
+                        >
+                          {supportEmail}
+                        </a>
+                        .
+                      </p>
+                    </details>
+                  </div>
+                </section>
               </div>
             </div>
-          </details>
+          </div>
         </section>
       </main>
 
-      <footer className="mt-8 border-t border-border bg-card">
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4 py-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+      <footer className="bg-card">
+        <div className="landing-rail mx-auto flex w-full max-w-6xl flex-col gap-3 px-4 py-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="font-medium text-foreground">{BRAND_LOCKUP}</span>
             <span>·</span>
