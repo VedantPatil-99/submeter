@@ -20,7 +20,12 @@ import {
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
+import { Textarea } from "@/components/ui/textarea";
 import { WorkloadToaster, workloadToast } from "@/components/ui/toast";
 import { postIntakeRequest, type PublishedReportRef } from "@/lib/api-client";
 import {
@@ -475,13 +480,19 @@ export function CalculatorEntryShell({
               Use your API volumes or start from an example.
             </p>
           </div>
-          <a
-            href="#sample-report"
-            className="touch-target inline-flex w-fit items-center gap-1.5 rounded-full border border-border bg-card px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
+          <Button
+            variant="outline"
+            render={<a href="#sample-report" />}
+            nativeButton={false}
+            className="touch-target h-auto w-fit rounded-full border-border bg-card px-4 py-2 text-sm font-medium text-foreground hover:bg-secondary"
           >
             View sample report
-            <ArrowRight aria-hidden="true" className="size-4 text-primary" />
-          </a>
+            <ArrowRight
+              aria-hidden="true"
+              data-icon="inline-end"
+              className="text-primary"
+            />
+          </Button>
         </div>
 
         {/* Quick one-click example presets */}
@@ -494,14 +505,16 @@ export function CalculatorEntryShell({
             </div>
             <div className="flex flex-wrap gap-2">
               {EXAMPLE_PRESETS.map((preset) => (
-                <button
+                <Button
                   key={preset.id}
                   type="button"
+                  variant="outline"
+                  size="sm"
                   onClick={() => handleApplyPreset(preset.id)}
-                  className="touch-target inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-left text-xs font-medium text-foreground transition-colors hover:border-primary/50 hover:bg-accent"
+                  className="touch-target h-auto rounded-full border-border bg-card px-3 py-1.5 text-left text-xs font-semibold text-foreground hover:border-primary/50 hover:bg-accent"
                 >
-                  <span className="font-semibold">{preset.name}</span>
-                </button>
+                  {preset.name}
+                </Button>
               ))}
             </div>
           </div>
@@ -537,35 +550,40 @@ export function CalculatorEntryShell({
                 noValidate
                 className="mx-auto flex w-full max-w-3xl min-w-0 flex-col gap-4 border-t border-border p-4 sm:p-5"
               >
-                <div className="flex flex-col gap-2">
+                <Field
+                  data-invalid={descError ? true : undefined}
+                  className="gap-2"
+                >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <label
+                    <FieldLabel
                       htmlFor={descInputId}
                       className="text-sm font-medium text-foreground"
                     >
                       Workload summary
-                    </label>
-                    <button
+                    </FieldLabel>
+                    <Button
                       type="button"
+                      variant="link"
+                      size="xs"
                       onClick={() => {
                         setDescription(EXAMPLE_WORKLOAD_DESCRIPTION);
                         setDescError(null);
                       }}
-                      className="touch-target inline-flex items-center text-xs font-medium text-primary underline underline-offset-4 hover:text-accent-foreground"
+                      className="touch-target h-auto px-0 text-xs font-medium text-primary underline underline-offset-4 hover:text-accent-foreground"
                     >
                       Insert example
-                    </button>
+                    </Button>
                   </div>
 
-                  <p
+                  <FieldDescription
                     id={descHintId}
                     className="text-xs leading-relaxed text-muted-foreground"
                   >
                     Include models, call volume, task, and any caching or batch
                     assumptions.
-                  </p>
+                  </FieldDescription>
 
-                  <textarea
+                  <Textarea
                     ref={descRef}
                     id={descInputId}
                     name="description"
@@ -586,7 +604,7 @@ export function CalculatorEntryShell({
                     }
                     aria-invalid={descError ? "true" : undefined}
                     placeholder="Example: We run a support bot on GPT-6.1 Terra (~40k chats/month, long system prompt) and a nightly ticket tagger at 200k calls/month."
-                    className="submeter-control audit-field min-h-32 w-full resize-y rounded-lg border px-3.5 py-2.5 text-base leading-relaxed text-foreground placeholder:text-muted-foreground sm:text-sm"
+                    className="min-h-28 resize-y leading-relaxed"
                   />
 
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
@@ -603,34 +621,43 @@ export function CalculatorEntryShell({
                   </div>
 
                   {descError ? (
-                    <div
+                    <Alert
                       id={descErrorId}
-                      role="alert"
-                      className="flex flex-col gap-2 rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs font-medium text-destructive"
+                      variant="destructive"
+                      className="flex flex-col gap-2 border-destructive/30 bg-destructive/10 px-3 py-2 text-xs font-medium"
                     >
-                      <p>{descError}</p>
-                      <button
-                        type="button"
-                        onClick={focusFirstLine}
-                        className="w-fit text-left font-semibold underline underline-offset-4"
-                      >
-                        Enter details manually instead
-                      </button>
-                    </div>
+                      <AlertDescription className="flex flex-col gap-2 text-xs text-destructive [&_p:not(:last-child)]:mb-0">
+                        <p>{descError}</p>
+                        <Button
+                          type="button"
+                          variant="link"
+                          size="xs"
+                          onClick={focusFirstLine}
+                          className="h-auto w-fit px-0 text-left text-xs font-semibold text-destructive underline underline-offset-4"
+                        >
+                          Enter details manually instead
+                        </Button>
+                      </AlertDescription>
+                    </Alert>
                   ) : null}
-                </div>
+                </Field>
 
                 {/* Verbatim tier disclosure from getIntakeDisclosure */}
-                <div className="flex items-start gap-2.5 rounded-lg bg-note-surface p-3 text-xs leading-relaxed text-foreground">
+                <Alert
+                  role="note"
+                  className="border-transparent bg-note-surface p-3 text-xs leading-relaxed text-foreground"
+                >
                   <ShieldCheck
                     aria-hidden="true"
-                    className="mt-0.5 size-4 shrink-0 text-note-foreground"
+                    className="text-note-foreground"
                   />
-                  <div>
-                    <p className="font-semibold">Before sending to Gemini</p>
-                    <p className="mt-0.5">{initialDisclosure.text}</p>
-                  </div>
-                </div>
+                  <AlertTitle className="text-xs font-semibold">
+                    Before sending to Gemini
+                  </AlertTitle>
+                  <AlertDescription className="text-xs leading-relaxed text-foreground">
+                    {initialDisclosure.text}
+                  </AlertDescription>
+                </Alert>
 
                 <div className="flex flex-wrap items-center gap-3">
                   <Button
@@ -643,52 +670,58 @@ export function CalculatorEntryShell({
                       ? "Extracting lines…"
                       : "Draft from description"}
                   </Button>
-                  <button
+                  <Button
                     type="button"
+                    variant="link"
                     onClick={focusFirstLine}
-                    className="touch-target text-sm font-medium text-primary underline underline-offset-4"
+                    className="touch-target h-auto px-0 text-sm font-medium text-primary underline underline-offset-4"
                   >
                     Enter details manually
-                  </button>
+                  </Button>
                 </div>
 
                 {pendingIntakeLines ? (
-                  <div className="flex flex-col gap-2.5 rounded-lg border border-note-border bg-note-surface p-3.5 text-xs text-foreground">
-                    <p className="font-semibold">
-                      Your manual draft already has entries. Apply{" "}
-                      {pendingIntakeLines.length} extracted{" "}
-                      {pendingIntakeLines.length === 1 ? "line" : "lines"}?
-                    </p>
-                    <div className="flex flex-wrap gap-2">
-                      <Button
-                        type="button"
-                        size="sm"
-                        disabled={lines.length >= MAX_WORKLOAD_LINES}
-                        onClick={() => applyPendingIntake("add")}
-                        className="touch-target"
-                      >
-                        Add extracted lines
-                      </Button>
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        onClick={() => applyPendingIntake("replace")}
-                        className="touch-target"
-                      >
-                        Replace draft
-                      </Button>
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => setPendingIntakeLines(null)}
-                        className="touch-target"
-                      >
-                        Dismiss
-                      </Button>
-                    </div>
-                  </div>
+                  <Alert
+                    role="status"
+                    className="flex flex-col gap-2.5 border-note-border bg-note-surface p-3.5 text-xs text-foreground"
+                  >
+                    <AlertDescription className="flex flex-col gap-2.5 text-xs text-foreground [&_p:not(:last-child)]:mb-0">
+                      <p className="font-semibold">
+                        Your manual draft already has entries. Apply{" "}
+                        {pendingIntakeLines.length} extracted{" "}
+                        {pendingIntakeLines.length === 1 ? "line" : "lines"}?
+                      </p>
+                      <div className="flex flex-wrap gap-2">
+                        <Button
+                          type="button"
+                          size="sm"
+                          disabled={lines.length >= MAX_WORKLOAD_LINES}
+                          onClick={() => applyPendingIntake("add")}
+                          className="touch-target"
+                        >
+                          Add extracted lines
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={() => applyPendingIntake("replace")}
+                          className="touch-target"
+                        >
+                          Replace draft
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => setPendingIntakeLines(null)}
+                          className="touch-target"
+                        >
+                          Dismiss
+                        </Button>
+                      </div>
+                    </AlertDescription>
+                  </Alert>
                 ) : null}
               </form>
             </details>
@@ -722,9 +755,12 @@ export function CalculatorEntryShell({
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-full border border-border bg-surface-subtle px-3 py-1 font-mono text-xs font-medium tabular-nums text-foreground">
+                <Badge
+                  variant="outline"
+                  className="h-auto rounded-full bg-surface-subtle px-3 py-1 font-mono text-xs font-medium tabular-nums text-foreground"
+                >
                   {lines.length} / {MAX_WORKLOAD_LINES} lines
-                </span>
+                </Badge>
                 {confirmingReset ? (
                   <div className="flex items-center gap-1.5">
                     <Button
@@ -747,28 +783,36 @@ export function CalculatorEntryShell({
                     </Button>
                   </div>
                 ) : (
-                  <button
+                  <Button
                     type="button"
+                    variant="outline"
+                    size="sm"
                     onClick={handleResetRequest}
-                    className="touch-target inline-flex items-center gap-1 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground hover:bg-secondary hover:text-foreground"
+                    className="touch-target h-auto rounded-full border-border bg-card px-3 py-1 text-xs text-muted-foreground hover:bg-secondary hover:text-foreground"
                   >
-                    <RotateCcw aria-hidden="true" className="size-3.5" />
+                    <RotateCcw
+                      aria-hidden="true"
+                      data-icon="inline-start"
+                      className="size-3.5"
+                    />
                     Reset
-                  </button>
+                  </Button>
                 )}
               </div>
             </div>
 
             {restoredBanner ? (
-              <p
+              <Alert
                 role="status"
-                className="rounded-lg border border-border bg-surface-subtle px-3.5 py-2 text-xs text-muted-foreground"
+                className="border-border bg-surface-subtle px-3.5 py-2 text-xs text-muted-foreground"
               >
-                Browser draft restored.
-              </p>
+                <AlertDescription className="text-xs text-muted-foreground">
+                  Browser draft restored.
+                </AlertDescription>
+              </Alert>
             ) : null}
 
-            <div className="divide-y divide-border rounded-xl border border-border bg-card">
+            <Card className="gap-0 divide-y divide-border border border-border py-0 shadow-none ring-0">
               {lines.map((line, index) => {
                 const model = getCatalogSku(line.skuId);
                 const errors = errorsById[line.id] ?? {};
@@ -817,7 +861,7 @@ export function CalculatorEntryShell({
                   </details>
                 );
               })}
-            </div>
+            </Card>
 
             <div className="soft-divider flex flex-wrap items-center justify-between gap-3 px-1 pt-3">
               <div className="grid w-full min-w-0 grid-cols-2 gap-2 sm:w-auto sm:grid-cols-[auto_auto] sm:gap-3">
@@ -826,7 +870,7 @@ export function CalculatorEntryShell({
                   size="lg"
                   className="touch-target min-h-11 min-w-0 whitespace-normal sm:w-auto"
                 >
-                  <Calculator aria-hidden="true" className="size-4" />
+                  <Calculator aria-hidden="true" data-icon="inline-start" />
                   Calculate
                 </Button>
                 <Button
@@ -838,7 +882,7 @@ export function CalculatorEntryShell({
                   aria-label="Add workload line"
                   className="touch-target min-h-11 min-w-0 whitespace-normal sm:w-auto"
                 >
-                  <Plus aria-hidden="true" className="size-4" />
+                  <Plus aria-hidden="true" data-icon="inline-start" />
                   <span>
                     Add workload<span className="hidden sm:inline"> line</span>
                   </span>
@@ -850,12 +894,14 @@ export function CalculatorEntryShell({
             </div>
 
             {editorStatus ? (
-              <p
+              <Alert
                 role="status"
-                className="rounded-lg border border-primary/25 bg-accent px-3.5 py-2.5 text-xs leading-relaxed text-accent-foreground"
+                className="border-primary/25 bg-accent px-3.5 py-2.5 text-xs leading-relaxed text-accent-foreground"
               >
-                {editorStatus}
-              </p>
+                <AlertDescription className="text-xs leading-relaxed text-accent-foreground">
+                  {editorStatus}
+                </AlertDescription>
+              </Alert>
             ) : null}
           </form>
         </div>
@@ -898,17 +944,18 @@ export function CalculatorEntryShell({
               }
               onToggleRouting={handleToggleRoutingInResults}
               actions={
-                <a
-                  href="#report-actions"
-                  className="touch-target inline-flex w-fit items-center gap-2 rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
+                <Button
+                  render={<a href="#report-actions" />}
+                  nativeButton={false}
+                  className="touch-target w-fit px-3 py-2 text-sm font-semibold"
                 >
                   {calculated.view.estimate.cta === "meterline-call"
                     ? "Meterline walkthrough"
                     : calculated.view.estimate.cta === "price-drop"
                       ? "Join price-drop waitlist"
                       : "Share or email report"}
-                  <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
-                </a>
+                  <ArrowRight aria-hidden="true" data-icon="inline-end" />
+                </Button>
               }
             />
 

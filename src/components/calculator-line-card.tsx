@@ -10,7 +10,37 @@ import {
   Workflow,
 } from "lucide-react";
 import { FieldHelp } from "./field-help";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+  FieldTitle,
+} from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+  InputGroupText,
+} from "@/components/ui/input-group";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Slider } from "@/components/ui/slider";
+import { Switch } from "@/components/ui/switch";
 import {
   clampPercentageValue,
   getCatalogSku,
@@ -44,6 +74,18 @@ export interface CalculatorLineCardProps {
   ) => void;
 }
 
+const MODEL_SELECT_ITEMS = MODEL_GROUPS.flatMap((group) =>
+  group.models.map((model) => ({
+    label: model.label,
+    value: model.skuId,
+  })),
+);
+
+const TASK_SELECT_ITEMS = TASK_PRESETS.map((preset) => ({
+  label: preset.label,
+  value: preset.id,
+}));
+
 function FieldProvenanceBadge({
   needsReview,
   inferred,
@@ -55,16 +97,22 @@ function FieldProvenanceBadge({
 }) {
   if (needsReview) {
     return (
-      <span className="inline-flex items-center rounded-full border border-note-border bg-note-surface px-2 py-0.5 text-[11px] font-medium text-foreground">
+      <Badge
+        variant="outline"
+        className="h-auto rounded-full border-note-border bg-note-surface px-2 py-0.5 text-[11px] font-medium text-foreground"
+      >
         Needs confirmation
-      </span>
+      </Badge>
     );
   }
   if (inferred || estimated) {
     return (
-      <span className="inline-flex items-center rounded-full border border-signal/30 bg-signal-surface px-2 py-0.5 text-[11px] font-medium text-signal">
+      <Badge
+        variant="outline"
+        className="h-auto rounded-full border-signal/30 bg-signal-surface px-2 py-0.5 text-[11px] font-medium text-signal"
+      >
         {estimated ? "Estimated" : "Inferred"}
-      </span>
+      </Badge>
     );
   }
   return null;
@@ -202,24 +250,36 @@ export function CalculatorLineCard({
       {line.needsReview.length || line.inferred.length || totalLines > 1 ? (
         <div className="flex flex-wrap items-center justify-end gap-2">
           {line.needsReview.length > 0 ? (
-            <span className="rounded-full border border-note-border bg-note-surface px-2.5 py-0.5 text-xs font-medium text-foreground">
+            <Badge
+              variant="outline"
+              className="h-auto rounded-full border-note-border bg-note-surface px-2.5 py-0.5 text-xs font-medium text-foreground"
+            >
               Confirm highlighted fields
-            </span>
+            </Badge>
           ) : line.inferred.length > 0 ? (
-            <span className="rounded-full border border-signal/30 bg-signal-surface px-2.5 py-0.5 text-xs font-medium text-signal">
+            <Badge
+              variant="outline"
+              className="h-auto rounded-full border-signal/30 bg-signal-surface px-2.5 py-0.5 text-xs font-medium text-signal"
+            >
               Contains inferred values
-            </span>
+            </Badge>
           ) : null}
           {totalLines > 1 ? (
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
               onClick={() => onRemove(line.id)}
               aria-label={`Remove Workload ${index + 1}`}
-              className="touch-target inline-flex items-center gap-1 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground hover:bg-secondary hover:text-foreground"
+              className="touch-target h-auto rounded-full border-border bg-card px-3 py-1 text-xs text-muted-foreground hover:bg-secondary hover:text-foreground"
             >
-              <Trash2 aria-hidden="true" className="size-3.5" />
+              <Trash2
+                aria-hidden="true"
+                data-icon="inline-start"
+                className="size-3.5"
+              />
               Remove
-            </button>
+            </Button>
           ) : null}
         </div>
       ) : null}
@@ -227,9 +287,12 @@ export function CalculatorLineCard({
       <div className="grid min-w-0 items-start gap-4 lg:grid-cols-[1.13fr_1fr]">
         <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
           {/* Current model */}
-          <div className="flex min-w-0 flex-col gap-1.5 sm:col-span-2">
+          <Field
+            data-invalid={errors.skuId ? true : undefined}
+            className="min-w-0 gap-1.5 sm:col-span-2"
+          >
             <div className="flex flex-wrap items-center gap-x-1 gap-y-0.5">
-              <label
+              <FieldLabel
                 htmlFor={modelId}
                 className="flex items-center gap-1.5 text-sm font-medium text-foreground"
               >
@@ -238,7 +301,7 @@ export function CalculatorLineCard({
                   className="size-4 text-muted-foreground"
                 />
                 Current model <span aria-hidden="true">*</span>
-              </label>
+              </FieldLabel>
               <FieldHelp label="current model">
                 Choose the model and billing provider you pay today. Hosted
                 versions can have different rates.
@@ -248,68 +311,78 @@ export function CalculatorLineCard({
                 inferred={hasInferred("skuId")}
               />
             </div>
-            <select
-              ref={(node) => registerRef(line.id, "skuId", node)}
-              id={modelId}
+            <Select
               name={`skuId-${index}`}
+              items={MODEL_SELECT_ITEMS}
+              value={line.skuId || null}
+              onValueChange={(nextValue) => {
+                if (nextValue)
+                  patchLine({ skuId: nextValue }, "skuId", "skuId");
+              }}
               required
-              value={line.skuId}
-              onChange={(event) =>
-                patchLine({ skuId: event.target.value }, "skuId", "skuId")
-              }
-              aria-invalid={errors.skuId ? "true" : undefined}
-              aria-describedby={
-                errors.skuId
-                  ? `${modelId}-error`
-                  : selectedSkuSummary
-                    ? `${modelId}-limits`
-                    : undefined
-              }
-              className={`submeter-control h-11 w-full min-w-0 rounded-lg border px-3 text-base text-foreground sm:text-sm ${
-                needsConfirm("skuId")
-                  ? "border-note-border bg-note-surface"
-                  : "audit-field"
-              }`}
             >
-              <option value="">Select current model…</option>
-              {MODEL_GROUPS.map((group) => (
-                <optgroup key={group.group} label={group.group}>
-                  {group.models.map((model) => (
-                    <option key={model.skuId} value={model.skuId}>
-                      {model.label}
-                    </option>
-                  ))}
-                </optgroup>
-              ))}
-            </select>
+              <SelectTrigger
+                ref={(node) => registerRef(line.id, "skuId", node)}
+                id={modelId}
+                aria-invalid={errors.skuId ? "true" : undefined}
+                aria-describedby={
+                  errors.skuId
+                    ? `${modelId}-error`
+                    : selectedSkuSummary
+                      ? `${modelId}-limits`
+                      : undefined
+                }
+                className={`w-full min-w-0 ${
+                  needsConfirm("skuId")
+                    ? "border-note-border bg-note-surface"
+                    : ""
+                }`}
+              >
+                <SelectValue placeholder="Select current model…" />
+              </SelectTrigger>
+              <SelectContent className="max-h-72">
+                {MODEL_GROUPS.map((group) => (
+                  <SelectGroup key={group.group}>
+                    <SelectLabel>{group.group}</SelectLabel>
+                    {group.models.map((model) => (
+                      <SelectItem key={model.skuId} value={model.skuId}>
+                        {model.label}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                ))}
+              </SelectContent>
+            </Select>
             {selectedSkuSummary ? (
-              <span
+              <FieldDescription
                 id={`${modelId}-limits`}
                 className="text-xs text-muted-foreground"
               >
                 {selectedSkuSummary}
-              </span>
+              </FieldDescription>
             ) : null}
             {errors.skuId ? (
-              <p
+              <FieldError
                 id={`${modelId}-error`}
-                role="alert"
                 className="text-xs font-medium text-destructive"
               >
                 {errors.skuId}
-              </p>
+              </FieldError>
             ) : null}
-          </div>
+          </Field>
 
           {/* Requests per month */}
-          <div className="flex min-w-0 flex-col gap-1.5">
+          <Field
+            data-invalid={errors.requestsPerMonth ? true : undefined}
+            className="min-w-0 gap-1.5"
+          >
             <div className="flex flex-wrap items-center gap-x-1 gap-y-0.5">
-              <label
+              <FieldLabel
                 htmlFor={requestsId}
                 className="text-sm font-medium text-foreground"
               >
                 Requests per month <span aria-hidden="true">*</span>
-              </label>
+              </FieldLabel>
               <FieldHelp label="requests per month">
                 Count individual model API calls, including each call made
                 inside a multi-step workflow.
@@ -319,8 +392,14 @@ export function CalculatorLineCard({
                 inferred={hasInferred("requests")}
               />
             </div>
-            <div className="relative">
-              <input
+            <InputGroup
+              className={
+                needsConfirm("requestsPerMonth")
+                  ? "border-note-border bg-note-surface"
+                  : undefined
+              }
+            >
+              <InputGroupInput
                 ref={(node) => registerRef(line.id, "requestsPerMonth", node)}
                 id={requestsId}
                 name={`requests-${index}`}
@@ -342,40 +421,35 @@ export function CalculatorLineCard({
                 }
                 aria-invalid={errors.requestsPerMonth ? "true" : undefined}
                 placeholder="e.g. 40,000"
-                className={`submeter-control h-11 w-full min-w-0 rounded-lg border pr-20 pl-3 font-mono text-base tabular-nums text-foreground placeholder:font-sans placeholder:text-muted-foreground sm:text-sm ${
-                  needsConfirm("requestsPerMonth")
-                    ? "border-note-border bg-note-surface"
-                    : "audit-field"
-                }`}
+                className="font-mono tabular-nums placeholder:font-sans"
               />
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-muted-foreground"
-              >
-                calls/mo
-              </span>
-            </div>
-            <span
+              <InputGroupAddon align="inline-end">
+                <InputGroupText className="text-xs">calls/mo</InputGroupText>
+              </InputGroupAddon>
+            </InputGroup>
+            <FieldDescription
               id={`${requestsId}-hint`}
               className="text-xs tabular-nums text-muted-foreground"
             >
               Count individual API calls.
-            </span>
+            </FieldDescription>
             {errors.requestsPerMonth ? (
-              <p
+              <FieldError
                 id={`${requestsId}-error`}
-                role="alert"
                 className="text-xs font-medium text-destructive"
               >
                 {errors.requestsPerMonth}
-              </p>
+              </FieldError>
             ) : null}
-          </div>
+          </Field>
 
           {/* Task */}
-          <div className="flex min-w-0 flex-col gap-1.5">
+          <Field
+            data-invalid={errors.task ? true : undefined}
+            className="min-w-0 gap-1.5"
+          >
             <div className="flex flex-wrap items-center gap-x-1 gap-y-0.5">
-              <label
+              <FieldLabel
                 htmlFor={taskId}
                 className="flex items-center gap-1.5 text-sm font-medium text-foreground"
               >
@@ -384,7 +458,7 @@ export function CalculatorLineCard({
                   className="size-4 text-muted-foreground"
                 />
                 Task category <span aria-hidden="true">*</span>
-              </label>
+              </FieldLabel>
               <FieldHelp label="task category">
                 Pick what this workload asks the model to do. Submeter uses the
                 task to compare suitable alternatives.
@@ -394,42 +468,47 @@ export function CalculatorLineCard({
                 inferred={hasInferred("task")}
               />
             </div>
-            <select
-              ref={(node) => registerRef(line.id, "task", node)}
-              id={taskId}
+            <Select
               name={`task-${index}`}
+              items={TASK_SELECT_ITEMS}
+              value={line.task || null}
+              onValueChange={(nextValue) => {
+                if (nextValue) handleTaskChange(nextValue as TaskType);
+              }}
               required
-              value={line.task}
-              onChange={(event) =>
-                handleTaskChange(event.target.value as TaskType)
-              }
-              aria-invalid={errors.task ? "true" : undefined}
-              aria-describedby={errors.task ? `${taskId}-error` : undefined}
-              className={`submeter-control h-11 w-full min-w-0 rounded-lg border px-3 text-base text-foreground sm:text-sm ${
-                needsConfirm("task")
-                  ? "border-note-border bg-note-surface"
-                  : "audit-field"
-              }`}
             >
-              {line.task === "" ? (
-                <option value="">Select task category…</option>
-              ) : null}
-              {TASK_PRESETS.map((preset) => (
-                <option key={preset.id} value={preset.id}>
-                  {preset.label}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger
+                ref={(node) => registerRef(line.id, "task", node)}
+                id={taskId}
+                aria-invalid={errors.task ? "true" : undefined}
+                aria-describedby={errors.task ? `${taskId}-error` : undefined}
+                className={`w-full min-w-0 ${
+                  needsConfirm("task")
+                    ? "border-note-border bg-note-surface"
+                    : ""
+                }`}
+              >
+                <SelectValue placeholder="Select task category…" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  {TASK_PRESETS.map((preset) => (
+                    <SelectItem key={preset.id} value={preset.id}>
+                      {preset.label}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              </SelectContent>
+            </Select>
             {errors.task ? (
-              <p
+              <FieldError
                 id={`${taskId}-error`}
-                role="alert"
                 className="text-xs font-medium text-destructive"
               >
                 {errors.task}
-              </p>
+              </FieldError>
             ) : null}
-          </div>
+          </Field>
         </div>
 
         {/* Token counts + Estimate tokens helper */}
@@ -448,21 +527,24 @@ export function CalculatorLineCard({
               size="sm"
               disabled={!taskPreset || (!estimateInput && !estimateOutput)}
               onClick={handleEstimateTokens}
-              className="touch-target border-input-border bg-card text-foreground hover:bg-secondary"
+              className="touch-target"
             >
               Estimate tokens
             </Button>
           </div>
 
           <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="flex min-w-0 flex-col gap-1.5">
+            <Field
+              data-invalid={errors.inputTokens ? true : undefined}
+              className="min-w-0 gap-1.5"
+            >
               <div className="flex flex-wrap items-center gap-x-1 gap-y-0.5">
-                <label
+                <FieldLabel
                   htmlFor={inputTokensId}
                   className="text-sm font-medium text-foreground"
                 >
                   Average input tokens <span aria-hidden="true">*</span>
-                </label>
+                </FieldLabel>
                 <FieldHelp label="input tokens">
                   Average tokens you send per API call, including system
                   prompts, chat history, and user input.
@@ -473,7 +555,7 @@ export function CalculatorLineCard({
                   estimated={inputEstimated}
                 />
               </div>
-              <input
+              <Input
                 ref={(node) => registerRef(line.id, "inputTokens", node)}
                 id={inputTokensId}
                 name={`avgInputTokens-${index}`}
@@ -500,31 +582,33 @@ export function CalculatorLineCard({
                 placeholder={
                   taskPreset ? String(taskPreset.inputTokens) : "2000"
                 }
-                className={`submeter-control h-11 w-full min-w-0 rounded-lg border px-3 font-mono text-base tabular-nums text-foreground placeholder:font-sans placeholder:text-muted-foreground sm:text-sm ${
+                className={`font-mono tabular-nums placeholder:font-sans ${
                   needsConfirm("inputTokens")
                     ? "border-note-border bg-note-surface"
-                    : "audit-field"
+                    : ""
                 }`}
               />
               {errors.inputTokens ? (
-                <p
+                <FieldError
                   id={`${inputTokensId}-error`}
-                  role="alert"
                   className="text-xs font-medium text-destructive"
                 >
                   {errors.inputTokens}
-                </p>
+                </FieldError>
               ) : null}
-            </div>
+            </Field>
 
-            <div className="flex min-w-0 flex-col gap-1.5">
+            <Field
+              data-invalid={errors.outputTokens ? true : undefined}
+              className="min-w-0 gap-1.5"
+            >
               <div className="flex flex-wrap items-center gap-x-1 gap-y-0.5">
-                <label
+                <FieldLabel
                   htmlFor={outputTokensId}
                   className="text-sm font-medium text-foreground"
                 >
                   Billed output tokens <span aria-hidden="true">*</span>
-                </label>
+                </FieldLabel>
                 <FieldHelp label="output tokens">
                   Average tokens you pay for in the reply. Include hidden
                   reasoning tokens if your provider bills them.
@@ -535,7 +619,7 @@ export function CalculatorLineCard({
                   estimated={outputEstimated}
                 />
               </div>
-              <input
+              <Input
                 ref={(node) => registerRef(line.id, "outputTokens", node)}
                 id={outputTokensId}
                 name={`avgOutputTokens-${index}`}
@@ -562,22 +646,21 @@ export function CalculatorLineCard({
                 placeholder={
                   taskPreset ? String(taskPreset.outputTokens) : "350"
                 }
-                className={`submeter-control h-11 w-full min-w-0 rounded-lg border px-3 font-mono text-base tabular-nums text-foreground placeholder:font-sans placeholder:text-muted-foreground sm:text-sm ${
+                className={`font-mono tabular-nums placeholder:font-sans ${
                   needsConfirm("outputTokens")
                     ? "border-note-border bg-note-surface"
-                    : "audit-field"
+                    : ""
                 }`}
               />
               {errors.outputTokens ? (
-                <p
+                <FieldError
                   id={`${outputTokensId}-error`}
-                  role="alert"
                   className="text-xs font-medium text-destructive"
                 >
                   {errors.outputTokens}
-                </p>
+                </FieldError>
               ) : null}
-            </div>
+            </Field>
           </div>
 
           <p className="text-xs leading-relaxed text-muted-foreground">
@@ -590,17 +673,11 @@ export function CalculatorLineCard({
       </div>
 
       {/* Quality requirement radio group */}
-      <fieldset
-        role="radiogroup"
-        aria-labelledby={qualityLabelId}
-        aria-required="true"
-        aria-invalid={errors.quality ? "true" : undefined}
-        aria-describedby={qualityErrorId}
-        className="flex flex-col gap-2.5"
-      >
-        <legend
+      <FieldSet className="gap-2.5">
+        <FieldLegend
           id={qualityLabelId}
-          className="mb-2.5 w-full text-sm font-medium text-foreground"
+          variant="label"
+          className="mb-2 w-full text-sm font-medium text-foreground"
         >
           <span className="flex flex-wrap items-center justify-between gap-2">
             <span>
@@ -611,16 +688,28 @@ export function CalculatorLineCard({
               inferred={hasInferred("quality")}
             />
           </span>
-        </legend>
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+        </FieldLegend>
+        <RadioGroup
+          name={`quality-${line.id}`}
+          value={line.quality}
+          onValueChange={(value) =>
+            handleQualityChange(value as QualityRequirement)
+          }
+          aria-labelledby={qualityLabelId}
+          aria-required="true"
+          aria-invalid={errors.quality ? "true" : undefined}
+          aria-describedby={qualityErrorId}
+          required
+          className="grid grid-cols-1 gap-2 sm:grid-cols-3"
+        >
           {QUALITY_OPTIONS.map((option, optionIndex) => {
             const optionId = `${baseId}-quality-${option.id}`;
             const checked = line.quality === option.id;
             return (
-              <label
+              <FieldLabel
                 key={option.id}
                 htmlFor={optionId}
-                className={`touch-target flex cursor-pointer items-start gap-2 rounded-lg border px-2.5 py-2 text-sm transition-colors ${
+                className={`touch-target flex h-full w-full cursor-pointer items-start rounded-lg border px-2.5 py-2 text-sm transition-colors *:data-[slot=field]:p-0 ${
                   checked
                     ? "border-primary bg-accent text-accent-foreground"
                     : needsConfirm("quality")
@@ -628,44 +717,40 @@ export function CalculatorLineCard({
                       : "border-border bg-card text-foreground hover:bg-surface-subtle"
                 }`}
               >
-                <input
-                  ref={
-                    optionIndex === 0
-                      ? (node) => registerRef(line.id, "quality", node)
-                      : undefined
-                  }
-                  id={optionId}
-                  type="radio"
-                  name={`quality-${line.id}`}
-                  value={option.id}
-                  checked={checked}
-                  required
-                  aria-describedby={qualityErrorId}
-                  onChange={() => handleQualityChange(option.id)}
-                  className="mt-0.5 size-4 shrink-0 accent-primary"
-                />
-                <span className="flex min-w-0 flex-col">
-                  <span className="font-medium leading-snug">
-                    {option.label}
-                  </span>
-                  <span className="mt-0.5 text-xs leading-snug text-muted-foreground">
-                    {option.hint}
-                  </span>
-                </span>
-              </label>
+                <Field orientation="horizontal" className="items-start gap-2">
+                  <RadioGroupItem
+                    ref={
+                      optionIndex === 0
+                        ? (node) => registerRef(line.id, "quality", node)
+                        : undefined
+                    }
+                    id={optionId}
+                    value={option.id}
+                    aria-describedby={qualityErrorId}
+                    className="mt-0.5 shrink-0"
+                  />
+                  <FieldContent className="min-w-0 gap-0.5">
+                    <FieldTitle className="font-medium leading-snug">
+                      {option.label}
+                    </FieldTitle>
+                    <FieldDescription className="text-xs leading-snug text-muted-foreground">
+                      {option.hint}
+                    </FieldDescription>
+                  </FieldContent>
+                </Field>
+              </FieldLabel>
             );
           })}
-        </div>
+        </RadioGroup>
         {errors.quality ? (
-          <p
+          <FieldError
             id={qualityErrorId}
-            role="alert"
             className="text-xs font-medium text-destructive"
           >
             {errors.quality}
-          </p>
+          </FieldError>
         ) : null}
-      </fieldset>
+      </FieldSet>
 
       {/* Collapsed Caching & Batch disclosure */}
       <details className="submeter-disclosure border-y border-border">
@@ -682,22 +767,25 @@ export function CalculatorLineCard({
           </span>
           {hasInferred("repeatedPrefixPercent") ||
           hasInferred("batchablePercent") ? (
-            <span className="rounded-full border border-signal/30 bg-signal-surface px-2 py-0.5 text-[11px] font-medium text-signal">
+            <Badge
+              variant="outline"
+              className="h-auto rounded-full border-signal/30 bg-signal-surface px-2 py-0.5 text-[11px] font-medium text-signal"
+            >
               Inferred
-            </span>
+            </Badge>
           ) : null}
         </summary>
 
         <div className="grid grid-cols-1 gap-4 border-t border-border bg-card p-4 sm:grid-cols-2">
-          <div className="flex min-w-0 flex-col gap-2">
+          <Field className="min-w-0 gap-2">
             <div className="flex items-center justify-between gap-2">
-              <label
+              <FieldLabel
                 htmlFor={prefixNumberId}
                 className="text-sm font-medium text-foreground"
               >
                 Repeated prefix (%)
-              </label>
-              <input
+              </FieldLabel>
+              <Input
                 id={prefixNumberId}
                 name={`repeatedPrefixPercent-${index}`}
                 type="text"
@@ -714,41 +802,42 @@ export function CalculatorLineCard({
                     "repeatedPrefixPercent",
                   )
                 }
-                className="submeter-control audit-field h-9 w-16 rounded-md border px-2 text-right font-mono text-base tabular-nums text-foreground sm:text-sm"
+                className="w-16 text-right font-mono tabular-nums"
               />
             </div>
-            <input
+            <Slider
               id={prefixRangeId}
-              type="range"
               min={0}
               max={100}
               step={5}
-              value={line.repeatedPrefixPercent}
+              value={[line.repeatedPrefixPercent]}
               aria-label={`Workload ${index + 1} repeated prefix percentage slider`}
-              onChange={(event) =>
-                patchLine(
-                  { repeatedPrefixPercent: Number(event.target.value) },
-                  undefined,
-                  "repeatedPrefixPercent",
-                )
-              }
-              className="w-full accent-primary"
+              onValueChange={(values) => {
+                const next = Array.isArray(values) ? values[0] : values;
+                if (typeof next === "number") {
+                  patchLine(
+                    { repeatedPrefixPercent: next },
+                    undefined,
+                    "repeatedPrefixPercent",
+                  );
+                }
+              }}
             />
-            <p className="text-xs leading-relaxed text-muted-foreground">
+            <FieldDescription className="text-xs leading-relaxed text-muted-foreground">
               Only the repeating front of the prompt qualifies for prefix
               caching.
-            </p>
-          </div>
+            </FieldDescription>
+          </Field>
 
-          <div className="flex min-w-0 flex-col gap-2">
+          <Field className="min-w-0 gap-2">
             <div className="flex items-center justify-between gap-2">
-              <label
+              <FieldLabel
                 htmlFor={batchNumberId}
                 className="text-sm font-medium text-foreground"
               >
                 24-hour batchable (%)
-              </label>
-              <input
+              </FieldLabel>
+              <Input
                 id={batchNumberId}
                 name={`batchablePercent-${index}`}
                 type="text"
@@ -765,72 +854,71 @@ export function CalculatorLineCard({
                     "batchablePercent",
                   )
                 }
-                className="submeter-control audit-field h-9 w-16 rounded-md border px-2 text-right font-mono text-base tabular-nums text-foreground sm:text-sm"
+                className="w-16 text-right font-mono tabular-nums"
               />
             </div>
-            <input
+            <Slider
               id={batchRangeId}
-              type="range"
               min={0}
               max={100}
               step={5}
-              value={line.batchablePercent}
+              value={[line.batchablePercent]}
               aria-label={`Workload ${index + 1} 24-hour batchable traffic percentage slider`}
-              onChange={(event) =>
-                patchLine(
-                  { batchablePercent: Number(event.target.value) },
-                  undefined,
-                  "batchablePercent",
-                )
-              }
-              className="w-full accent-primary"
+              onValueChange={(values) => {
+                const next = Array.isArray(values) ? values[0] : values;
+                if (typeof next === "number") {
+                  patchLine(
+                    { batchablePercent: next },
+                    undefined,
+                    "batchablePercent",
+                  );
+                }
+              }}
             />
-            <p className="text-xs leading-relaxed text-muted-foreground">
+            <FieldDescription className="text-xs leading-relaxed text-muted-foreground">
               Share of requests that can run asynchronously within 24 hours.
-            </p>
-          </div>
+            </FieldDescription>
+          </Field>
         </div>
       </details>
 
       <div className="flex items-center justify-between gap-2">
-        <label
-          htmlFor={routingId}
-          className="touch-target flex min-w-0 flex-1 items-center gap-2.5"
+        <Field
+          orientation="horizontal"
+          className="min-w-0 flex-1 items-center gap-2.5"
         >
-          <GitBranch
-            aria-hidden="true"
-            className="size-4 shrink-0 text-muted-foreground"
-          />
-          <span className="min-w-0 flex-1">
-            <span className="block text-sm font-medium">
-              Route easy calls to a cheaper model
-            </span>
-            <span
-              id={routingHintId}
-              className="block text-xs tabular-nums text-muted-foreground"
-            >
-              {routingEligible && taskPreset
-                ? `Assumes ${taskPreset.routingEasySharePercent}% of calls are easy`
-                : "Unavailable for this task or quality requirement"}
-            </span>
-          </span>
-          <span className="relative shrink-0">
-            <input
-              id={routingId}
-              name={`includeRouting-${index}`}
-              type="checkbox"
-              role="switch"
-              aria-describedby={routingHintId}
-              checked={effectiveRoutingOn}
-              disabled={!routingEligible}
-              onChange={(event) =>
-                patchLine({ includeRouting: event.target.checked })
-              }
-              className="peer sr-only"
+          <FieldLabel
+            htmlFor={routingId}
+            className="touch-target flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 font-normal"
+          >
+            <GitBranch
+              aria-hidden="true"
+              className="size-4 shrink-0 text-muted-foreground"
             />
-            <span aria-hidden="true" className="routing-track" />
-          </span>
-        </label>
+            <FieldContent className="min-w-0 flex-1 gap-0.5">
+              <FieldTitle>Route easy calls to a cheaper model</FieldTitle>
+              <FieldDescription
+                id={routingHintId}
+                className="text-xs tabular-nums text-muted-foreground"
+              >
+                {routingEligible && taskPreset
+                  ? `Assumes ${taskPreset.routingEasySharePercent}% of calls are easy`
+                  : "Unavailable for this task or quality requirement"}
+              </FieldDescription>
+            </FieldContent>
+          </FieldLabel>
+          <Switch
+            id={routingId}
+            name={`includeRouting-${index}`}
+            aria-describedby={routingHintId}
+            checked={effectiveRoutingOn}
+            disabled={!routingEligible}
+            onCheckedChange={(checked) =>
+              patchLine({ includeRouting: checked })
+            }
+            className="shrink-0"
+          />
+        </Field>
         <FieldHelp label="routing">
           This assumes you can identify easy requests before calling a model.
           Turn routing off to compare single-model plans at your chosen quality
