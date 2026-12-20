@@ -43,7 +43,7 @@ export function CloneWorkloadButton({
         onClick={cloneWorkload}
         className="touch-target w-fit max-w-full whitespace-normal text-left"
       >
-        <CopyCheck aria-hidden="true" className="size-4" />
+        <CopyCheck aria-hidden="true" data-icon="inline-start" />
         {copying ? "Cloning workloads…" : "Clone into calculator"}
       </Button>
       {error ? (

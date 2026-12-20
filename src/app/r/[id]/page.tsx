@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PublicReport } from "@/components/public-report";
+import { Card } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   buildPublicReportMetadata,
   loadPublicReportOrNotFound,
@@ -47,15 +49,15 @@ function PublicReportSkeleton() {
   return (
     <main id="main-content" tabIndex={-1} className="flex-1">
       <section className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
-        <div className="submeter-card flex flex-col gap-6 rounded-xl border border-border bg-card p-5 sm:p-8">
-          <div className="h-24 rounded-lg bg-surface-subtle" />
+        <Card className="submeter-card flex flex-col gap-6 border border-border p-5 shadow-none ring-0 sm:p-8">
+          <Skeleton className="h-24 rounded-lg bg-surface-subtle" />
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div className="h-28 rounded-lg bg-surface-subtle" />
-            <div className="h-28 rounded-lg bg-accent/50" />
-            <div className="h-28 rounded-lg bg-surface-subtle" />
+            <Skeleton className="h-28 rounded-lg bg-surface-subtle" />
+            <Skeleton className="h-28 rounded-lg bg-accent/50" />
+            <Skeleton className="h-28 rounded-lg bg-surface-subtle" />
           </div>
-          <div className="h-72 rounded-lg bg-surface-subtle" />
-        </div>
+          <Skeleton className="h-72 rounded-lg bg-surface-subtle" />
+        </Card>
       </section>
     </main>
   );

@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Check, Copy } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 function legacyCopyText(text: string): boolean {
   if (typeof document === "undefined") return false;
@@ -89,18 +91,28 @@ export function CopyReportLink({
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <button
+      <Button
         type="button"
+        variant="outline"
+        size="sm"
         onClick={handleCopy}
-        className="touch-target inline-flex items-center gap-1.5 rounded-lg border border-input-border bg-card px-3.5 py-2 text-xs font-medium text-foreground transition-colors hover:bg-secondary"
+        className="touch-target"
       >
         {outcome === "copied" ? (
-          <Check aria-hidden="true" className="size-3.5 text-primary" />
+          <Check
+            aria-hidden="true"
+            data-icon="inline-start"
+            className="text-primary"
+          />
         ) : (
-          <Copy aria-hidden="true" className="size-3.5 text-primary" />
+          <Copy
+            aria-hidden="true"
+            data-icon="inline-start"
+            className="text-primary"
+          />
         )}
         <span>{outcome === "copied" ? "Copied link" : label}</span>
-      </button>
+      </Button>
 
       <span
         role="status"
@@ -116,12 +128,12 @@ export function CopyReportLink({
         {statusMessage}
       </span>
       {outcome === "failed" ? (
-        <input
+        <Input
           aria-label="Report URL"
           readOnly
           value={url}
           onFocus={(event) => event.currentTarget.select()}
-          className="submeter-control min-w-0 basis-full rounded-md border border-input-border bg-input px-2.5 py-2 font-mono text-base text-foreground sm:text-xs"
+          className="min-w-0 basis-full font-mono text-base md:text-xs"
         />
       ) : null}
     </div>

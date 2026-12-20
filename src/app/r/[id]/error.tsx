@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { AlertTriangle, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 
 export default function PublicReportError({
   reset,
@@ -16,7 +17,7 @@ export default function PublicReportError({
       tabIndex={-1}
       className="mx-auto flex w-full max-w-3xl flex-1 items-center px-4 py-16 sm:px-6"
     >
-      <div className="submeter-card flex w-full flex-col gap-4 rounded-xl border border-border bg-card p-6 sm:p-8">
+      <Card className="submeter-card flex w-full flex-col gap-4 border border-border p-6 shadow-none ring-0 sm:p-8">
         <div className="inline-flex size-10 items-center justify-center rounded-lg border border-border bg-note-surface text-foreground">
           <AlertTriangle
             aria-hidden="true"
@@ -34,15 +35,17 @@ export default function PublicReportError({
           <Button type="button" onClick={reset} className="touch-target">
             Try again
           </Button>
-          <Link
-            href="/#calculator"
-            className="touch-target inline-flex items-center gap-1.5 rounded-lg border border-input-border bg-card px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
+          <Button
+            variant="outline"
+            render={<Link href="/#calculator" />}
+            nativeButton={false}
+            className="touch-target px-5"
           >
             Open calculator
-            <ArrowRight aria-hidden="true" className="size-4" />
-          </Link>
+            <ArrowRight aria-hidden="true" data-icon="inline-end" />
+          </Button>
         </div>
-      </div>
+      </Card>
     </main>
   );
 }

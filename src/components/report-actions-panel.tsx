@@ -2,7 +2,19 @@
 
 import { useId, useRef, useState, type FormEvent } from "react";
 import { Mail, PhoneCall, Share2, Sparkles } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   postLeadSubmission,
   postReportPublish,
@@ -24,6 +36,13 @@ const SPEND_BAND_OPTIONS = [
   "$5,000 - $25,000 / month",
   "$25,000+ / month",
 ] as const;
+
+const SPEND_BAND_EMPTY_VALUE = "__prefer_not_to_say__";
+
+const SPEND_BAND_ITEMS = [
+  { label: "Prefer not to say", value: SPEND_BAND_EMPTY_VALUE },
+  ...SPEND_BAND_OPTIONS.map((band) => ({ label: band, value: band })),
+];
 
 function formatExpiryDate(isoDate: string): string {
   const parsed = new Date(isoDate);
@@ -331,7 +350,7 @@ export function ReportActionsPanel({
           with you.
         </p>
       </div>
-      <div className="submeter-card grid min-w-0 rounded-xl border border-border bg-card lg:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)]">
+      <Card className="submeter-card grid min-w-0 gap-0 border border-border py-0 shadow-none ring-0 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)]">
         {/* Publish & Share Report Card */}
         <div
           id={shareCardId}
@@ -374,12 +393,14 @@ export function ReportActionsPanel({
           </div>
 
           {publishError ? (
-            <p
-              role="alert"
-              className="mt-3 rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs font-medium text-destructive"
+            <Alert
+              variant="destructive"
+              className="mt-3 border-destructive/30 bg-destructive/10 px-3 py-2 text-xs font-medium"
             >
-              {publishError}
-            </p>
+              <AlertDescription className="text-xs text-destructive">
+                {publishError}
+              </AlertDescription>
+            </Alert>
           ) : null}
 
           {visibleShareUrl ? (
@@ -430,15 +451,15 @@ export function ReportActionsPanel({
               stays private.
             </p>
 
-            <div className="flex flex-col gap-1.5">
-              <label
+            <Field className="gap-1.5">
+              <FieldLabel
                 htmlFor={emailInputId}
                 className="text-xs font-medium text-foreground"
               >
                 Recipient email <span aria-hidden="true">*</span>
-              </label>
+              </FieldLabel>
               <div className="flex flex-col gap-2 sm:flex-row">
-                <input
+                <Input
                   id={emailInputId}
                   name="reportEmail"
                   type="email"
@@ -450,7 +471,6 @@ export function ReportActionsPanel({
                     if (emailStatus) setEmailStatus(null);
                   }}
                   placeholder="you@company.com"
-                  className="submeter-control audit-field h-10 w-full min-w-0 rounded-lg border px-3 text-base text-foreground sm:text-sm"
                 />
                 <Button
                   type="submit"
@@ -462,29 +482,42 @@ export function ReportActionsPanel({
                   {emailBusy ? "Sending…" : "Email link"}
                 </Button>
               </div>
-            </div>
+            </Field>
 
             {emailStatus ? (
-              <div
+              <Alert
                 role={emailStatus.kind === "error" ? "alert" : "status"}
-                className={`rounded-md border px-3 py-2 text-xs leading-relaxed ${
+                variant={
+                  emailStatus.kind === "error" ? "destructive" : "default"
+                }
+                className={`px-3 py-2 text-xs leading-relaxed ${
                   emailStatus.kind === "error"
-                    ? "border-destructive/30 bg-destructive/10 text-destructive"
+                    ? "border-destructive/30 bg-destructive/10"
                     : emailStatus.kind === "pending"
                       ? "border-note-border bg-note-surface text-foreground"
                       : "border-primary/25 bg-accent text-accent-foreground"
                 }`}
               >
-                <p>{emailStatus.text}</p>
-                {emailStatus.kind === "error" && visibleShareUrl ? (
-                  <div className="mt-2 border-t border-destructive/20 pt-2">
-                    <CopyReportLink
-                      url={visibleShareUrl}
-                      label="Copy saved link instead"
-                    />
-                  </div>
-                ) : null}
-              </div>
+                <AlertDescription
+                  className={`text-xs leading-relaxed ${
+                    emailStatus.kind === "error"
+                      ? "text-destructive"
+                      : emailStatus.kind === "pending"
+                        ? "text-foreground"
+                        : "text-accent-foreground"
+                  }`}
+                >
+                  <p>{emailStatus.text}</p>
+                  {emailStatus.kind === "error" && visibleShareUrl ? (
+                    <div className="mt-2 border-t border-destructive/20 pt-2">
+                      <CopyReportLink
+                        url={visibleShareUrl}
+                        label="Copy saved link instead"
+                      />
+                    </div>
+                  ) : null}
+                </AlertDescription>
+              </Alert>
             ) : null}
           </form>
 
@@ -516,14 +549,14 @@ export function ReportActionsPanel({
               ) : null}
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div className="flex flex-col gap-1 sm:col-span-2">
-                  <label
+                <Field className="gap-1 sm:col-span-2">
+                  <FieldLabel
                     htmlFor={callEmailId}
                     className="text-xs font-medium text-foreground"
                   >
                     Work email <span aria-hidden="true">*</span>
-                  </label>
-                  <input
+                  </FieldLabel>
+                  <Input
                     id={callEmailId}
                     name="callEmail"
                     type="email"
@@ -535,18 +568,17 @@ export function ReportActionsPanel({
                       if (callStatus) setCallStatus(null);
                     }}
                     placeholder="founder@company.com"
-                    className="submeter-control audit-field h-10 w-full min-w-0 rounded-lg border px-3 text-base text-foreground sm:text-sm"
                   />
-                </div>
+                </Field>
 
-                <div className="flex flex-col gap-1">
-                  <label
+                <Field className="gap-1">
+                  <FieldLabel
                     htmlFor={callCompanyId}
                     className="text-xs font-medium text-foreground"
                   >
                     Company (optional)
-                  </label>
-                  <input
+                  </FieldLabel>
+                  <Input
                     id={callCompanyId}
                     name="company"
                     type="text"
@@ -556,18 +588,17 @@ export function ReportActionsPanel({
                       setCompany(event.target.value);
                     }}
                     placeholder="Acme AI"
-                    className="submeter-control audit-field h-10 w-full min-w-0 rounded-lg border px-3 text-base text-foreground sm:text-sm"
                   />
-                </div>
+                </Field>
 
-                <div className="flex flex-col gap-1">
-                  <label
+                <Field className="gap-1">
+                  <FieldLabel
                     htmlFor={callRoleId}
                     className="text-xs font-medium text-foreground"
                   >
                     Role (optional)
-                  </label>
-                  <input
+                  </FieldLabel>
+                  <Input
                     id={callRoleId}
                     name="role"
                     type="text"
@@ -577,34 +608,42 @@ export function ReportActionsPanel({
                       setRole(event.target.value);
                     }}
                     placeholder="CTO / Founding Engineer"
-                    className="submeter-control audit-field h-10 w-full min-w-0 rounded-lg border px-3 text-base text-foreground sm:text-sm"
                   />
-                </div>
+                </Field>
 
-                <div className="flex flex-col gap-1 sm:col-span-2">
-                  <label
+                <Field className="gap-1 sm:col-span-2">
+                  <FieldLabel
                     htmlFor={callSpendBandId}
                     className="text-xs font-medium text-foreground"
                   >
                     Total monthly LLM spend band (optional)
-                  </label>
-                  <select
-                    id={callSpendBandId}
+                  </FieldLabel>
+                  <Select
                     name="spendBand"
-                    value={spendBand}
-                    onChange={(event) => {
-                      setSpendBand(event.target.value);
+                    items={SPEND_BAND_ITEMS}
+                    value={spendBand || SPEND_BAND_EMPTY_VALUE}
+                    onValueChange={(nextValue) => {
+                      setSpendBand(
+                        !nextValue || nextValue === SPEND_BAND_EMPTY_VALUE
+                          ? ""
+                          : nextValue,
+                      );
                     }}
-                    className="submeter-control audit-field h-10 w-full min-w-0 rounded-lg border px-3 text-base text-foreground sm:text-sm"
                   >
-                    <option value="">Prefer not to say</option>
-                    {SPEND_BAND_OPTIONS.map((band) => (
-                      <option key={band} value={band}>
-                        {band}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                    <SelectTrigger id={callSpendBandId} className="w-full">
+                      <SelectValue placeholder="Prefer not to say" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectGroup>
+                        {SPEND_BAND_ITEMS.map((item) => (
+                          <SelectItem key={item.value} value={item.value}>
+                            {item.label}
+                          </SelectItem>
+                        ))}
+                      </SelectGroup>
+                    </SelectContent>
+                  </Select>
+                </Field>
               </div>
 
               <div className="pt-1">
@@ -620,16 +659,27 @@ export function ReportActionsPanel({
               </div>
 
               {callStatus ? (
-                <p
+                <Alert
                   role={callStatus.kind === "error" ? "alert" : "status"}
-                  className={`rounded-md border px-3 py-2 text-xs leading-relaxed ${
+                  variant={
+                    callStatus.kind === "error" ? "destructive" : "default"
+                  }
+                  className={`px-3 py-2 text-xs leading-relaxed ${
                     callStatus.kind === "error"
-                      ? "border-destructive/30 bg-destructive/10 text-destructive"
+                      ? "border-destructive/30 bg-destructive/10"
                       : "border-primary/25 bg-accent text-accent-foreground"
                   }`}
                 >
-                  {callStatus.text}
-                </p>
+                  <AlertDescription
+                    className={`text-xs leading-relaxed ${
+                      callStatus.kind === "error"
+                        ? "text-destructive"
+                        : "text-accent-foreground"
+                    }`}
+                  >
+                    {callStatus.text}
+                  </AlertDescription>
+                </Alert>
               ) : null}
             </form>
           ) : (
@@ -649,15 +699,15 @@ export function ReportActionsPanel({
                   : "Register interest in future price drops for this workload."}
               </p>
 
-              <div className="flex flex-col gap-1.5">
-                <label
+              <Field className="gap-1.5">
+                <FieldLabel
                   htmlFor={waitlistEmailId}
                   className="text-xs font-medium text-foreground"
                 >
                   Email for waitlist interest <span aria-hidden="true">*</span>
-                </label>
+                </FieldLabel>
                 <div className="flex flex-col gap-2 sm:flex-row">
-                  <input
+                  <Input
                     id={waitlistEmailId}
                     name="waitlistEmail"
                     type="email"
@@ -669,7 +719,6 @@ export function ReportActionsPanel({
                       if (waitlistStatus) setWaitlistStatus(null);
                     }}
                     placeholder="you@company.com"
-                    className="submeter-control audit-field h-10 w-full min-w-0 rounded-lg border px-3 text-base text-foreground sm:text-sm"
                   />
                   <Button
                     type="submit"
@@ -680,24 +729,35 @@ export function ReportActionsPanel({
                     {waitlistBusy ? "Saving…" : "Join waitlist"}
                   </Button>
                 </div>
-              </div>
+              </Field>
 
               {waitlistStatus ? (
-                <p
+                <Alert
                   role={waitlistStatus.kind === "error" ? "alert" : "status"}
-                  className={`rounded-md border px-3 py-2 text-xs leading-relaxed ${
+                  variant={
+                    waitlistStatus.kind === "error" ? "destructive" : "default"
+                  }
+                  className={`px-3 py-2 text-xs leading-relaxed ${
                     waitlistStatus.kind === "error"
-                      ? "border-destructive/30 bg-destructive/10 text-destructive"
+                      ? "border-destructive/30 bg-destructive/10"
                       : "border-primary/25 bg-accent text-accent-foreground"
                   }`}
                 >
-                  {waitlistStatus.text}
-                </p>
+                  <AlertDescription
+                    className={`text-xs leading-relaxed ${
+                      waitlistStatus.kind === "error"
+                        ? "text-destructive"
+                        : "text-accent-foreground"
+                    }`}
+                  >
+                    {waitlistStatus.text}
+                  </AlertDescription>
+                </Alert>
               ) : null}
             </form>
           )}
         </div>
-      </div>
+      </Card>
     </section>
   );
 }

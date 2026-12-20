@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, ShieldCheck } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import type { PublicReportDto } from "@/lib/public-report";
 import { snapshotToReportViewData } from "@/lib/report-view";
 import { BRAND_LOCKUP, BRAND_NAME, PARENT_BRAND_NAME } from "@/lib/site-config";
@@ -51,17 +53,18 @@ export function PublicReport({
           </Link>
 
           <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-            <Link
-              href="/#calculator"
-              prefetch={false}
-              className="audit-button touch-target inline-flex min-h-9 items-center gap-1.5 rounded-md bg-primary px-2.5 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary/90 sm:px-3 sm:text-sm"
+            <Button
+              render={<Link href="/#calculator" prefetch={false} />}
+              nativeButton={false}
+              className="touch-target min-h-9 px-2.5 py-2 text-xs font-semibold sm:px-3 sm:text-sm"
             >
               Run your own audit
               <ArrowRight
                 aria-hidden="true"
-                className="hidden size-4 sm:block"
+                data-icon="inline-end"
+                className="hidden sm:block"
               />
-            </Link>
+            </Button>
             <ThemeToggle />
           </div>
         </div>
@@ -75,7 +78,10 @@ export function PublicReport({
           <div className="flex min-w-0 flex-col gap-5 sm:gap-6">
             <div className="flex min-w-0 flex-col gap-2">
               <div className="max-w-2xl">
-                <div className="mb-2 inline-flex max-w-full items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium tabular-nums text-foreground">
+                <Badge
+                  variant="outline"
+                  className="mb-2 h-auto max-w-full gap-1.5 rounded-full bg-card px-3 py-1 text-xs font-medium whitespace-normal tabular-nums text-foreground"
+                >
                   <ShieldCheck
                     aria-hidden="true"
                     className="size-3.5 text-primary"
@@ -84,7 +90,7 @@ export function PublicReport({
                     Saved snapshot · Zero PII · Expires{" "}
                     {formatShortDate(report.expiresAt)}
                   </span>
-                </div>
+                </Badge>
                 <h1
                   id="public-report-heading"
                   className="display-ink text-3xl font-semibold tracking-tight sm:text-4xl"

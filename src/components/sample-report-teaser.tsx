@@ -1,3 +1,5 @@
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { CATALOG_CHECKED_ON } from "@/data/models";
 import { SUPPORT_TRIAGE_PRESET } from "@/lib/calculator-state";
 import { calculateWorkload } from "@/lib/cost-engine";
@@ -32,14 +34,16 @@ export function SampleReportTeaser() {
               synthetic usage.
             </p>
           </div>
-          <a
-            href="#calculator"
-            className="touch-target inline-flex items-center rounded-md border border-border bg-card px-3 py-2 text-sm font-semibold text-primary hover:bg-surface-subtle"
+          <Button
+            variant="outline"
+            render={<a href="#calculator" />}
+            nativeButton={false}
+            className="touch-target bg-card font-semibold text-primary hover:bg-surface-subtle"
           >
             Run your own estimate
-          </a>
+          </Button>
         </div>
-        <div className="submeter-card overflow-hidden rounded-xl border border-border bg-card">
+        <Card className="submeter-card gap-0 border border-border py-0 shadow-none ring-0">
           <div className="grid min-w-0 lg:grid-cols-[1.15fr_1fr]">
             <AnnualSavings amounts={estimate} />
             <MonthlySpend amounts={estimate} />
@@ -70,7 +74,7 @@ export function SampleReportTeaser() {
             Rates checked{" "}
             <time dateTime={CATALOG_CHECKED_ON}>{CATALOG_CHECKED_ON}</time>
           </p>
-        </div>
+        </Card>
       </div>
     </section>
   );

@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, FileX2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { SubmeterMark } from "@/components/submeter-mark";
 import { BRAND_NAME, PARENT_BRAND_NAME } from "@/lib/site-config";
 
@@ -30,7 +32,7 @@ export default function PublicReportNotFound() {
         tabIndex={-1}
         className="mx-auto flex w-full max-w-3xl flex-1 items-center px-4 py-16 sm:px-6"
       >
-        <div className="submeter-card flex w-full flex-col gap-4 rounded-xl border border-border bg-card p-6 sm:p-8">
+        <Card className="submeter-card flex w-full flex-col gap-4 border border-border p-6 shadow-none ring-0 sm:p-8">
           <div className="inline-flex size-10 items-center justify-center rounded-lg border border-border bg-surface-subtle text-foreground">
             <FileX2 aria-hidden="true" className="size-5 text-primary" />
           </div>
@@ -43,21 +45,26 @@ export default function PublicReportNotFound() {
             right in the calculator.
           </p>
           <div className="mt-2 flex flex-wrap gap-3">
-            <Link
-              href="/#calculator"
-              className="touch-target inline-flex items-center gap-1.5 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+            <Button
+              size="lg"
+              render={<Link href="/#calculator" />}
+              nativeButton={false}
+              className="touch-target rounded-lg px-5 font-semibold"
             >
               Run your own estimate
-              <ArrowRight aria-hidden="true" className="size-4" />
-            </Link>
-            <Link
-              href="/"
-              className="touch-target inline-flex items-center rounded-lg border border-input-border bg-card px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
+              <ArrowRight aria-hidden="true" data-icon="inline-end" />
+            </Button>
+            <Button
+              variant="outline"
+              size="lg"
+              render={<Link href="/" />}
+              nativeButton={false}
+              className="touch-target px-5"
             >
               Back to landing page
-            </Link>
+            </Button>
           </div>
-        </div>
+        </Card>
       </main>
     </>
   );
