@@ -11,9 +11,11 @@ import {
   Gauge,
   Layers3,
   ListChecks,
+  Percent,
   Quote,
   Share2,
   SlidersHorizontal,
+  type LucideIcon,
 } from "lucide-react";
 import { AuditDiagram } from "@/components/audit-diagram";
 import { AuditTrace } from "@/components/audit-trace";
@@ -50,17 +52,54 @@ const catalogProviderCount = new Set(
   MODEL_CATALOG.map(({ billingHost }) => billingHost),
 ).size;
 
-const mockTestimonials = [
-  {
-    role: "Fictional engineering lead",
-    quote:
-      "I’d use the cost breakdown to decide which workloads to test on a smaller model first.",
-  },
-  {
-    role: "Fictional startup founder",
-    quote:
-      "A shareable estimate would give us something concrete to review before committing to a change.",
-  },
+type MockTestimonial = {
+  role: string;
+  scenario: string;
+  quote: string;
+  icon: LucideIcon;
+};
+
+const featuredTestimonial: MockTestimonial = {
+  role: "Fictional engineering lead",
+  scenario: "Model evaluation",
+  quote:
+    "I’d start with the workload where a smaller model has the most room to save, then test it against our hardest requests before switching.",
+  icon: GitBranch,
+};
+
+const testimonialColumns: readonly (readonly MockTestimonial[])[] = [
+  [
+    {
+      role: "Fictional platform engineer",
+      scenario: "Prompt caching",
+      quote:
+        "Most of our support prompts start with the same instructions. I’d use the estimate to see whether that prefix is worth caching.",
+      icon: Layers3,
+    },
+    {
+      role: "Fictional startup founder",
+      scenario: "Budget planning",
+      quote:
+        "The before-and-after spend gives me a number to bring into planning. The report also shows which assumptions we’d need to verify before budgeting for those savings.",
+      icon: Gauge,
+    },
+  ],
+  [
+    {
+      role: "Fictional operations lead",
+      scenario: "Batch processing",
+      quote:
+        "Our overnight classification jobs can wait. I’d check what changes if we move just those calls to batch pricing and keep the live queue as it is.",
+      icon: SlidersHorizontal,
+    },
+    {
+      role: "Fictional product manager",
+      scenario: "Team review",
+      quote:
+        "I’d share the report so engineering and finance could review the same inputs before deciding what to try.",
+      icon: Share2,
+    },
+  ],
 ];
 
 function CatalogEvidence() {
@@ -136,44 +175,148 @@ function CatalogEvidence() {
   );
 }
 
+function MeterlineCommitment() {
+  return (
+    <section
+      aria-labelledby="meterline-commitment-heading"
+      className="border-t border-border bg-card"
+    >
+      <div className="landing-rail landing-junction mx-auto w-full max-w-6xl px-4 py-5 sm:px-6 lg:px-8">
+        <div className="relative isolate overflow-hidden rounded-xl border border-border bg-[linear-gradient(110deg,var(--card)_12%,var(--savings-well)_74%,color-mix(in_oklab,var(--chart-1)_13%,var(--card)))] p-5 sm:p-6">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 320 152"
+            preserveAspectRatio="xMaxYMid slice"
+            className="pointer-events-none absolute inset-y-0 right-0 -z-10 h-full w-2/3 max-w-88 text-[var(--savings-text)] opacity-15 mask-[linear-gradient(to_right,transparent,black_40%)] sm:opacity-30"
+          >
+            <g fill="none" stroke="currentColor">
+              <path d="M0 24h132l24 24h50m-206 28h206M0 128h132l24-24h50m64-56h50m-50 28h50m-50 28h50M100 0v152M292 0v152" />
+              <path d="M45 0v24m27 52v76m56-76v52m51-128v48m0 56v48" />
+              <rect
+                x="206"
+                y="44"
+                width="64"
+                height="64"
+                rx="10"
+                fill="var(--savings-well)"
+              />
+              <path d="m226 88 24-24" strokeWidth="1.5" />
+              <circle cx="229" cy="67" r="4" />
+              <circle cx="247" cy="85" r="4" />
+              <path
+                d="M97 21h6v6h-6zm0 52h6v6h-6zm0 52h6v6h-6zm79-80h6v6h-6zm113 28h6v6h-6z"
+                fill="var(--savings-well)"
+              />
+            </g>
+          </svg>
+          <div className="flex min-w-0 items-start gap-3 sm:gap-4">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-[var(--savings-text)] sm:size-10">
+              <Percent aria-hidden="true" className="size-4" />
+            </span>
+            <div className="min-w-0">
+              <h2
+                id="meterline-commitment-heading"
+                className="text-lg font-semibold tracking-tight text-foreground sm:text-xl"
+              >
+                Meterline’s 20% commitment basis
+              </h2>
+              <p className="mt-1.5 max-w-[62ch] text-sm leading-relaxed text-foreground">
+                This hypothetical scenario assumes Meterline can cover all
+                remaining optimized spend at 20% below the applicable list
+                rates. The report shows it separately from self-serve savings.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function TestimonialQuote({
+  testimonial: { role, scenario, quote, icon: Icon },
+  featured = false,
+}: {
+  testimonial: MockTestimonial;
+  featured?: boolean;
+}) {
+  return (
+    <figure
+      className={
+        featured
+          ? "min-w-0 border-t border-border pt-5"
+          : "submeter-card min-w-0 rounded-xl border border-border bg-card p-4 shadow-sm sm:p-5"
+      }
+    >
+      {featured ? (
+        <Quote aria-hidden="true" className="mb-3 size-5 text-signal" />
+      ) : null}
+      <blockquote
+        className={
+          featured
+            ? "text-base leading-relaxed text-foreground"
+            : "text-sm leading-relaxed text-foreground"
+        }
+      >
+        <p>{quote}</p>
+      </blockquote>
+      <figcaption className="mt-4 flex min-w-0 items-center gap-2.5">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-signal-surface text-signal">
+          <Icon aria-hidden="true" className="size-4" />
+        </span>
+        <span className="min-w-0 text-xs">
+          <span className="block font-semibold text-foreground">{role}</span>
+          <span className="mt-0.5 block text-muted-foreground">{scenario}</span>
+        </span>
+      </figcaption>
+    </figure>
+  );
+}
+
 function IllustrativeSocialProof() {
   return (
     <section
       aria-labelledby="social-proof-heading"
-      className="border-t border-border bg-surface-subtle"
+      className="bg-surface-subtle"
     >
-      <div className="landing-rail mx-auto grid w-full max-w-6xl gap-6 px-4 py-10 sm:px-6 sm:py-12 lg:grid-cols-[1fr_1.6fr] lg:items-start lg:px-8">
-        <div className="min-w-0">
-          <Badge
-            variant="outline"
-            className="border-note-border bg-note-surface text-note-foreground"
-          >
-            Mock testimonials
-          </Badge>
-          <h2
-            id="social-proof-heading"
-            className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl"
-          >
-            How teams could use Submeter
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            Illustrative placeholder quotes from fictional roles.
-          </p>
-        </div>
-        <div className="grid min-w-0 gap-3 sm:grid-cols-2">
-          {mockTestimonials.map(({ role, quote }) => (
-            <figure
-              key={role}
-              className="submeter-card flex min-w-0 flex-col rounded-xl border border-border bg-card p-5"
+      <div className="landing-rail landing-junction mx-auto grid w-full max-w-6xl gap-6 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-[1fr_1.75fr] lg:items-center lg:gap-12 lg:px-8">
+        <div className="min-w-0 space-y-6">
+          <div>
+            <Badge
+              variant="outline"
+              className="border-note-border bg-note-surface text-note-foreground transition-none"
             >
-              <Quote aria-hidden="true" className="size-4 text-signal" />
-              <blockquote className="mt-3 pb-4 text-sm leading-relaxed text-foreground">
-                <p>{quote}</p>
-              </blockquote>
-              <figcaption className="mt-auto border-t border-border pt-3 text-xs font-medium text-muted-foreground">
-                {role}
-              </figcaption>
-            </figure>
+              Mock testimonials
+            </Badge>
+            <h2
+              id="social-proof-heading"
+              className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl"
+            >
+              How teams could use Submeter
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              Illustrative placeholder quotes from fictional roles.
+            </p>
+          </div>
+          <TestimonialQuote testimonial={featuredTestimonial} featured />
+        </div>
+        <div className="relative isolate grid min-w-0 gap-3 sm:grid-cols-2">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -inset-3 -z-10 bg-[radial-gradient(circle,currentColor_1px,transparent_1px)] bg-size-[12px_12px] text-signal opacity-20 mask-[radial-gradient(ellipse,black_40%,transparent_78%)] sm:-inset-5"
+          />
+          {testimonialColumns.map((column) => (
+            <div
+              key={column.map(({ role }) => role).join("/")}
+              className="grid min-w-0 content-start gap-3 sm:last:pt-8"
+            >
+              {column.map((testimonial) => (
+                <TestimonialQuote
+                  key={testimonial.role}
+                  testimonial={testimonial}
+                />
+              ))}
+            </div>
           ))}
         </div>
       </div>
@@ -276,7 +419,7 @@ function LandingFaq({ supportEmail }: { supportEmail: string }) {
       aria-labelledby="faq-heading"
       className="border-y border-border bg-card"
     >
-      <div className="landing-rail mx-auto grid w-full max-w-6xl gap-4 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-[1fr_1.85fr] lg:gap-10 lg:px-8">
+      <div className="landing-rail landing-junction mx-auto grid w-full max-w-6xl gap-4 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-[1fr_1.85fr] lg:gap-10 lg:px-8">
         <h2
           id="faq-heading"
           className="self-start text-2xl font-semibold tracking-tight text-foreground sm:text-3xl"
@@ -316,7 +459,7 @@ function CalculatorSectionFallback() {
     <section
       id="calculator"
       aria-labelledby="calculator-fallback-heading"
-      className="landing-rail mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8"
+      className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8"
     >
       <div className="mb-6">
         <h2
@@ -385,7 +528,7 @@ export default function Home() {
           aria-labelledby="hero-heading"
           className="landing-hero border-b border-border"
         >
-          <div className="landing-rail mx-auto w-full max-w-6xl">
+          <div className="landing-rail landing-junction mx-auto w-full max-w-6xl">
             <div className="grid min-w-0 items-center gap-4 px-4 pt-10 sm:px-6 lg:grid-cols-[1fr_1.08fr] lg:gap-5 lg:px-8 lg:py-12">
               <div className="min-w-0">
                 <h1
@@ -466,9 +609,11 @@ export default function Home() {
         </section>
 
         {/* Interactive Calculator Workspace */}
-        <Suspense fallback={<CalculatorSectionFallback />}>
-          <CalculatorSection />
-        </Suspense>
+        <div className="landing-rail landing-junction mx-auto w-full max-w-6xl">
+          <Suspense fallback={<CalculatorSectionFallback />}>
+            <CalculatorSection />
+          </Suspense>
+        </div>
 
         <section
           className="border-t border-border bg-card"
@@ -565,13 +710,14 @@ export default function Home() {
           </div>
         </section>
 
+        <MeterlineCommitment />
         <SampleReportTeaser />
         <IllustrativeSocialProof />
         <LandingFaq supportEmail={supportEmail} />
       </main>
 
       <footer className="bg-card">
-        <div className="landing-rail mx-auto grid w-full max-w-6xl gap-4 px-4 py-6 sm:grid-cols-[1fr_auto] sm:items-center sm:px-6 lg:px-8">
+        <div className="landing-rail landing-junction mx-auto grid w-full max-w-6xl gap-4 px-4 py-6 sm:grid-cols-[1fr_auto] sm:items-center sm:px-6 lg:px-8">
           <div className="flex items-center gap-2.5">
             <SubmeterMark className="size-7 shrink-0" />
             <div>
