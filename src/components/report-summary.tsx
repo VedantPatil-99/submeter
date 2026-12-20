@@ -1,5 +1,6 @@
-import { ArrowDownRight, ChartNoAxesColumn } from "lucide-react";
+import { ArrowDownRight } from "lucide-react";
 import { formatSavingsPercent, formatUsd } from "@/lib/report-view";
+import { AuditTrace } from "./audit-trace";
 
 interface ReportAmounts {
   readonly currentMonthly: string;
@@ -17,56 +18,95 @@ export function AnnualSavings({
     amounts.currentMonthly,
     amounts.monthlySavings,
   );
+  const hasSavings = Number(amounts.monthlySavings) > 0;
 
   return (
-    <dl className="min-w-0">
-      <dt className="flex items-center gap-2 text-sm font-semibold text-foreground">
-        <ArrowDownRight aria-hidden="true" className="size-4 text-signal" />
-        Estimated annual savings
-      </dt>
-      <dd className="report-amount mt-3 font-heading font-semibold tabular-nums text-signal">
-        {formatUsd(amounts.annualSavings)}
-      </dd>
-      <dd className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm tabular-nums">
-        <span className="font-semibold text-foreground">
-          {formatUsd(amounts.monthlySavings)}/mo saved
-        </span>
-        {percent === "0.0%" ? null : (
-          <span className="rounded-full bg-card px-2.5 py-1 text-xs font-semibold text-signal">
-            {percent} lower
+    <div className="audit-savings min-w-0 p-5 sm:p-7">
+      <div
+        aria-hidden="true"
+        className="audit-grid pointer-events-none absolute inset-0 text-[var(--audit-trace)] opacity-20"
+      />
+      {hasSavings ? (
+        <AuditTrace
+          variant="savings"
+          className="pointer-events-none absolute right-1 bottom-2 w-[48%] max-w-60 text-[var(--audit-trace)] opacity-20 sm:right-4 sm:opacity-78"
+        />
+      ) : null}
+      <dl className="relative min-w-0">
+        <dt className="text-sm font-medium text-[var(--audit-paper-muted)]">
+          Estimated annual savings
+        </dt>
+        <dd
+          className={`report-amount mt-2 font-heading font-semibold tabular-nums ${hasSavings ? "text-[var(--audit-savings-bright)]" : ""}`}
+        >
+          {formatUsd(amounts.annualSavings)}
+        </dd>
+        <dd className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm tabular-nums">
+          <span className="font-semibold">
+            {formatUsd(amounts.monthlySavings)}/mo saved
           </span>
-        )}
-      </dd>
-      <dd className="mt-3 text-xs text-muted-foreground">
-        Monthly savings × 12 at constant volume
-      </dd>
-    </dl>
+          {hasSavings ? (
+            <span className="inline-flex items-center gap-1 rounded-md border border-[var(--audit-savings-bright)]/40 px-2 py-0.5 text-xs font-semibold text-[var(--audit-savings-bright)]">
+              <ArrowDownRight
+                aria-hidden="true"
+                className="size-3.5 shrink-0"
+              />
+              {percent} lower per month
+            </span>
+          ) : null}
+        </dd>
+        <dd className="mt-4 text-xs text-[var(--audit-paper-muted)]">
+          Monthly savings × 12 at constant volume
+        </dd>
+      </dl>
+    </div>
   );
 }
 
 export function MonthlySpend({ amounts }: { readonly amounts: ReportAmounts }) {
+  const hasSavings = Number(amounts.monthlySavings) > 0;
+  const spend = [
+    {
+      label: "Current · list rate",
+      value: amounts.currentMonthly,
+      highlight: false,
+    },
+    {
+      label: "Optimized",
+      value: amounts.optimizedMonthly,
+      highlight: hasSavings,
+    },
+  ];
+  const largestSpend =
+    Math.max(...spend.map(({ value }) => Number(value))) || 1;
+
   return (
-    <div className="min-w-0">
-      <p className="flex items-center gap-2 text-sm font-semibold text-foreground">
-        <ChartNoAxesColumn
-          aria-hidden="true"
-          className="size-4 text-muted-foreground"
-        />
-        Monthly spend
-      </p>
-      <dl className="mt-2 divide-y divide-border tabular-nums">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 py-2">
-          <dt className="text-xs text-muted-foreground">Current · list rate</dt>
-          <dd className="wrap-anywhere text-lg font-semibold tracking-tight">
-            {formatUsd(amounts.currentMonthly)}
-          </dd>
-        </div>
-        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 pt-2">
-          <dt className="text-xs text-muted-foreground">Optimized</dt>
-          <dd className="wrap-anywhere text-lg font-semibold tracking-tight">
-            {formatUsd(amounts.optimizedMonthly)}
-          </dd>
-        </div>
+    <div className="min-w-0 bg-card p-5 sm:p-7">
+      <p className="text-sm font-semibold text-foreground">Monthly spend</p>
+      <dl className="mt-3 space-y-3 tabular-nums">
+        {spend.map(({ label, value, highlight }) => (
+          <div key={label}>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+              <dt className="text-xs font-medium text-muted-foreground">
+                {label}
+              </dt>
+              <dd
+                className={`wrap-anywhere text-lg font-semibold tracking-tight ${highlight ? "text-[var(--savings-text)]" : "text-foreground"}`}
+              >
+                {formatUsd(value)}
+              </dd>
+            </div>
+            <div
+              aria-hidden="true"
+              className={`mt-1.5 h-2.5 overflow-hidden rounded-sm ${highlight ? "bg-[var(--savings-well)]" : "bg-surface-subtle"}`}
+            >
+              <div
+                className={`h-full rounded-sm ${highlight ? "bg-[var(--savings-text)]" : "bg-foreground"}`}
+                style={{ width: `${(Number(value) / largestSpend) * 100}%` }}
+              />
+            </div>
+          </div>
+        ))}
       </dl>
     </div>
   );

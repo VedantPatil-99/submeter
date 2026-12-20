@@ -268,7 +268,7 @@ export function CalculatorLineCard({
               className={`submeter-control h-11 w-full min-w-0 rounded-lg border px-3 text-base text-foreground sm:text-sm ${
                 needsConfirm("skuId")
                   ? "border-note-border bg-note-surface"
-                  : "border-input-border bg-input"
+                  : "audit-field"
               }`}
             >
               <option value="">Select current model…</option>
@@ -345,7 +345,7 @@ export function CalculatorLineCard({
                 className={`submeter-control h-11 w-full min-w-0 rounded-lg border pr-20 pl-3 font-mono text-base tabular-nums text-foreground placeholder:font-sans placeholder:text-muted-foreground sm:text-sm ${
                   needsConfirm("requestsPerMonth")
                     ? "border-note-border bg-note-surface"
-                    : "border-input-border bg-input"
+                    : "audit-field"
                 }`}
               />
               <span
@@ -408,7 +408,7 @@ export function CalculatorLineCard({
               className={`submeter-control h-11 w-full min-w-0 rounded-lg border px-3 text-base text-foreground sm:text-sm ${
                 needsConfirm("task")
                   ? "border-note-border bg-note-surface"
-                  : "border-input-border bg-input"
+                  : "audit-field"
               }`}
             >
               {line.task === "" ? (
@@ -503,7 +503,7 @@ export function CalculatorLineCard({
                 className={`submeter-control h-11 w-full min-w-0 rounded-lg border px-3 font-mono text-base tabular-nums text-foreground placeholder:font-sans placeholder:text-muted-foreground sm:text-sm ${
                   needsConfirm("inputTokens")
                     ? "border-note-border bg-note-surface"
-                    : "border-input-border bg-input"
+                    : "audit-field"
                 }`}
               />
               {errors.inputTokens ? (
@@ -565,7 +565,7 @@ export function CalculatorLineCard({
                 className={`submeter-control h-11 w-full min-w-0 rounded-lg border px-3 font-mono text-base tabular-nums text-foreground placeholder:font-sans placeholder:text-muted-foreground sm:text-sm ${
                   needsConfirm("outputTokens")
                     ? "border-note-border bg-note-surface"
-                    : "border-input-border bg-input"
+                    : "audit-field"
                 }`}
               />
               {errors.outputTokens ? (
@@ -714,7 +714,7 @@ export function CalculatorLineCard({
                     "repeatedPrefixPercent",
                   )
                 }
-                className="submeter-control h-9 w-16 rounded-md border border-input-border bg-input px-2 text-right font-mono text-base tabular-nums text-foreground sm:text-sm"
+                className="submeter-control audit-field h-9 w-16 rounded-md border px-2 text-right font-mono text-base tabular-nums text-foreground sm:text-sm"
               />
             </div>
             <input
@@ -765,7 +765,7 @@ export function CalculatorLineCard({
                     "batchablePercent",
                   )
                 }
-                className="submeter-control h-9 w-16 rounded-md border border-input-border bg-input px-2 text-right font-mono text-base tabular-nums text-foreground sm:text-sm"
+                className="submeter-control audit-field h-9 w-16 rounded-md border px-2 text-right font-mono text-base tabular-nums text-foreground sm:text-sm"
               />
             </div>
             <input

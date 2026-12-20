@@ -15,6 +15,7 @@ import {
   type ValidatedWorkloadLine,
 } from "@/lib/calculator-state";
 import { describeCtaTier, type ReportViewData } from "@/lib/report-view";
+import { AuditTrace } from "./audit-trace";
 import { CopyReportLink } from "./copy-report-link";
 
 const SPEND_BAND_OPTIONS = [
@@ -319,372 +320,383 @@ export function ReportActionsPanel({
     <section
       id="report-actions"
       aria-label="Share, email, and follow-up options"
-      className="flex min-w-0 flex-col gap-3 border-t border-border pt-5"
+      className="audit-edge flex min-w-0 flex-col gap-4 border-t border-border pt-5"
     >
-      <h3 className="text-xl font-semibold tracking-tight">
-        Share &amp; follow up
-      </h3>
-      {/* Publish & Share Report Card */}
-      <div
-        id={shareCardId}
-        className="submeter-card min-w-0 rounded-xl border border-border bg-card p-4 sm:p-5"
-      >
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="max-w-2xl">
-            <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-              <Share2 aria-hidden="true" className="size-4 text-primary" />
-              <span>Unlisted report link</span>
+      <div>
+        <h3 className="text-xl font-semibold tracking-tight sm:text-2xl">
+          Share &amp; follow up
+        </h3>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Keep a copy of this estimate or send it to someone reviewing the bill
+          with you.
+        </p>
+      </div>
+      <div className="submeter-card grid min-w-0 rounded-xl border border-border bg-card lg:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)]">
+        {/* Publish & Share Report Card */}
+        <div
+          id={shareCardId}
+          className="landing-hero relative isolate min-w-0 overflow-hidden rounded-t-xl border-b border-border p-4 sm:p-6 lg:rounded-tr-none lg:rounded-bl-xl lg:border-r lg:border-b-0"
+        >
+          <div
+            aria-hidden="true"
+            className="audit-grid pointer-events-none absolute inset-0 -z-10 text-primary opacity-12"
+          />
+          <div className="flex min-w-0 flex-col items-start gap-4">
+            <div className="max-w-2xl">
+              <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                <Share2 aria-hidden="true" className="size-4 text-primary" />
+                <span>Unlisted report link</span>
+              </div>
+              <p
+                id={shareDisclosureId}
+                className="mt-2 max-w-[44ch] text-sm leading-relaxed text-muted-foreground"
+              >
+                Anyone with the link can see model names, task categories,
+                volumes, assumptions, and savings for 90 days. Contact details
+                and raw descriptions stay private.
+              </p>
             </div>
-            <p
-              id={shareDisclosureId}
-              className="mt-1 text-xs leading-relaxed text-muted-foreground"
+
+            <Button
+              type="button"
+              size="lg"
+              disabled={publishing || isStale}
+              aria-describedby={shareDisclosureId}
+              onClick={handlePublishClick}
+              className="touch-target shrink-0"
             >
-              Anyone with the link can see model names, task categories,
-              volumes, assumptions, and savings for 90 days. Contact details and
-              raw descriptions stay private.
-            </p>
+              {publishing
+                ? "Saving snapshot…"
+                : publishedReport
+                  ? "Report saved"
+                  : "Save & Share Report"}
+            </Button>
           </div>
 
-          <Button
-            type="button"
-            size="lg"
-            disabled={publishing || isStale}
-            aria-describedby={shareDisclosureId}
-            onClick={handlePublishClick}
-            className="touch-target shrink-0"
-          >
-            {publishing
-              ? "Saving snapshot…"
-              : publishedReport
-                ? "Report saved"
-                : "Save & Share Report"}
-          </Button>
+          {publishError ? (
+            <p
+              role="alert"
+              className="mt-3 rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs font-medium text-destructive"
+            >
+              {publishError}
+            </p>
+          ) : null}
+
+          {visibleShareUrl ? (
+            <div className="mt-4 flex flex-col gap-2.5 rounded-lg border border-primary/30 bg-card p-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+                <span className="font-semibold text-foreground">
+                  Shareable report link
+                </span>
+                {publishedReport ? (
+                  <span className="font-mono tabular-nums">
+                    Expires {formatExpiryDate(publishedReport.expiresAt)}
+                  </span>
+                ) : null}
+              </div>
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <a
+                  href={visibleShareUrl}
+                  className="min-w-0 break-all font-mono text-xs text-primary underline underline-offset-4 hover:text-accent-foreground"
+                >
+                  {visibleShareUrl}
+                </a>
+                <CopyReportLink url={visibleShareUrl} />
+              </div>
+            </div>
+          ) : (
+            <AuditTrace
+              variant="share"
+              className="pointer-events-none mt-5 ml-auto hidden h-auto w-56 text-signal sm:block"
+            />
+          )}
         </div>
 
-        {publishError ? (
-          <p
-            role="alert"
-            className="mt-3 rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs font-medium text-destructive"
-          >
-            {publishError}
-          </p>
-        ) : null}
-
-        {visibleShareUrl ? (
-          <div className="mt-4 flex flex-col gap-2.5 rounded-lg border border-primary/30 bg-card p-3.5">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-              <span className="font-semibold text-foreground">
-                Shareable report link
-              </span>
-              {publishedReport ? (
-                <span className="font-mono tabular-nums">
-                  Expires {formatExpiryDate(publishedReport.expiresAt)}
-                </span>
-              ) : null}
-            </div>
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-              <a
-                href={visibleShareUrl}
-                className="min-w-0 break-all font-mono text-xs text-primary underline underline-offset-4 hover:text-accent-foreground"
-              >
-                {visibleShareUrl}
-              </a>
-              <CopyReportLink url={visibleShareUrl} />
-            </div>
-          </div>
-        ) : null}
-      </div>
-
-      {/* Contextual Lead & Transactional Email Grid */}
-      <div className="grid min-w-0 grid-cols-1 gap-3 lg:grid-cols-2">
-        {/* Always-available Email this report */}
-        <form
-          onSubmit={handleEmailSubmit}
-          aria-labelledby={emailHeadingId}
-          noValidate
-          className={`submeter-card flex min-w-0 flex-col gap-3 rounded-xl border p-4 sm:p-5 ${
-            cta.id === "save-share"
-              ? "border-primary/40 bg-card"
-              : "border-border bg-card"
-          }`}
-        >
-          <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-            <Mail aria-hidden="true" className="size-4 text-primary" />
-            <h3 id={emailHeadingId}>Email this report</h3>
-          </div>
-          <p className="text-xs leading-relaxed text-muted-foreground">
-            Creates a link if needed and sends one report email. Your address
-            stays private.
-          </p>
-
-          <div className="flex flex-col gap-1.5">
-            <label
-              htmlFor={emailInputId}
-              className="text-xs font-medium text-foreground"
-            >
-              Recipient email <span aria-hidden="true">*</span>
-            </label>
-            <div className="flex flex-col gap-2 sm:flex-row">
-              <input
-                id={emailInputId}
-                name="reportEmail"
-                type="email"
-                autoComplete="email"
-                required
-                value={reportEmail}
-                onChange={(event) => {
-                  setReportEmail(event.target.value);
-                  if (emailStatus) setEmailStatus(null);
-                }}
-                placeholder="you@company.com"
-                className="submeter-control h-10 w-full min-w-0 rounded-lg border border-input-border bg-input px-3 text-base text-foreground sm:text-sm"
-              />
-              <Button
-                type="submit"
-                variant={cta.id === "save-share" ? "default" : "secondary"}
-                disabled={emailBusy || publishing || isStale}
-                aria-describedby={shareDisclosureId}
-                className="touch-target shrink-0"
-              >
-                {emailBusy ? "Sending…" : "Email link"}
-              </Button>
-            </div>
-          </div>
-
-          {emailStatus ? (
-            <div
-              role={emailStatus.kind === "error" ? "alert" : "status"}
-              className={`rounded-md border px-3 py-2 text-xs leading-relaxed ${
-                emailStatus.kind === "error"
-                  ? "border-destructive/30 bg-destructive/10 text-destructive"
-                  : emailStatus.kind === "pending"
-                    ? "border-note-border bg-note-surface text-foreground"
-                    : "border-primary/25 bg-accent text-accent-foreground"
-              }`}
-            >
-              <p>{emailStatus.text}</p>
-              {emailStatus.kind === "error" && visibleShareUrl ? (
-                <div className="mt-2 border-t border-destructive/20 pt-2">
-                  <CopyReportLink
-                    url={visibleShareUrl}
-                    label="Copy saved link instead"
-                  />
-                </div>
-              ) : null}
-            </div>
-          ) : null}
-        </form>
-
-        {/* Contextual primary CTA: Meterline call (> $1k) OR Price-drop waitlist */}
-        {cta.id === "meterline-call" ? (
+        {/* Contextual Lead & Transactional Email Grid */}
+        <div className="min-w-0 divide-y divide-border">
+          {/* Always-available Email this report */}
           <form
-            onSubmit={handleCallSubmit}
-            aria-labelledby={callHeadingId}
+            onSubmit={handleEmailSubmit}
+            aria-labelledby={emailHeadingId}
             noValidate
-            className="submeter-card flex min-w-0 flex-col gap-3 rounded-xl border border-border bg-signal-surface p-4 sm:p-5 lg:order-first"
+            className="flex min-w-0 flex-col gap-3 p-4 sm:p-6"
           >
             <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-              <PhoneCall aria-hidden="true" className="size-4 text-signal" />
-              <h3 id={callHeadingId}>Request a Meterline walkthrough</h3>
+              <Mail aria-hidden="true" className="size-4 text-primary" />
+              <h3 id={emailHeadingId}>Email this report</h3>
             </div>
             <p className="text-xs leading-relaxed text-muted-foreground">
-              Self-serve savings exceed $1,000/mo. Ask about committed rates.
-            </p>
-            {!publishedReport ? (
-              <p className="text-xs leading-relaxed text-muted-foreground">
-                <a
-                  href={`#${shareCardId}`}
-                  className="font-semibold text-primary underline underline-offset-4"
-                >
-                  Create a share link
-                </a>{" "}
-                to attach this estimate to your call request.
-              </p>
-            ) : null}
-
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="flex flex-col gap-1 sm:col-span-2">
-                <label
-                  htmlFor={callEmailId}
-                  className="text-xs font-medium text-foreground"
-                >
-                  Work email <span aria-hidden="true">*</span>
-                </label>
-                <input
-                  id={callEmailId}
-                  name="callEmail"
-                  type="email"
-                  autoComplete="email"
-                  required
-                  value={callEmail}
-                  onChange={(event) => {
-                    setCallEmail(event.target.value);
-                    if (callStatus) setCallStatus(null);
-                  }}
-                  placeholder="founder@company.com"
-                  className="submeter-control h-10 w-full min-w-0 rounded-lg border border-input-border bg-input px-3 text-base text-foreground sm:text-sm"
-                />
-              </div>
-
-              <div className="flex flex-col gap-1">
-                <label
-                  htmlFor={callCompanyId}
-                  className="text-xs font-medium text-foreground"
-                >
-                  Company (optional)
-                </label>
-                <input
-                  id={callCompanyId}
-                  name="company"
-                  type="text"
-                  maxLength={80}
-                  value={company}
-                  onChange={(event) => {
-                    setCompany(event.target.value);
-                  }}
-                  placeholder="Acme AI"
-                  className="submeter-control h-10 w-full min-w-0 rounded-lg border border-input-border bg-input px-3 text-base text-foreground sm:text-sm"
-                />
-              </div>
-
-              <div className="flex flex-col gap-1">
-                <label
-                  htmlFor={callRoleId}
-                  className="text-xs font-medium text-foreground"
-                >
-                  Role (optional)
-                </label>
-                <input
-                  id={callRoleId}
-                  name="role"
-                  type="text"
-                  maxLength={80}
-                  value={role}
-                  onChange={(event) => {
-                    setRole(event.target.value);
-                  }}
-                  placeholder="CTO / Founding Engineer"
-                  className="submeter-control h-10 w-full min-w-0 rounded-lg border border-input-border bg-input px-3 text-base text-foreground sm:text-sm"
-                />
-              </div>
-
-              <div className="flex flex-col gap-1 sm:col-span-2">
-                <label
-                  htmlFor={callSpendBandId}
-                  className="text-xs font-medium text-foreground"
-                >
-                  Total monthly LLM spend band (optional)
-                </label>
-                <select
-                  id={callSpendBandId}
-                  name="spendBand"
-                  value={spendBand}
-                  onChange={(event) => {
-                    setSpendBand(event.target.value);
-                  }}
-                  className="submeter-control h-10 w-full min-w-0 rounded-lg border border-input-border bg-input px-3 text-base text-foreground sm:text-sm"
-                >
-                  <option value="">Prefer not to say</option>
-                  {SPEND_BAND_OPTIONS.map((band) => (
-                    <option key={band} value={band}>
-                      {band}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            <div className="pt-1">
-              <Button
-                type="submit"
-                disabled={callBusy || publishing || isStale || !publishedReport}
-                className="touch-target"
-              >
-                {callBusy ? "Submitting request…" : cta.submitLabel}
-              </Button>
-            </div>
-
-            {callStatus ? (
-              <p
-                role={callStatus.kind === "error" ? "alert" : "status"}
-                className={`rounded-md border px-3 py-2 text-xs leading-relaxed ${
-                  callStatus.kind === "error"
-                    ? "border-destructive/30 bg-destructive/10 text-destructive"
-                    : "border-primary/25 bg-accent text-accent-foreground"
-                }`}
-              >
-                {callStatus.text}
-              </p>
-            ) : null}
-          </form>
-        ) : (
-          <form
-            onSubmit={handleWaitlistSubmit}
-            aria-labelledby={waitlistHeadingId}
-            noValidate
-            className={`submeter-card flex min-w-0 flex-col gap-3 rounded-xl border p-4 sm:p-5 ${
-              cta.id === "price-drop"
-                ? "border-primary/40 bg-card"
-                : "border-border bg-card"
-            }`}
-          >
-            <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-              <Sparkles aria-hidden="true" className="size-4 text-primary" />
-              <h3 id={waitlistHeadingId}>Join price-drop waitlist</h3>
-            </div>
-            <p className="text-xs leading-relaxed text-muted-foreground">
-              {cta.id === "price-drop"
-                ? "Savings are under $50/mo at current rates. Register interest in future price drops."
-                : "Register interest in future price drops for this workload."}
+              Creates a link if needed and sends one report email. Your address
+              stays private.
             </p>
 
             <div className="flex flex-col gap-1.5">
               <label
-                htmlFor={waitlistEmailId}
+                htmlFor={emailInputId}
                 className="text-xs font-medium text-foreground"
               >
-                Email for waitlist interest <span aria-hidden="true">*</span>
+                Recipient email <span aria-hidden="true">*</span>
               </label>
               <div className="flex flex-col gap-2 sm:flex-row">
                 <input
-                  id={waitlistEmailId}
-                  name="waitlistEmail"
+                  id={emailInputId}
+                  name="reportEmail"
                   type="email"
                   autoComplete="email"
                   required
-                  value={waitlistEmail}
+                  value={reportEmail}
                   onChange={(event) => {
-                    setWaitlistEmail(event.target.value);
-                    if (waitlistStatus) setWaitlistStatus(null);
+                    setReportEmail(event.target.value);
+                    if (emailStatus) setEmailStatus(null);
                   }}
                   placeholder="you@company.com"
-                  className="submeter-control h-10 w-full min-w-0 rounded-lg border border-input-border bg-input px-3 text-base text-foreground sm:text-sm"
+                  className="submeter-control audit-field h-10 w-full min-w-0 rounded-lg border px-3 text-base text-foreground sm:text-sm"
                 />
                 <Button
                   type="submit"
-                  variant={cta.id === "price-drop" ? "default" : "outline"}
-                  disabled={waitlistBusy}
+                  variant={cta.id === "save-share" ? "default" : "secondary"}
+                  disabled={emailBusy || publishing || isStale}
+                  aria-describedby={shareDisclosureId}
                   className="touch-target shrink-0"
                 >
-                  {waitlistBusy ? "Saving…" : "Join waitlist"}
+                  {emailBusy ? "Sending…" : "Email link"}
                 </Button>
               </div>
             </div>
 
-            {waitlistStatus ? (
-              <p
-                role={waitlistStatus.kind === "error" ? "alert" : "status"}
+            {emailStatus ? (
+              <div
+                role={emailStatus.kind === "error" ? "alert" : "status"}
                 className={`rounded-md border px-3 py-2 text-xs leading-relaxed ${
-                  waitlistStatus.kind === "error"
+                  emailStatus.kind === "error"
                     ? "border-destructive/30 bg-destructive/10 text-destructive"
-                    : "border-primary/25 bg-accent text-accent-foreground"
+                    : emailStatus.kind === "pending"
+                      ? "border-note-border bg-note-surface text-foreground"
+                      : "border-primary/25 bg-accent text-accent-foreground"
                 }`}
               >
-                {waitlistStatus.text}
-              </p>
+                <p>{emailStatus.text}</p>
+                {emailStatus.kind === "error" && visibleShareUrl ? (
+                  <div className="mt-2 border-t border-destructive/20 pt-2">
+                    <CopyReportLink
+                      url={visibleShareUrl}
+                      label="Copy saved link instead"
+                    />
+                  </div>
+                ) : null}
+              </div>
             ) : null}
           </form>
-        )}
+
+          {/* Contextual primary CTA: Meterline call (> $1k) OR Price-drop waitlist */}
+          {cta.id === "meterline-call" ? (
+            <form
+              onSubmit={handleCallSubmit}
+              aria-labelledby={callHeadingId}
+              noValidate
+              className="flex min-w-0 flex-col gap-3 rounded-b-xl bg-signal-surface p-4 sm:p-6 lg:rounded-bl-none"
+            >
+              <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                <PhoneCall aria-hidden="true" className="size-4 text-signal" />
+                <h3 id={callHeadingId}>Request a Meterline walkthrough</h3>
+              </div>
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                Self-serve savings exceed $1,000/mo. Ask about committed rates.
+              </p>
+              {!publishedReport ? (
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  <a
+                    href={`#${shareCardId}`}
+                    className="font-semibold text-primary underline underline-offset-4"
+                  >
+                    Create a share link
+                  </a>{" "}
+                  to attach this estimate to your call request.
+                </p>
+              ) : null}
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="flex flex-col gap-1 sm:col-span-2">
+                  <label
+                    htmlFor={callEmailId}
+                    className="text-xs font-medium text-foreground"
+                  >
+                    Work email <span aria-hidden="true">*</span>
+                  </label>
+                  <input
+                    id={callEmailId}
+                    name="callEmail"
+                    type="email"
+                    autoComplete="email"
+                    required
+                    value={callEmail}
+                    onChange={(event) => {
+                      setCallEmail(event.target.value);
+                      if (callStatus) setCallStatus(null);
+                    }}
+                    placeholder="founder@company.com"
+                    className="submeter-control audit-field h-10 w-full min-w-0 rounded-lg border px-3 text-base text-foreground sm:text-sm"
+                  />
+                </div>
+
+                <div className="flex flex-col gap-1">
+                  <label
+                    htmlFor={callCompanyId}
+                    className="text-xs font-medium text-foreground"
+                  >
+                    Company (optional)
+                  </label>
+                  <input
+                    id={callCompanyId}
+                    name="company"
+                    type="text"
+                    maxLength={80}
+                    value={company}
+                    onChange={(event) => {
+                      setCompany(event.target.value);
+                    }}
+                    placeholder="Acme AI"
+                    className="submeter-control audit-field h-10 w-full min-w-0 rounded-lg border px-3 text-base text-foreground sm:text-sm"
+                  />
+                </div>
+
+                <div className="flex flex-col gap-1">
+                  <label
+                    htmlFor={callRoleId}
+                    className="text-xs font-medium text-foreground"
+                  >
+                    Role (optional)
+                  </label>
+                  <input
+                    id={callRoleId}
+                    name="role"
+                    type="text"
+                    maxLength={80}
+                    value={role}
+                    onChange={(event) => {
+                      setRole(event.target.value);
+                    }}
+                    placeholder="CTO / Founding Engineer"
+                    className="submeter-control audit-field h-10 w-full min-w-0 rounded-lg border px-3 text-base text-foreground sm:text-sm"
+                  />
+                </div>
+
+                <div className="flex flex-col gap-1 sm:col-span-2">
+                  <label
+                    htmlFor={callSpendBandId}
+                    className="text-xs font-medium text-foreground"
+                  >
+                    Total monthly LLM spend band (optional)
+                  </label>
+                  <select
+                    id={callSpendBandId}
+                    name="spendBand"
+                    value={spendBand}
+                    onChange={(event) => {
+                      setSpendBand(event.target.value);
+                    }}
+                    className="submeter-control audit-field h-10 w-full min-w-0 rounded-lg border px-3 text-base text-foreground sm:text-sm"
+                  >
+                    <option value="">Prefer not to say</option>
+                    {SPEND_BAND_OPTIONS.map((band) => (
+                      <option key={band} value={band}>
+                        {band}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="pt-1">
+                <Button
+                  type="submit"
+                  disabled={
+                    callBusy || publishing || isStale || !publishedReport
+                  }
+                  className="touch-target"
+                >
+                  {callBusy ? "Submitting request…" : cta.submitLabel}
+                </Button>
+              </div>
+
+              {callStatus ? (
+                <p
+                  role={callStatus.kind === "error" ? "alert" : "status"}
+                  className={`rounded-md border px-3 py-2 text-xs leading-relaxed ${
+                    callStatus.kind === "error"
+                      ? "border-destructive/30 bg-destructive/10 text-destructive"
+                      : "border-primary/25 bg-accent text-accent-foreground"
+                  }`}
+                >
+                  {callStatus.text}
+                </p>
+              ) : null}
+            </form>
+          ) : (
+            <form
+              onSubmit={handleWaitlistSubmit}
+              aria-labelledby={waitlistHeadingId}
+              noValidate
+              className="flex min-w-0 flex-col gap-3 p-4 sm:p-6"
+            >
+              <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                <Sparkles aria-hidden="true" className="size-4 text-primary" />
+                <h3 id={waitlistHeadingId}>Join price-drop waitlist</h3>
+              </div>
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                {cta.id === "price-drop"
+                  ? "Savings are under $50/mo at current rates. Register interest in future price drops."
+                  : "Register interest in future price drops for this workload."}
+              </p>
+
+              <div className="flex flex-col gap-1.5">
+                <label
+                  htmlFor={waitlistEmailId}
+                  className="text-xs font-medium text-foreground"
+                >
+                  Email for waitlist interest <span aria-hidden="true">*</span>
+                </label>
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  <input
+                    id={waitlistEmailId}
+                    name="waitlistEmail"
+                    type="email"
+                    autoComplete="email"
+                    required
+                    value={waitlistEmail}
+                    onChange={(event) => {
+                      setWaitlistEmail(event.target.value);
+                      if (waitlistStatus) setWaitlistStatus(null);
+                    }}
+                    placeholder="you@company.com"
+                    className="submeter-control audit-field h-10 w-full min-w-0 rounded-lg border px-3 text-base text-foreground sm:text-sm"
+                  />
+                  <Button
+                    type="submit"
+                    variant={cta.id === "price-drop" ? "default" : "outline"}
+                    disabled={waitlistBusy}
+                    className="touch-target shrink-0"
+                  >
+                    {waitlistBusy ? "Saving…" : "Join waitlist"}
+                  </Button>
+                </div>
+              </div>
+
+              {waitlistStatus ? (
+                <p
+                  role={waitlistStatus.kind === "error" ? "alert" : "status"}
+                  className={`rounded-md border px-3 py-2 text-xs leading-relaxed ${
+                    waitlistStatus.kind === "error"
+                      ? "border-destructive/30 bg-destructive/10 text-destructive"
+                      : "border-primary/25 bg-accent text-accent-foreground"
+                  }`}
+                >
+                  {waitlistStatus.text}
+                </p>
+              ) : null}
+            </form>
+          )}
+        </div>
       </div>
     </section>
   );

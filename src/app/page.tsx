@@ -5,6 +5,7 @@ import {
   ArrowRight,
   ChevronRight,
   GitBranch,
+  Gauge,
   Layers3,
   ShieldCheck,
   ListChecks,
@@ -12,6 +13,7 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import { AuditDiagram } from "@/components/audit-diagram";
+import { AuditTrace } from "@/components/audit-trace";
 import { CalculatorEntryShell } from "@/components/calculator-entry-shell";
 import { SampleReportTeaser } from "@/components/sample-report-teaser";
 import { SubmeterMark } from "@/components/submeter-mark";
@@ -186,7 +188,7 @@ export default function Home() {
         </Suspense>
 
         <section
-          className="border-y border-border bg-card"
+          className="border-t border-border bg-card"
           aria-labelledby="report-guide-heading"
         >
           <div className="landing-rail landing-junction mx-auto w-full max-w-6xl px-4 py-9 sm:px-6 sm:py-12 lg:px-8">
@@ -195,7 +197,7 @@ export default function Home() {
                 id="report-guide-heading"
                 className="text-2xl font-semibold tracking-tight sm:text-4xl"
               >
-                See what drives the estimate
+                How Submeter finds savings
               </h2>
               <p className="mt-2 max-w-[58ch] text-sm text-muted-foreground sm:text-base">
                 Follow the cost changes from current spend to an optimized plan,
@@ -203,129 +205,152 @@ export default function Home() {
               </p>
             </div>
             <div className="grid min-w-0 gap-3 lg:grid-cols-[1.15fr_1fr]">
-              <SampleReportTeaser />
-              <div className="grid min-w-0 gap-3">
-                <section
-                  aria-labelledby="method-heading"
-                  className="min-w-0 rounded-xl border border-border bg-signal-surface p-5 sm:p-6"
+              <section
+                aria-labelledby="method-heading"
+                className="landing-hero relative isolate flex min-w-0 flex-col overflow-hidden rounded-xl border border-border p-5 sm:p-6 lg:row-span-2"
+              >
+                <div
+                  aria-hidden="true"
+                  className="audit-grid pointer-events-none absolute inset-0 -z-10 text-primary opacity-10"
+                />
+                <h3
+                  id="method-heading"
+                  className="text-lg font-semibold tracking-tight"
                 >
-                  <h3
-                    id="method-heading"
-                    className="text-lg font-semibold tracking-tight"
-                  >
-                    How the estimate works
-                  </h3>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    Call volume and average tokens stay fixed.
-                  </p>
-                  <ol className="mt-4 space-y-3 text-sm">
-                    <li className="flex items-start gap-3">
-                      <GitBranch
-                        aria-hidden="true"
-                        className="mt-0.5 size-4 shrink-0 text-signal"
-                      />
-                      <div>
-                        <p className="font-medium">Model and routing</p>
-                        <p className="text-muted-foreground">
-                          Compare models that meet the task’s quality floor.
-                          Routing assumes easy requests can be recognized before
-                          inference.
-                        </p>
-                      </div>
-                    </li>
-                    <li className="flex items-start gap-3">
-                      <Layers3
-                        aria-hidden="true"
-                        className="mt-0.5 size-4 shrink-0 text-signal"
-                      />
-                      <div>
-                        <p className="font-medium">Batch, then cache</p>
-                        <p className="text-muted-foreground">
-                          Apply eligible 24-hour batch pricing, then price
-                          repeated prompt prefixes at eligible cache rates.
-                        </p>
-                      </div>
-                    </li>
-                  </ol>
-                  <p className="mt-4 border-t border-border pt-3 text-xs leading-relaxed text-muted-foreground">
-                    Annual savings use 12 months at the same volume. Estimates
-                    exclude taxes, tool fees, and custom rates. Test
-                    recommendations on representative traffic before switching.
-                  </p>
-                </section>
-                <section
-                  id="email-privacy"
-                  aria-labelledby="disclosures-heading"
-                  className="min-w-0 rounded-xl border border-border bg-card px-5 pt-5 sm:px-6"
-                >
-                  <h3
-                    id="disclosures-heading"
-                    className="flex items-center gap-2 text-lg font-semibold tracking-tight"
-                  >
-                    <ShieldCheck
+                  How the estimate works
+                </h3>
+                <ol className="mt-4 max-w-[54ch] space-y-4 text-sm">
+                  <li className="flex items-start gap-3">
+                    <GitBranch
                       aria-hidden="true"
-                      className="size-4 text-signal"
+                      className="mt-0.5 size-4 shrink-0 text-signal"
                     />
-                    Your data and email
-                  </h3>
-                  <div className="mt-2 divide-y divide-border">
-                    <details className="submeter-disclosure">
-                      <summary className="touch-target flex items-center gap-2 py-2.5 text-sm font-medium">
-                        <ChevronRight
-                          aria-hidden="true"
-                          className="submeter-chevron size-4 shrink-0 text-muted-foreground"
-                        />
-                        Is my data stored?
-                      </summary>
-                      <p className="pb-3 pl-6 text-xs leading-relaxed text-muted-foreground">
-                        Your structured draft stays in this browser. Creating a
-                        link publishes workload inputs and results for 90 days.
-                        Email, company, role, spend band, and raw descriptions
-                        stay out of the public report.
+                    <div>
+                      <p className="font-medium">Model and routing</p>
+                      <p className="text-muted-foreground">
+                        Compare models that meet the task’s quality floor.
+                        Routing assumes easy requests can be recognized before
+                        inference.
                       </p>
-                    </details>
-                    <details className="submeter-disclosure">
-                      <summary className="touch-target flex items-center gap-2 py-2.5 text-sm font-medium">
-                        <ChevronRight
-                          aria-hidden="true"
-                          className="submeter-chevron size-4 shrink-0 text-muted-foreground"
-                        />
-                        When will I get an email?
-                      </summary>
-                      <p className="pb-3 pl-6 text-xs leading-relaxed text-muted-foreground">
-                        If you ask for delivery, Submeter sends one email with
-                        your saved link from{" "}
-                        <span className="wrap-anywhere font-medium text-foreground">
-                          {TRANSACTIONAL_SENDER_EMAIL}
-                        </span>
-                        . That address sends report links only.
+                    </div>
+                  </li>
+                  <li className="flex items-start gap-3">
+                    <Layers3
+                      aria-hidden="true"
+                      className="mt-0.5 size-4 shrink-0 text-signal"
+                    />
+                    <div>
+                      <p className="font-medium">Batch, then cache</p>
+                      <p className="text-muted-foreground">
+                        Apply eligible 24-hour batch pricing, then price
+                        repeated prompt prefixes at eligible cache rates.
                       </p>
-                    </details>
-                    <details className="submeter-disclosure">
-                      <summary className="touch-target flex items-center gap-2 py-2.5 text-sm font-medium">
-                        <ChevronRight
-                          aria-hidden="true"
-                          className="submeter-chevron size-4 shrink-0 text-muted-foreground"
-                        />
-                        How can I withdraw a request?
-                      </summary>
-                      <p className="pb-3 pl-6 text-xs leading-relaxed text-muted-foreground">
-                        For help or to withdraw a lead or email record, contact{" "}
-                        <a
-                          href={`mailto:${supportEmail}`}
-                          className="wrap-anywhere font-medium text-primary underline underline-offset-4"
-                        >
-                          {supportEmail}
-                        </a>
-                        .
-                      </p>
-                    </details>
-                  </div>
-                </section>
-              </div>
+                    </div>
+                  </li>
+                </ol>
+                <AuditTrace
+                  variant="method"
+                  className="mt-auto ml-auto h-auto w-full max-w-80 pt-3 text-signal"
+                />
+              </section>
+              <section
+                aria-labelledby="assumptions-heading"
+                className="min-w-0 rounded-xl border border-border bg-surface-subtle p-5 sm:p-6"
+              >
+                <h3
+                  id="assumptions-heading"
+                  className="flex items-center gap-2 text-lg font-semibold tracking-tight"
+                >
+                  <Gauge
+                    aria-hidden="true"
+                    className="size-4 shrink-0 text-signal"
+                  />
+                  What stays fixed
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                  Call volume and average tokens stay fixed. Annual savings
+                  assume 12 months of the same usage. Estimates exclude taxes,
+                  tool fees, and custom rates.
+                </p>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                  Test recommendations on representative traffic before
+                  switching.
+                </p>
+              </section>
+              <section
+                id="email-privacy"
+                aria-labelledby="disclosures-heading"
+                className="min-w-0 rounded-xl border border-border bg-card px-5 pt-5 sm:px-6"
+              >
+                <h3
+                  id="disclosures-heading"
+                  className="flex items-center gap-2 text-lg font-semibold tracking-tight"
+                >
+                  <ShieldCheck
+                    aria-hidden="true"
+                    className="size-4 text-signal"
+                  />
+                  Your data and email
+                </h3>
+                <div className="mt-2 divide-y divide-border">
+                  <details className="submeter-disclosure">
+                    <summary className="touch-target flex items-center gap-2 py-2.5 text-sm font-medium">
+                      <ChevronRight
+                        aria-hidden="true"
+                        className="submeter-chevron size-4 shrink-0 text-muted-foreground"
+                      />
+                      Is my data stored?
+                    </summary>
+                    <p className="pb-3 pl-6 text-xs leading-relaxed text-muted-foreground">
+                      Your structured draft stays in this browser. Creating a
+                      link publishes workload inputs and results for 90 days.
+                      Email, company, role, spend band, and raw descriptions
+                      stay out of the public report.
+                    </p>
+                  </details>
+                  <details className="submeter-disclosure">
+                    <summary className="touch-target flex items-center gap-2 py-2.5 text-sm font-medium">
+                      <ChevronRight
+                        aria-hidden="true"
+                        className="submeter-chevron size-4 shrink-0 text-muted-foreground"
+                      />
+                      When will I get an email?
+                    </summary>
+                    <p className="pb-3 pl-6 text-xs leading-relaxed text-muted-foreground">
+                      If you ask for delivery, Submeter sends one email with
+                      your saved link from{" "}
+                      <span className="wrap-anywhere font-medium text-foreground">
+                        {TRANSACTIONAL_SENDER_EMAIL}
+                      </span>
+                      . That address sends report links only.
+                    </p>
+                  </details>
+                  <details className="submeter-disclosure">
+                    <summary className="touch-target flex items-center gap-2 py-2.5 text-sm font-medium">
+                      <ChevronRight
+                        aria-hidden="true"
+                        className="submeter-chevron size-4 shrink-0 text-muted-foreground"
+                      />
+                      How can I withdraw a request?
+                    </summary>
+                    <p className="pb-3 pl-6 text-xs leading-relaxed text-muted-foreground">
+                      For help or to withdraw a lead or email record, contact{" "}
+                      <a
+                        href={`mailto:${supportEmail}`}
+                        className="wrap-anywhere font-medium text-primary underline underline-offset-4"
+                      >
+                        {supportEmail}
+                      </a>
+                      .
+                    </p>
+                  </details>
+                </div>
+              </section>
             </div>
           </div>
         </section>
+
+        <SampleReportTeaser />
       </main>
 
       <footer className="bg-card">

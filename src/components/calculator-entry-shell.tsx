@@ -17,9 +17,11 @@ import {
   Layers3,
   Plus,
   RotateCcw,
+  ShieldCheck,
   Sparkles,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { WorkloadToaster, workloadToast } from "@/components/ui/toast";
 import { postIntakeRequest, type PublishedReportRef } from "@/lib/api-client";
 import {
   DRAFT_STORAGE_KEY,
@@ -106,7 +108,6 @@ export function CalculatorEntryShell({
   // Plain-English intake state (description kept in page memory only)
   const [description, setDescription] = useState("");
   const [descError, setDescError] = useState<string | null>(null);
-  const [descStatus, setDescStatus] = useState<string | null>(null);
   const [intakeBusy, setIntakeBusy] = useState(false);
   const [pendingIntakeLines, setPendingIntakeLines] = useState<
     EditableWorkloadLine[] | null
@@ -358,7 +359,6 @@ export function CalculatorEntryShell({
     const trimmed = description.trim();
     if (trimmed.length === 0) {
       setDescError("Enter a short description of your LLM workload first.");
-      setDescStatus(null);
       descRef.current?.focus();
       return;
     }
@@ -367,14 +367,12 @@ export function CalculatorEntryShell({
       setDescError(
         `Keep the description within ${MAX_DESCRIPTION_CHARS.toLocaleString("en-US")} Unicode characters.`,
       );
-      setDescStatus(null);
       descRef.current?.focus();
       return;
     }
 
     setIntakeBusy(true);
     setDescError(null);
-    setDescStatus(null);
 
     const requestKey = createClientId();
     const res = await postIntakeRequest({
@@ -401,9 +399,11 @@ export function CalculatorEntryShell({
       setErrorsById({});
       setPendingIntakeLines(null);
       if (calculated !== null) setIsStale(true);
-      setDescStatus(
-        `Structured ${extracted.length} ${extracted.length === 1 ? "workload line" : "workload lines"} into the editor. Review any inferred or highlighted fields before clicking Calculate.`,
-      );
+      workloadToast.add({
+        id: "intake",
+        title: `${extracted.length} ${extracted.length === 1 ? "workload" : "workloads"} added to draft`,
+        description: "Review inferred fields in the editor before calculating.",
+      });
       const firstLine = extracted[0];
       if (firstLine) {
         const firstReview = firstLine.needsReview[0] ?? "skuId";
@@ -415,9 +415,11 @@ export function CalculatorEntryShell({
     }
 
     setPendingIntakeLines(extracted);
-    setDescStatus(
-      `Extracted ${extracted.length} ${extracted.length === 1 ? "workload line" : "workload lines"}. Choose below whether to add them or replace your current draft.`,
-    );
+    workloadToast.add({
+      id: "intake",
+      title: `${extracted.length} ${extracted.length === 1 ? "workload" : "workloads"} ready to review`,
+      description: "Choose whether to add them or replace your current draft.",
+    });
   }
 
   function applyPendingIntake(mode: "add" | "replace") {
@@ -454,6 +456,7 @@ export function CalculatorEntryShell({
 
   return (
     <div className="flex flex-col">
+      <WorkloadToaster />
       <section
         id="calculator"
         aria-labelledby="calculator-section-heading"
@@ -546,7 +549,6 @@ export function CalculatorEntryShell({
                       onClick={() => {
                         setDescription(EXAMPLE_WORKLOAD_DESCRIPTION);
                         setDescError(null);
-                        setDescStatus(null);
                       }}
                       className="touch-target inline-flex items-center text-xs font-medium text-primary underline underline-offset-4 hover:text-accent-foreground"
                     >
@@ -583,7 +585,7 @@ export function CalculatorEntryShell({
                     }
                     aria-invalid={descError ? "true" : undefined}
                     placeholder="Example: We run a support bot on GPT-6.1 Terra (~40k chats/month, long system prompt) and a nightly ticket tagger at 200k calls/month."
-                    className="submeter-control min-h-28 w-full resize-y rounded-lg border border-input-border bg-input px-3.5 py-2.5 text-base leading-relaxed text-foreground placeholder:text-muted-foreground sm:text-sm"
+                    className="submeter-control audit-field min-h-32 w-full resize-y rounded-lg border px-3.5 py-2.5 text-base leading-relaxed text-foreground placeholder:text-muted-foreground sm:text-sm"
                   />
 
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
@@ -618,9 +620,16 @@ export function CalculatorEntryShell({
                 </div>
 
                 {/* Verbatim tier disclosure from getIntakeDisclosure */}
-                <p className="rounded-lg border border-border bg-surface-subtle px-3.5 py-3 text-xs leading-relaxed text-muted-foreground">
-                  {initialDisclosure.text}
-                </p>
+                <div className="flex items-start gap-2.5 rounded-lg bg-note-surface p-3 text-xs leading-relaxed text-foreground">
+                  <ShieldCheck
+                    aria-hidden="true"
+                    className="mt-0.5 size-4 shrink-0 text-note-foreground"
+                  />
+                  <div>
+                    <p className="font-semibold">Before sending to Gemini</p>
+                    <p className="mt-0.5">{initialDisclosure.text}</p>
+                  </div>
+                </div>
 
                 <div className="flex flex-wrap items-center gap-3">
                   <Button
@@ -641,15 +650,6 @@ export function CalculatorEntryShell({
                     Enter details manually
                   </button>
                 </div>
-
-                {descStatus ? (
-                  <p
-                    role="status"
-                    className="rounded-lg border border-primary/25 bg-accent px-3.5 py-2.5 text-xs leading-relaxed text-accent-foreground"
-                  >
-                    {descStatus}
-                  </p>
-                ) : null}
 
                 {pendingIntakeLines ? (
                   <div className="flex flex-col gap-2.5 rounded-lg border border-note-border bg-note-surface p-3.5 text-xs text-foreground">
@@ -881,6 +881,10 @@ export function CalculatorEntryShell({
                   : "workloads"}
               </p>
             </div>
+            <p className="max-w-[60ch] text-sm text-muted-foreground">
+              See the savings first, then check which changes produced them and
+              what to try on each workload.
+            </p>
 
             <ReportResultsView
               view={calculated.view}

@@ -84,6 +84,14 @@
   --note-foreground: oklch(0.47 0.14 60);
   --radius: 0.625rem;
   --target-size: 28px;
+  --audit-ink: oklch(0.205 0.058 263);
+  --audit-paper: oklch(0.985 0.009 255);
+  --audit-paper-muted: oklch(0.81 0.04 254);
+  --audit-trace: oklch(0.72 0.128 255);
+  --audit-savings-bright: oklch(0.875 0.118 155);
+  --savings-text: oklch(0.39 0.105 156);
+  --savings-well: oklch(0.968 0.027 156);
+  --audit-field-border: oklch(0.64 0.028 252);
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --chart-1: oklch(0.897 0.196 126.665);
@@ -224,6 +232,72 @@ html {
   position: relative;
 }
 
+.audit-savings {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: var(--audit-paper);
+  background:
+    radial-gradient(
+      ellipse at 95% 110%,
+      color-mix(in oklab, var(--primary) 70%, var(--audit-ink)),
+      transparent 69%
+    ),
+    var(--audit-ink);
+}
+
+.audit-grid {
+  background-image:
+    linear-gradient(to right, currentColor 1px, transparent 1px),
+    linear-gradient(to bottom, currentColor 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse at 75% 65%, black, transparent 72%);
+}
+
+.audit-edge {
+  position: relative;
+}
+
+.audit-edge::before,
+.audit-edge::after {
+  position: absolute;
+  inset-block-start: -4px;
+  inline-size: 7px;
+  block-size: 7px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  content: "";
+  pointer-events: none;
+}
+
+.audit-edge::before {
+  inset-inline-start: 0;
+}
+
+.audit-edge::after {
+  inset-inline-end: 0;
+}
+
+.audit-field {
+  border-color: var(--audit-field-border);
+  background-color: var(--card);
+}
+
+.audit-field[aria-invalid="true"] {
+  border-color: var(--destructive);
+}
+
+.audit-field:focus-visible {
+  border-color: var(--ring);
+}
+
+@media (forced-colors: active) {
+  .audit-savings {
+    color: CanvasText;
+    background: Canvas;
+  }
+}
+
 .routing-track {
   position: relative;
   display: block;
@@ -355,6 +429,9 @@ input:disabled + .routing-track {
 
 .dark {
   color-scheme: dark;
+  --savings-text: oklch(0.81 0.12 155);
+  --savings-well: oklch(0.27 0.045 156);
+  --audit-field-border: oklch(0.58 0.025 252);
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.205 0 0);

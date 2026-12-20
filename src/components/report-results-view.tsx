@@ -1,14 +1,15 @@
 "use client";
 
+import Image from "next/image";
 import Decimal from "decimal.js-light";
 import type { ReactNode } from "react";
 import {
   AlertTriangle,
+  ArrowDown,
+  ArrowUpRight,
   ArrowDownRight,
   ChevronRight,
   Info,
-  Layers3,
-  Share2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -24,6 +25,16 @@ import {
 import { AnnualSavings, MonthlySpend } from "./report-summary";
 import { WaterfallBreakdown } from "./waterfall-breakdown";
 import { WaterfallChart } from "./waterfall-chart";
+
+// Lobe Icons SVGs, with the upstream license in public/provider-marks.
+const PROVIDER_MARKS: Readonly<Record<string, string>> = {
+  OpenAI: "openai",
+  Anthropic: "anthropic",
+  Google: "google",
+  Mistral: "mistral",
+  DeepSeek: "deepseek",
+  DeepInfra: "deepinfra",
+};
 
 export interface ReportResultsViewProps {
   readonly view: ReportViewData;
@@ -107,55 +118,45 @@ export function ReportResultsView({
         </div>
       ) : null}
 
-      <div className="grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-12">
-        <div className="submeter-card min-w-0 rounded-xl border border-border bg-signal-surface p-4 sm:col-span-2 sm:p-6 lg:col-span-5 lg:row-span-2">
+      <div className="overflow-hidden rounded-xl border border-border bg-card">
+        <div className="grid min-w-0 lg:grid-cols-[1.15fr_1fr]">
           <AnnualSavings amounts={estimate} />
-        </div>
-        <div className="submeter-card min-w-0 rounded-xl border border-border bg-card p-4 sm:p-5 lg:col-span-4 lg:row-span-2">
           <MonthlySpend amounts={estimate} />
         </div>
-        <div className="submeter-card min-w-0 rounded-xl border border-border bg-card p-4 lg:col-span-3">
-          <p className="flex items-center gap-2 text-sm font-semibold">
-            <Layers3
-              aria-hidden="true"
-              className="size-4 text-muted-foreground"
-            />
-            Active levers
-          </p>
-          {activeLevers.length ? (
-            <ul className="mt-2.5 space-y-1.5 text-xs">
-              {activeLevers.map((stage) => (
-                <li
-                  key={stage.key}
-                  className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5"
-                >
-                  <span className="text-muted-foreground">{stage.label}</span>
-                  <span
-                    className={`font-medium tabular-nums ${stage.kind === "increase" ? "text-note-foreground" : "text-signal"}`}
-                  >
-                    {stage.formattedDelta}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="mt-2 text-xs text-muted-foreground">
-              No net change across the modeled levers.
-            </p>
-          )}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-3 sm:px-6">
+          <nav
+            aria-label="Report sections"
+            className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-medium"
+          >
+            <a
+              href="#cost-breakdown"
+              className="touch-target inline-flex items-center gap-1.5 rounded-sm text-primary hover:underline"
+            >
+              Cost breakdown
+              <ArrowDown aria-hidden="true" className="size-3.5" />
+            </a>
+            <a
+              href="#recommendations"
+              className="touch-target inline-flex items-center rounded-sm text-muted-foreground hover:text-primary hover:underline"
+            >
+              Recommendations
+            </a>
+            <a
+              href="#report-sources"
+              className="touch-target inline-flex items-center rounded-sm text-muted-foreground hover:text-primary hover:underline"
+            >
+              Pricing sources
+            </a>
+          </nav>
+          {actions ? (
+            <div
+              aria-label={isSnapshot ? "Share and reuse" : "Report actions"}
+              className="flex min-w-0 flex-wrap items-center gap-2"
+            >
+              {actions}
+            </div>
+          ) : null}
         </div>
-        {actions ? (
-          <div className="submeter-card flex min-w-0 flex-col gap-2 rounded-xl border border-border bg-card p-4 sm:col-span-2 lg:col-span-3">
-            <p className="flex items-center gap-2 text-sm font-semibold">
-              <Share2
-                aria-hidden="true"
-                className="size-4 text-muted-foreground"
-              />
-              {isSnapshot ? "Share & reuse" : "Report actions"}
-            </p>
-            {actions}
-          </div>
-        ) : null}
       </div>
 
       {/* Honest zero-savings or sparse-evidence notice */}
@@ -190,21 +191,57 @@ export function ReportResultsView({
       ) : null}
 
       <section
+        id="cost-breakdown"
         aria-label="Savings waterfall"
-        className="submeter-card min-w-0 rounded-xl border border-border bg-card"
+        className="audit-edge min-w-0 border-t border-border pt-4 sm:pt-6"
       >
-        <div className="px-4 pt-4 sm:px-5 sm:pt-5">
-          <SectionHeading className="text-lg font-semibold tracking-tight">
-            Savings waterfall
+        <div className="mb-4">
+          <SectionHeading className="text-xl font-semibold tracking-tight sm:text-2xl">
+            What changed your bill
           </SectionHeading>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Monthly cost after each lever, from baseline to optimized spend.
+          <p className="mt-1 max-w-[60ch] text-sm text-muted-foreground">
+            Start at current monthly spend. Each step shows how much that change
+            adds or saves before you reach the optimized total.
           </p>
         </div>
-        <div className="min-w-0 px-3 py-3 sm:px-5">
-          <WaterfallChart data={waterfallData} />
+        <div className="submeter-card overflow-hidden rounded-xl border border-border bg-card">
+          <div className="grid min-w-0 lg:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)]">
+            <div className="min-w-0 p-3 sm:p-5">
+              <WaterfallChart data={waterfallData} />
+            </div>
+            <div className="min-w-0 border-t border-border bg-surface-subtle p-4 sm:p-5 lg:border-t-0 lg:border-l">
+              <p className="text-sm font-semibold">Monthly change by lever</p>
+              {activeLevers.length ? (
+                <dl className="mt-3 divide-y divide-border text-sm">
+                  {activeLevers.map((stage) => (
+                    <div
+                      key={stage.key}
+                      className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 py-2.5"
+                    >
+                      <dt className="text-muted-foreground">{stage.label}</dt>
+                      <dd
+                        className={`font-semibold tabular-nums ${stage.kind === "increase" ? "text-note-foreground" : "text-[var(--savings-text)]"}`}
+                      >
+                        {stage.formattedDelta}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              ) : (
+                <p className="mt-3 text-sm text-muted-foreground">
+                  No change from the modeled levers.
+                </p>
+              )}
+              <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 border-t border-border pt-3 text-sm font-semibold">
+                <span>Estimated monthly savings</span>
+                <span className="tabular-nums text-[var(--savings-text)]">
+                  {formatUsd(estimate.monthlySavings)}
+                </span>
+              </div>
+            </div>
+          </div>
+          <WaterfallBreakdown stages={waterfallData} />
         </div>
-        <WaterfallBreakdown stages={waterfallData} />
       </section>
 
       {anyRoutingApplied ? (
@@ -216,10 +253,20 @@ export function ReportResultsView({
       ) : null}
 
       {/* Per-workload breakdowns */}
-      <div className="flex flex-col gap-4">
-        <SectionHeading className="text-xl font-semibold tracking-tight text-foreground">
-          Workload recommendations
-        </SectionHeading>
+      <section
+        id="recommendations"
+        aria-label="Workload recommendations"
+        className="audit-edge flex flex-col gap-4 border-t border-border pt-4 sm:pt-6"
+      >
+        <div>
+          <SectionHeading className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+            What to do for each workload
+          </SectionHeading>
+          <p className="mt-1 max-w-[60ch] text-sm text-muted-foreground">
+            See what Submeter would keep or change, and compare options that
+            meet your quality requirement.
+          </p>
+        </div>
 
         <div className="flex flex-col gap-4">
           {estimate.lines.map((lineResult, index) => {
@@ -448,7 +495,7 @@ export function ReportResultsView({
             );
           })}
         </div>
-      </div>
+      </section>
 
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 rounded-lg border border-border bg-signal-surface px-4 py-3 text-sm tabular-nums">
         <span className="font-medium">
@@ -465,50 +512,76 @@ export function ReportResultsView({
         </p>
       </div>
 
-      <details className="submeter-disclosure rounded-xl border border-border bg-card">
-        <summary className="touch-target flex flex-wrap items-center justify-between gap-2 rounded-xl px-4 py-3 text-sm hover:bg-surface-subtle">
-          <span className="flex items-center gap-2 font-medium">
-            <ChevronRight
-              aria-hidden="true"
-              className="submeter-chevron size-4 shrink-0 text-muted-foreground"
-            />
-            Methodology &amp; pricing sources
-          </span>
-          <span className="text-xs tabular-nums text-muted-foreground">
-            Catalog rates checked on {catalogCheckedOn}
-          </span>
-        </summary>
-        <div className="flex flex-col gap-2.5 border-t border-border p-4 text-xs leading-relaxed text-muted-foreground">
-          <p>
-            Engine v{estimate.engineVersion} prices the current models on
-            demand, then selects model strategy, applies batch pricing, and
-            applies eligible prefix caching to the remaining traffic.
-          </p>
-          <p>
-            Signed stages reconcile to total savings. Displayed cents may round
-            independently. Ranking and action thresholds use unrounded amounts.
-          </p>
-          {pricingLinks.length ? (
-            <ul
-              aria-label="Official provider pricing"
-              className="flex flex-wrap gap-x-4 gap-y-2"
-            >
-              {pricingLinks.map((info) => (
-                <li key={info.billingHost}>
+      <section
+        id="report-sources"
+        aria-label="Methodology and pricing sources"
+        className="audit-edge border-t border-border pt-4 sm:pt-6"
+      >
+        <SectionHeading className="text-xl font-semibold tracking-tight sm:text-2xl">
+          What backs up this estimate
+        </SectionHeading>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Catalog rates checked on{" "}
+          <time dateTime={catalogCheckedOn} className="tabular-nums">
+            {catalogCheckedOn}
+          </time>
+          .
+        </p>
+        {pricingLinks.length ? (
+          <ul
+            aria-label="Official provider pricing"
+            className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-3 lg:grid-cols-6"
+          >
+            {pricingLinks.map((info) => {
+              const mark = PROVIDER_MARKS[info.billingHost];
+              return (
+                <li key={info.billingHost} className="min-w-0 bg-card">
                   <a
                     href={info.pricingSource}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-medium text-primary underline underline-offset-4"
+                    className="flex h-full min-h-20 flex-col justify-between gap-2 p-3 text-xs font-semibold text-foreground outline-offset-[-3px] hover:bg-surface-subtle hover:text-primary sm:p-4"
                   >
-                    {info.billingHost}
+                    {mark ? (
+                      <Image
+                        src={`/provider-marks/${mark}.svg`}
+                        alt=""
+                        width={24}
+                        height={24}
+                        unoptimized
+                        className="size-6 object-contain dark:invert"
+                      />
+                    ) : null}
+                    <span className="flex min-w-0 flex-wrap items-center justify-between gap-1">
+                      <span className="wrap-anywhere">{info.billingHost}</span>
+                      <ArrowUpRight
+                        aria-hidden="true"
+                        className="size-3.5 shrink-0 text-primary"
+                      />
+                    </span>
                   </a>
                 </li>
-              ))}
-            </ul>
-          ) : null}
-        </div>
-      </details>
+              );
+            })}
+          </ul>
+        ) : null}
+        <details className="submeter-disclosure mt-3 border-b border-border">
+          <summary className="touch-target flex items-center gap-2 px-1 py-3 text-sm font-medium hover:text-primary">
+            <ChevronRight
+              aria-hidden="true"
+              className="submeter-chevron size-4 shrink-0 text-muted-foreground"
+            />
+            How the estimate is calculated
+          </summary>
+          <p className="max-w-[70ch] pb-4 pl-7 text-sm leading-relaxed text-muted-foreground">
+            Engine v{estimate.engineVersion} prices the current models on
+            demand, then selects the model strategy, applies batch pricing, and
+            applies eligible prefix caching. Changes reconcile to total savings
+            before rounding. Rankings and action thresholds use unrounded
+            amounts.
+          </p>
+        </details>
+      </section>
     </div>
   );
 }
