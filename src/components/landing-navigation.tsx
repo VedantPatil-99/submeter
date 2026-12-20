@@ -1,7 +1,7 @@
 "use client";
 
 import { Menu, X } from "lucide-react";
-import { useRef } from "react";
+import { useRef, type ReactNode } from "react";
 
 const links = [
   { href: "#calculator", label: "Calculator" },
@@ -9,12 +9,16 @@ const links = [
   { href: "#email-privacy", label: "Email & privacy" },
 ];
 
-export function LandingNavigation() {
+export function LandingNavigation({
+  children,
+}: {
+  readonly children?: ReactNode;
+}) {
   const menuRef = useRef<HTMLDetailsElement>(null);
   const summaryRef = useRef<HTMLElement>(null);
 
   return (
-    <>
+    <div className="flex shrink-0 items-center gap-0.5">
       <nav
         aria-label="Primary"
         className="hidden items-center gap-1 text-sm font-medium text-muted-foreground md:flex"
@@ -29,6 +33,7 @@ export function LandingNavigation() {
           </a>
         ))}
       </nav>
+      {children}
       <details
         ref={menuRef}
         className="submeter-disclosure group relative md:hidden"
@@ -65,6 +70,6 @@ export function LandingNavigation() {
           ))}
         </nav>
       </details>
-    </>
+    </div>
   );
 }
