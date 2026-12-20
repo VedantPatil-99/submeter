@@ -16,6 +16,7 @@ import { AuditDiagram } from "@/components/audit-diagram";
 import { AuditTrace } from "@/components/audit-trace";
 import { CalculatorEntryShell } from "@/components/calculator-entry-shell";
 import { LandingNavigation } from "@/components/landing-navigation";
+import { LandingHeader } from "@/components/landing-header";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { SampleReportTeaser } from "@/components/sample-report-teaser";
 import { SubmeterMark } from "@/components/submeter-mark";
@@ -66,29 +67,27 @@ export default function Home() {
 
   return (
     <>
-      <header className="floating-nav mx-auto mt-2 w-full max-w-6xl px-3 sm:px-5 lg:px-8">
-        <div className="floating-nav-inner flex min-h-13 items-center justify-between gap-2 px-2.5 sm:px-4">
-          <a
-            href="#main-content"
-            className="flex min-w-0 items-center gap-2.5 text-foreground no-underline"
-          >
-            <SubmeterMark className="size-7 shrink-0" />
-            <span className="flex flex-wrap items-baseline gap-x-1.5">
-              <span className="font-heading text-lg font-semibold tracking-tight">
-                {BRAND_NAME}
-              </span>
-              <span className="hidden text-xs font-medium text-muted-foreground min-[380px]:inline">
-                by {PARENT_BRAND_NAME}
-              </span>
+      <LandingHeader>
+        <a
+          href="#main-content"
+          className="flex min-w-0 items-center gap-2.5 text-foreground no-underline"
+        >
+          <SubmeterMark className="size-7 shrink-0" />
+          <span className="flex flex-wrap items-baseline gap-x-1.5">
+            <span className="font-heading text-lg font-semibold tracking-tight">
+              {BRAND_NAME}
             </span>
-          </a>
+            <span className="hidden text-xs font-medium text-muted-foreground min-[380px]:inline">
+              by {PARENT_BRAND_NAME}
+            </span>
+          </span>
+        </a>
 
-          <div className="flex shrink-0 items-center gap-0.5">
-            <LandingNavigation />
-            <ThemeToggle />
-          </div>
+        <div className="flex shrink-0 items-center gap-0.5">
+          <LandingNavigation />
+          <ThemeToggle />
         </div>
-      </header>
+      </LandingHeader>
 
       <main id="main-content" tabIndex={-1} className="flex-1">
         <section
