@@ -141,10 +141,24 @@ test("the manual calculator works when accessing local storage throws", async ()
 
 test("estimates missing tokens and keeps provenance on each field after an edit and reload", async () => {
   await render(<CalculatorEntryShell />);
-  const task = control<HTMLSelectElement>('select[name="task-0"]');
-  await act(() => {
-    task.value = "chat";
-    task.dispatchEvent(new Event("change", { bubbles: true }));
+  const taskLabel = [...container.querySelectorAll("label")].find((item) =>
+    item.textContent?.includes("Task category"),
+  );
+  const taskTriggerId = taskLabel?.getAttribute("for");
+  if (!taskTriggerId) throw new Error("Missing task trigger label");
+  const taskTrigger = document.getElementById(taskTriggerId);
+  if (!taskTrigger) throw new Error("Missing task combobox trigger");
+  await act(async () => {
+    taskTrigger.click();
+  });
+  const chatOption = [...document.querySelectorAll('[role="option"]')].find(
+    (item) => item.textContent?.trim() === "Chat",
+  );
+  if (!(chatOption instanceof HTMLElement)) {
+    throw new Error("Missing Chat option in task Select menu");
+  }
+  await act(async () => {
+    chatOption.click();
   });
   const input = () =>
     control<HTMLInputElement>('input[name="avgInputTokens-0"]');
@@ -275,7 +289,9 @@ test("quality validation is associated with the named radio group and its choice
     />,
   );
   const fieldset = control("fieldset");
-  const radio = control<HTMLInputElement>('fieldset input[type="radio"]');
+  const radiogroup = control('[role="radiogroup"]');
+  const radio = control('[role="radio"]');
+  const hiddenRadio = control<HTMLInputElement>('fieldset input[type="radio"]');
   const error = control('[role="alert"]');
 
   expect(fieldset.firstElementChild?.tagName).toBe("LEGEND");
@@ -283,14 +299,13 @@ test("quality validation is associated with the named radio group and its choice
     "Quality requirement",
   );
   expect(error.id).not.toBe("");
-  expect(fieldset.getAttribute("role")).toBe("radiogroup");
-  expect(fieldset.getAttribute("aria-labelledby")).toBe(
+  expect(radiogroup.getAttribute("aria-labelledby")).toBe(
     fieldset.firstElementChild?.id,
   );
-  expect(fieldset.getAttribute("aria-describedby")).toBe(error.id);
+  expect(radiogroup.getAttribute("aria-describedby")).toBe(error.id);
   expect(radio.getAttribute("aria-describedby")).toBe(error.id);
-  expect(fieldset.getAttribute("aria-invalid")).toBe("true");
-  expect(radio.required).toBe(true);
+  expect(radiogroup.getAttribute("aria-invalid")).toBe("true");
+  expect(hiddenRadio.required).toBe(true);
 });
 
 test("a public report copy button leaves a selectable URL after clipboard failure", async () => {

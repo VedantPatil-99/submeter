@@ -1,188 +1,80 @@
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { CATALOG_CHECKED_ON } from "@/data/models";
 import { SUPPORT_TRIAGE_PRESET } from "@/lib/calculator-state";
 import { calculateWorkload } from "@/lib/cost-engine";
-import { buildWaterfallChartData, formatUsd } from "@/lib/report-view";
+import { buildWaterfallChartData } from "@/lib/report-view";
+import { AnnualSavings, MonthlySpend } from "./report-summary";
+
+const estimate = calculateWorkload(SUPPORT_TRIAGE_PRESET.lines);
+const costSteps = buildWaterfallChartData(
+  estimate.stages,
+  estimate.contributions,
+).filter(({ kind }) => kind === "savings" || kind === "increase");
 
 export function SampleReportTeaser() {
-  const estimate = calculateWorkload(SUPPORT_TRIAGE_PRESET.lines);
-  const stages = buildWaterfallChartData(
-    estimate.stages,
-    estimate.contributions,
-  ).filter(({ kind }) => kind !== "final");
-
   return (
     <section
       id="sample-report"
+      tabIndex={-1}
       aria-labelledby="sample-report-heading"
-      className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8"
+      className="border-y border-border bg-card"
     >
-      <div className="submeter-card rounded-xl border border-border bg-card p-5 sm:p-8">
-        <div className="flex flex-col gap-3 border-b border-border pb-6 sm:flex-row sm:items-start sm:justify-between">
-          <div className="max-w-2xl">
-            <div className="mb-2 inline-flex items-center rounded-full border border-note-border bg-note-surface px-3 py-1 text-xs font-medium text-foreground">
-              Synthetic sample · excluded from metrics
-            </div>
+      <div className="landing-rail landing-junction mx-auto w-full max-w-6xl px-4 py-9 sm:px-6 sm:py-12 lg:px-8">
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+          <div>
             <h2
               id="sample-report-heading"
-              className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl"
+              className="text-2xl font-semibold tracking-tight sm:text-4xl"
             >
-              See how a Submeter report reconciles every dollar
+              Sample report
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              {SUPPORT_TRIAGE_PRESET.summary}
+            <p className="mt-2 text-sm text-muted-foreground sm:text-base">
+              See how a support chat and ticket triage workload costs less using
+              synthetic usage.
             </p>
           </div>
-          <p className="shrink-0 font-mono text-xs text-muted-foreground">
-            Pricing checked {CATALOG_CHECKED_ON}
-          </p>
+          <Button
+            variant="outline"
+            render={<a href="#calculator" />}
+            nativeButton={false}
+            className="touch-target bg-card font-semibold text-primary hover:bg-surface-subtle"
+          >
+            Run your own estimate
+          </Button>
         </div>
-
-        {/* Reconciled headline figures */}
-        <dl className="grid grid-cols-1 gap-4 border-b border-border py-6 sm:grid-cols-3">
-          <div className="rounded-lg border border-border bg-surface-subtle p-4">
-            <dt className="text-xs font-medium text-muted-foreground">
-              Estimated current monthly spend
-            </dt>
-            <dd className="mt-1.5 font-mono text-2xl font-semibold tabular-nums text-foreground">
-              {formatUsd(estimate.currentMonthly)}
-            </dd>
-            <dd className="mt-1 text-xs text-muted-foreground">
-              On-demand list prices for both workloads
-            </dd>
+        <Card className="submeter-card gap-0 border border-border py-0 shadow-none ring-0">
+          <div className="grid min-w-0 lg:grid-cols-[1.15fr_1fr]">
+            <AnnualSavings amounts={estimate} />
+            <MonthlySpend amounts={estimate} />
           </div>
-
-          <div className="rounded-lg border border-primary/30 bg-accent p-4">
-            <dt className="text-xs font-medium text-accent-foreground">
-              Optimized monthly spend
-            </dt>
-            <dd className="mt-1.5 font-mono text-2xl font-semibold tabular-nums text-accent-foreground">
-              {formatUsd(estimate.optimizedMonthly)}
-            </dd>
-            <dd className="mt-1 text-xs text-accent-foreground">
-              Selected plans at applicable list rates
-            </dd>
+          <div className="border-t border-border px-4 py-4 sm:px-6">
+            <p className="text-sm font-semibold">
+              What reduced the monthly cost
+            </p>
+            <dl className="mt-3 grid divide-y divide-border sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+              {costSteps.map(({ key, label, kind, formattedDelta }) => (
+                <div
+                  key={key}
+                  className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 py-2.5 sm:flex-col sm:items-start sm:px-4 sm:first:pl-0"
+                >
+                  <dt className="text-xs font-medium text-muted-foreground">
+                    {label}
+                  </dt>
+                  <dd
+                    className={`font-heading text-lg font-semibold tabular-nums ${kind === "increase" ? "text-note-foreground" : "text-[var(--savings-text)]"}`}
+                  >
+                    {formattedDelta}
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </div>
-
-          <div className="rounded-lg border border-border bg-surface-subtle p-4">
-            <dt className="text-xs font-medium text-muted-foreground">
-              Estimated annual savings
-            </dt>
-            <dd className="mt-1.5 font-mono text-2xl font-semibold tabular-nums text-primary">
-              {formatUsd(estimate.annualSavings)}
-            </dd>
-            <dd className="mt-1 text-xs text-muted-foreground">
-              {formatUsd(estimate.monthlySavings)}/mo × 12 at constant volume
-            </dd>
-          </div>
-        </dl>
-
-        {/* Stage-by-stage waterfall table */}
-        <div className="mt-6">
-          <h3 className="text-base font-semibold text-foreground">
-            Stage-by-stage waterfall (no double-counting)
-          </h3>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Submeter selects the lowest defensible model plan first, then
-            applies 24-hour batching and prefix caching strictly in sequence so
-            stage contributions sum exactly to baseline minus optimized spend.
+          <p className="border-t border-border px-4 py-2.5 text-xs tabular-nums text-muted-foreground sm:px-6">
+            Rates checked{" "}
+            <time dateTime={CATALOG_CHECKED_ON}>{CATALOG_CHECKED_ON}</time>
           </p>
-
-          <div className="mt-4">
-            <table className="w-full border-collapse text-left text-sm">
-              <caption className="sr-only">
-                Synthetic waterfall stages comparing baseline spend to optimized
-                monthly spend
-              </caption>
-              <thead>
-                <tr className="border-b border-border text-xs font-medium text-muted-foreground">
-                  <th scope="col" className="w-10 py-2.5 pr-2 sm:w-14 sm:pr-4">
-                    Stage
-                  </th>
-                  <th scope="col" className="py-2.5 pr-2 sm:pr-4">
-                    Mechanism
-                  </th>
-                  <th scope="col" className="py-2.5 text-right sm:pr-4">
-                    <span className="sm:hidden">Change / Total</span>
-                    <span className="hidden sm:inline">Stage change</span>
-                  </th>
-                  <th
-                    scope="col"
-                    className="hidden py-2.5 text-right sm:table-cell"
-                  >
-                    Monthly total
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {stages.map((stage) => (
-                  <tr
-                    key={stage.key}
-                    className="border-b border-border/80 last:border-b-0"
-                  >
-                    <th
-                      scope="row"
-                      className="py-3 pr-2 align-top font-mono text-xs font-semibold text-foreground sm:pr-4"
-                    >
-                      {stage.stageCode}
-                    </th>
-                    <td className="py-3 pr-2 align-top sm:pr-4">
-                      <div className="font-medium text-foreground">
-                        {stage.label}
-                      </div>
-                      <div className="mt-0.5 text-xs text-muted-foreground">
-                        {stage.detail}
-                      </div>
-                    </td>
-                    <td className="py-3 text-right align-top font-mono tabular-nums text-foreground sm:pr-4">
-                      <div>{stage.formattedDelta}</div>
-                      <div className="mt-0.5 text-xs font-medium text-muted-foreground sm:hidden">
-                        {stage.formattedTotal}/mo
-                      </div>
-                    </td>
-                    <td className="hidden py-3 text-right align-top font-mono font-medium tabular-nums text-foreground sm:table-cell">
-                      {stage.formattedTotal}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="rounded-lg border border-border bg-signal-surface px-4 py-3 text-xs leading-relaxed text-foreground">
-              <span className="font-semibold">
-                Separate hypothetical Meterline commitment:
-              </span>{" "}
-              An additional 20% Meterline commitment scenario would reduce the
-              optimized monthly figure above by{" "}
-              <span className="font-mono font-medium tabular-nums">
-                {formatUsd(estimate.meterline.additionalMonthlySavings)}/mo
-              </span>{" "}
-              (to{" "}
-              <span className="font-mono font-medium tabular-nums">
-                {formatUsd(estimate.meterline.monthlyCost)}/mo
-              </span>
-              ) and is always shown separately from self-serve lever savings.
-            </div>
-            <div className="rounded-lg border border-border bg-surface-subtle px-4 py-3 text-xs leading-relaxed text-muted-foreground">
-              <span className="font-semibold text-foreground">
-                Honest zero-savings rule:
-              </span>{" "}
-              When your current setup already costs the least, Submeter reports{" "}
-              <span className="font-mono font-medium text-foreground">
-                $0.00
-              </span>{" "}
-              savings and explains why. Rounded display values can differ by one
-              cent from unrounded stage totals.
-            </div>
-          </div>
-        </div>
-        <a
-          href="#calculator"
-          className="touch-target mt-5 inline-flex items-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
-        >
-          Run your own estimate
-        </a>
+        </Card>
       </div>
     </section>
   );

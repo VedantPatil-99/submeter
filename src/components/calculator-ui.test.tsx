@@ -12,7 +12,7 @@ import { estimateToReportViewData } from "../lib/report-view";
 import { getIntakeDisclosure } from "../lib/server/intake-config";
 import { CalculatorEntryShell } from "./calculator-entry-shell";
 import { CalculatorLineCard } from "./calculator-line-card";
-import { PublicReportClient } from "./public-report-client";
+import { PublicReport } from "./public-report";
 import { ReportActionsPanel } from "./report-actions-panel";
 import { ReportResultsView } from "./report-results-view";
 import { SampleReportTeaser } from "./sample-report-teaser";
@@ -135,7 +135,7 @@ test("renders routing caveat, stale banner, and read-only /r/[id] snapshot witho
   });
   expect(dto).not.toBeNull();
   const snapshotHtml = renderToStaticMarkup(
-    <PublicReportClient
+    <PublicReport
       report={dto!}
       canonicalReportUrl="https://submeter.dpdns.org/r/323de2c0-ad13-4b64-a42a-e8073687dc79"
       supportEmail="support@submeter.dpdns.org"

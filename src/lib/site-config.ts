@@ -5,6 +5,7 @@ export const BRAND_LOCKUP = `${BRAND_NAME} by ${PARENT_BRAND_NAME}`;
 export const DEFAULT_SUPPORT_EMAIL = "support@submeter.dpdns.org";
 export const TRANSACTIONAL_SENDER_EMAIL = "notifications@submeter.dpdns.org";
 export const DEFAULT_SITE_URL = "https://submeter.dpdns.org";
+export const GITHUB_REPO_URL = "https://github.com/VedantPatil-99/submeter";
 
 /**
  * Returns the monitored support email address configured for inquiries and
