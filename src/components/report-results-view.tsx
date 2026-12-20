@@ -26,6 +26,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { AuditTrace } from "./audit-trace";
+import { ReportScreenshotButton } from "./report-screenshot-button";
+import { buildReportImageData } from "@/lib/report-image-data";
 import {
   buildWaterfallChartData,
   formatModeLabel,
@@ -162,14 +164,16 @@ export function ReportResultsView({
               Pricing sources
             </a>
           </nav>
-          {actions ? (
-            <div
-              aria-label={isSnapshot ? "Share and reuse" : "Report actions"}
-              className="flex min-w-0 flex-wrap items-center gap-2"
-            >
-              {actions}
-            </div>
-          ) : null}
+          <div
+            aria-label={isSnapshot ? "Share and reuse" : "Report actions"}
+            className="flex min-w-0 flex-wrap items-center gap-2"
+          >
+            <ReportScreenshotButton
+              report={buildReportImageData(view, waterfallData, isSnapshot)}
+              stale={isStale}
+            />
+            {actions}
+          </div>
         </div>
       </Card>
 
