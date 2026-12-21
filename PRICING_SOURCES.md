@@ -2,6 +2,8 @@
 
 Catalog version `2026-12-17.1`. This snapshot uses paid USD text-token list prices and billed output, including reasoning tokens where applicable. It holds model API call counts and tokens constant across plans.
 
+The table records the rates shipped in [the catalog](src/data/models.ts). Check dates refer to the provider sources used for this snapshot. Cached input is priced by the exact billing SKU, so the hosted DeepSeek checkpoint uses DeepInfra's rates alongside the two direct DeepSeek entries.
+
 ## OpenAI
 
 - GPT-6.3 Astra (`gpt-6.3-astra`): input $8.00 / output $40.00 per 1M tokens — <https://developers.openai.com/api/docs/pricing> — checked 2026-12-17
@@ -127,6 +129,6 @@ The published read rates apply to opportunistic on-demand cache reuse on the sup
 
 ## Scenario assumptions
 
-Cache pricing assumes four hits per five eligible calls within the reuse window. The same 24-hour-tolerant share applies to both branches of a routed workload. Provider caps, job shape and actual cache hit rates still matter.
+Cache pricing assumes four hits per five eligible calls within the reuse window. Each other eligible call pays the listed write tariff or ordinary input on a miss, depending on the SKU. The same 24-hour-tolerant share applies to both branches of a routed workload. The engine picks the least expensive supported service mode for each share of the winning plan. Provider caps, job shape, and actual cache hit rates still matter.
 
 The Meterline scenario assumes 20% off all remaining modeled spend after self-serve optimization. This is a fictional commitment assumption from the assignment. It has no effect on plan ranking or CTA thresholds.

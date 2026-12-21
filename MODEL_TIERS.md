@@ -4,6 +4,8 @@ Catalog version `2026-12-17.1`. Evidence checked 2026-12-17. Each placement appl
 
 The quality floors are frontier for Must stay frontier, mid-tier or higher for Good enough is fine, and any rated fit for Cheapest that works. Unrated pairs are excluded from automatic replacements. The incumbent remains a cost reference for every workload. Check billed tokens, task success, and retrieval or tool behavior on representative traffic before changing production.
 
+[The tier registry](src/data/tiers.ts) supplies the placement, evidence URL, and trade-off shown with each eligible replacement. The billing catalog's flagship, mid, and economy sizes describe each provider's lineup. A task placement uses the evidence below, and candidates still need to meet the request's length and capability constraints.
+
 ## Chat
 
 ### Frontier
@@ -160,7 +162,7 @@ No checked placement at this tier.
 - **Code generation.** Compare results only under matching benchmark versions, effort, harness, and fallback settings. Repo and terminal benchmarks are proxies for code generation with tools and tests. [FrontierCode-AA 2.0](https://artificialanalysis.ai/evaluations/frontiercode-2-0)
 - **RAG/Q&A.** Document-answering tests cover the generation step. Hold the retriever, source documents, and chunk ordering fixed to evaluate grounding and correctness. [AA-LCR v1.1](https://artificialanalysis.ai/evaluations/artificial-analysis-long-context-reasoning)
 - **Agentic work.** Inspect task completion, malformed tool arguments, recovery, and reruns using the target harness. Measurements apply to the tested checkpoint and fallback policy. The direct DeepSeek 1214 results are specific to that checkpoint. [AutomationBench-AA](https://artificialanalysis.ai/evaluations/automationbench-aa) · [DeepSeek release notes](https://api-docs.deepseek.com/updates/)
-- **Confidence-gated routing.** The easy share assumes pre-inference selection using workload features. Test the easy and hard slices separately. The baseline scenario sends uncertain requests straight to the hard model and budgets no additional classifier call or fallback rerun.
+- **Confidence-gated routing.** The easy share uses a compatible economy-sized SKU with documented task fit. The hard share uses the incumbent when it clears the quality floor or the cheapest floor-qualified plan when it does not. The scenario assumes pre-inference selection using workload features and budgets no additional classifier call or fallback rerun. Evaluate the easy and hard slices separately before using the estimate in production.
 
 ## Results comparison when evidence is sparse
 
