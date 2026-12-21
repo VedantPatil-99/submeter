@@ -196,4 +196,12 @@ The prompt extracts quantities people actually reported and leaves ambiguous per
 
 The initial fixtures cover an explicit daily rate, an inferred task, a partial workload with an ambiguous period and model, and an embedded prompt injection attempt. They use controlled provider responses.
 
-During production smoke testing, Gemini Interactions returned HTTP 400 with “The specified schema produces a constraint that has too many states for serving.” The large numeric ranges and nested array bounds combined with the 18-SKU enum exceeded Gemini’s grammar limits. The provider schema now carries only the structural constraints, types, nullability, and enums. The server-side Zod validator still enforces every bound and cross-field check. [Gemini schema complexity guidance](https://aistudio.google.com/docs/structured-output#simplifying-complex-schemas)
+The following synthetic description exposed the failure during the December 18 smoke test.
+
+```text
+We run 50,000 daily customer support chat requests on GPT-6.3 Astra with about 2,000 input tokens, 350 output tokens, and 40% repeated system prompt. Quality needs to stay high.
+```
+
+Gemini Interactions returned HTTP 400 with “The specified schema produces a constraint that has too many states for serving.” A smaller schema could serve the request, and the full schema reproduced the failure. The large numeric ranges and nested array bounds combined with the 18-SKU enum exceeded Gemini’s grammar limits before it could extract any values. [Gemini schema complexity guidance](https://aistudio.google.com/docs/structured-output#simplifying-complex-schemas)
+
+PR #6 kept the prompt and separated provider constraints from application validation. The provider schema carries structure, types, nullability, and enums. Strict Zod keeps numeric and array bounds and the cross-field checks. The same description passed after the change. The endpoint returned `gpt-6.3-astra`, 1,500,000 monthly calls, 2,000 average input tokens, 350 average output tokens, a 40% repeated prefix, and inferred frontier quality. It left batchability null for review. [Schema fix](https://github.com/VedantPatil-99/submeter/commit/1f3d87c)
