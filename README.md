@@ -6,6 +6,8 @@ Submeter is a free, no-login LLM API cost estimator for founders and engineers w
 
 ## Screenshots and demo
 
+[Watch the Submeter product demo](https://drive.google.com/file/d/1JKh4FmlQOzYuZ5OMU3gszh2X1MjUH83a/view?usp=sharing)
+
 ### Landing page
 
 ![Submeter landing page with the savings calculator and sample report actions](docs/screenshots/01-landing.png)
@@ -17,8 +19,6 @@ Submeter is a free, no-login LLM API cost estimator for founders and engineers w
 ### Shared report
 
 ![Public report showing estimated annual savings, monthly spend, and the savings waterfall](docs/screenshots/03-public-report.png)
-
-<!-- Add the public demo video link here. -->
 
 ## Quick Start
 
