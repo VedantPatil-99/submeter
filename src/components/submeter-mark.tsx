@@ -1,20 +1,20 @@
 export function SubmeterMark({ className }: { className?: string }) {
   return (
     <svg
-      viewBox="0 0 28 28"
+      viewBox="0 0 256 256"
       width="28"
       height="28"
       fill="none"
       aria-hidden="true"
       className={className}
     >
-      <rect width="28" height="28" rx="8" className="fill-primary" />
       <path
-        d="m5.75 12 8.25-4.25L22.25 12 14 16.25 5.75 12ZM5.75 16l8.25 4.25L22.25 16"
-        className="stroke-primary-foreground"
-        strokeWidth="1.65"
-        strokeLinecap="round"
-        strokeLinejoin="round"
+        d="M 60 24 H 220 V 64 H 76 V 108 H 128 L 88 148 H 36 V 48 Z"
+        className="fill-[var(--audit-ink)] dark:fill-foreground"
+      />
+      <path
+        d="M 196 232 H 36 V 192 H 180 V 148 H 128 L 168 108 H 220 V 208 Z"
+        className="fill-primary"
       />
     </svg>
   );

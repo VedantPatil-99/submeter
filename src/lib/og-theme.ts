@@ -1,6 +1,7 @@
 export interface OgThemePalette {
   readonly background: string;
   readonly foreground: string;
+  readonly auditInk: string;
   readonly card: string;
   readonly primary: string;
   readonly primaryForeground: string;
@@ -87,6 +88,7 @@ export function parseOgThemeFromCss(cssText: string): OgThemePalette {
   return {
     background: resolveCssColor(vars.get("background"), "white"),
     foreground: resolveCssColor(vars.get("foreground"), "black"),
+    auditInk: resolveCssColor(vars.get("audit-ink"), "#081631"),
     card: resolveCssColor(vars.get("card"), "white"),
     primary: resolveCssColor(vars.get("primary"), "blue"),
     primaryForeground: resolveCssColor(vars.get("primary-foreground"), "white"),

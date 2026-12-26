@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">Submeter app icon</title>
+  <rect width="256" height="256" rx="58" fill="#081631"/>
+  <g transform="translate(46 46) scale(0.64)">
+  <g id="symbol">
+    <path id="jaw-baseline" fill="#FFFFFF" d="M 58 20 H 224 V 62 H 74 V 106 H 127 L 83 150 H 32 V 46 Z"/>
+    <path id="jaw-optimized" fill="#77ABFF" d="M 198 236 H 32 V 194 H 182 V 150 H 129 L 173 106 H 224 V 210 Z"/>
+  </g>
+  </g>
+</svg>

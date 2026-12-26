@@ -124,7 +124,39 @@ export async function saveReportScreenshot(report: ReportImageData) {
   context.fillRect(0, 0, WIDTH, height);
   rule(MARGIN, 0, MARGIN, height);
   rule(WIDTH - MARGIN, 0, WIDTH - MARGIN, height);
-  text(BRAND_LOCKUP, MARGIN + 14, 34, 15, colors.muted, { weight: 600 });
+
+  context.save();
+  context.translate(MARGIN + 14, 24);
+  context.scale(20 / 256, 20 / 256);
+  context.beginPath();
+  context.moveTo(60, 24);
+  context.lineTo(220, 24);
+  context.lineTo(220, 64);
+  context.lineTo(76, 64);
+  context.lineTo(76, 108);
+  context.lineTo(128, 108);
+  context.lineTo(88, 148);
+  context.lineTo(36, 148);
+  context.lineTo(36, 48);
+  context.closePath();
+  context.fillStyle = colors.foreground;
+  context.fill();
+  context.beginPath();
+  context.moveTo(196, 232);
+  context.lineTo(36, 232);
+  context.lineTo(36, 192);
+  context.lineTo(180, 192);
+  context.lineTo(180, 148);
+  context.lineTo(128, 148);
+  context.lineTo(168, 108);
+  context.lineTo(220, 108);
+  context.lineTo(220, 208);
+  context.closePath();
+  context.fillStyle = colors.signal;
+  context.fill();
+  context.restore();
+
+  text(BRAND_LOCKUP, MARGIN + 42, 34, 15, colors.muted, { weight: 600 });
   text(
     report.saved ? "Saved report" : "Estimate preview",
     WIDTH - MARGIN - 14,

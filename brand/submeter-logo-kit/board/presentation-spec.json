@@ -1,0 +1,48 @@
+{
+  "brand": "Submeter",
+  "tagline": "Find where your LLM bill can shrink",
+  "brief": "Free, no-login LLM API cost estimator and bill auditor by Meterline for seed-stage B2B SaaS engineering teams. Compares models, routing, caching, and batch pricing deterministically before asking for an email.",
+  "adjectives": [
+    "calibrated",
+    "transparent",
+    "engineering-grade",
+    "precise",
+    "no-fluff"
+  ],
+  "criteria": "Distinct from AI hype and provider marks; reads cleanly at 16 px favicon and 28x28 header; works in one colour; communicates 'before vs. after' cost calibration.",
+  "industry": "software",
+  "mockups": [
+    "website",
+    "favicon-tab",
+    "readme",
+    "app-icon",
+    "terminal",
+    "social"
+  ],
+  "nav": ["Calculator", "Sample Report", "GitHub"],
+  "brand_color": "#1447E6",
+  "tile_color": "#081631",
+  "greyscale": false,
+  "final": true,
+  "round": 2,
+  "concepts": [
+    {
+      "name": "Calibrated S",
+      "symbol": "../masters/submeter-symbol-color.svg",
+      "lockup": "../masters/submeter-logo-horizontal-color.svg",
+      "stacked": "../masters/submeter-logo-stacked-color.svg",
+      "symbol_on_tile": "../masters/submeter-symbol-tile.svg",
+      "symbol_on_dark": "../masters/submeter-symbol-dark.svg",
+      "lockup_on_dark": "../masters/submeter-logo-horizontal-dark.svg",
+      "stacked_on_dark": "../masters/submeter-logo-stacked-dark.svg",
+      "idea": "Two mirrored caliper jaws separated by a 45° calibration cut turn baseline spend (Audit Ink) into optimized spend (Cobalt).",
+      "rationale": [
+        "Two-shade split encodes the 'before vs. after' cost reduction inside a compact S silhouette",
+        "20-anchor geometric construction holds crisp 28.3-unit separation down to 16 px favicons",
+        "Derived directly from Submeter's CSS tokens (--audit-ink #081631 and --primary #1447E6) with dark-mode parity (#FFFFFF + #77ABFF)",
+        "Clean horizontal, stacked, and 'by Meterline' attribution lockups built from pure outlined SVG paths"
+      ]
+    }
+  ],
+  "recommendation": "Calibrated S (two-shade edition) — keeps 16 px legibility and one-colour strength while turning the 45° split into a visual before-and-after savings story."
+}
