@@ -48,19 +48,21 @@ function renderFallbackCard(hostLabel: string, theme: OgThemePalette) {
           style={{
             display: "flex",
             alignItems: "center",
-            gap: "14px",
+            gap: "12px",
             fontSize: 28,
             fontWeight: 700,
           }}
         >
-          <div
-            style={{
-              width: 24,
-              height: 24,
-              borderRadius: 6,
-              backgroundColor: theme.primary,
-            }}
-          />
+          <svg width="28" height="28" viewBox="0 0 256 256">
+            <path
+              fill={theme.auditInk}
+              d="M 60 24 H 220 V 64 H 76 V 108 H 128 L 88 148 H 36 V 48 Z"
+            />
+            <path
+              fill={theme.primary}
+              d="M 196 232 H 36 V 192 H 180 V 148 H 128 L 168 108 H 220 V 208 Z"
+            />
+          </svg>
           <span>{BRAND_LOCKUP}</span>
         </div>
         <div
@@ -181,19 +183,21 @@ export default async function Image({
           style={{
             display: "flex",
             alignItems: "center",
-            gap: "14px",
+            gap: "12px",
             fontSize: 28,
             fontWeight: 700,
           }}
         >
-          <div
-            style={{
-              width: 24,
-              height: 24,
-              borderRadius: 6,
-              backgroundColor: theme.primary,
-            }}
-          />
+          <svg width="28" height="28" viewBox="0 0 256 256">
+            <path
+              fill={theme.auditInk}
+              d="M 60 24 H 220 V 64 H 76 V 108 H 128 L 88 148 H 36 V 48 Z"
+            />
+            <path
+              fill={theme.primary}
+              d="M 196 232 H 36 V 192 H 180 V 148 H 128 L 168 108 H 220 V 208 Z"
+            />
+          </svg>
           <span>{BRAND_LOCKUP}</span>
         </div>
 

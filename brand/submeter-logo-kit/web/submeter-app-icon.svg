@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><title>Submeter</title><rect width="256" height="256" rx="57.6" fill="#081631"/><g transform="translate(33.92 33.92) scale(0.735)" fill="#FFFFFF">
+  <title id="title">Submeter symbol (small-size cut)</title>
+  <g id="symbol">
+    <path id="jaw-baseline" fill="#FFFFFF" d="M 58 20 H 224 V 62 H 74 V 106 H 127 L 83 150 H 32 V 46 Z"/>
+    <path id="jaw-optimized" fill="#FFFFFF" d="M 198 236 H 32 V 194 H 182 V 150 H 129 L 173 106 H 224 V 210 Z"/>
+  </g>
+</g></svg>

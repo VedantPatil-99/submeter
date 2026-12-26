@@ -17,6 +17,7 @@ const eslintConfig = defineConfig([
     ".agents/**",
     ".impeccable/**",
     ".scratch/**",
+    "video/**",
   ]),
 ]);
 
