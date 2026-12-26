@@ -47,9 +47,13 @@ next-env.d.ts
 # Local AI agent skills & design context
 .agent/
 .agents/
+.claude/
 .impeccable/
 PRODUCT.md
 DESIGN.md
 
 # Supabase CLI temp files
 supabase/.temp/
+
+# Isolated Remotion launch video studio
+/video/

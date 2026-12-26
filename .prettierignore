@@ -2,6 +2,7 @@
 .agents/skills/
 .husky/_/
 .scratch/
+video/
 build/
 coverage/
 out/
